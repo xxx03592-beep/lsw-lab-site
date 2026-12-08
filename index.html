@@ -58,6 +58,7 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {"@type": "Question", "name": "Will the product look exactly like mine?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every image starts from your real product photos. After generation, we retouch each image by hand so the shape, colour, fabric and fit match the product you sell."}},
           {"@type": "Question", "name": "How is this different from a design subscription?", "acceptedAnswer": {"@type": "Answer", "text": "A design subscription waits for your requests. We do the research, write the concepts and choose the angles, then design the ad visuals. You get ideas, not just production."}},
           {"@type": "Question", "name": "How do you use AI? Will it look like AI?", "acceptedAnswer": {"@type": "Answer", "text": "AI handles production; the direction, selection and finishing are done by hand. We start from your real product photos, build a direction board you approve, generate and select images against it, then retouch each one to correct details, fabric and fit. Anything that looks off doesn't leave the studio."}},
           {"@type": "Question", "name": "Why statics and carousels?", "acceptedAnswer": {"@type": "Answer", "text": "They're the fastest way to test a new angle on Meta. One concept can become several variations and be live before a video would be through pre-production."}},
@@ -338,48 +339,46 @@
       <h2 class="lf-h2">Questions brands&nbsp;ask&nbsp;us.</h2>
     </div>
     <div class="lf-sec__body lf-faq">
-      <details>
+      <!-- Before/after slider (script.js): drag or click across the image, or use the arrow keys.
+           Placeholder pair from the Meta Ads set (necklace 01 / 04) until the real images/compare/01-before and 01-after are in.
+           Open by default; name="faq" makes the FAQ an accordion (opening one closes the others). -->
+      <details name="faq" open>
+        <summary>Will the&nbsp;product look exactly&nbsp;like&nbsp;mine?</summary>
+        <p class="lf-text">Yes. Every&nbsp;image&nbsp;starts&nbsp;from your real&nbsp;product&nbsp;photos. After&nbsp;generation,&nbsp;we&nbsp;retouch each image by hand so the&nbsp;shape, colour, fabric and fit match the&nbsp;product&nbsp;you&nbsp;sell. Here's&nbsp;what&nbsp;that&nbsp;looks like:</p>
+        <div class="lf-ba" id="lf-ba">
+          <picture><source type="image/avif" srcset="images/meta/necklace/04-600.avif 448w, images/meta/necklace/04.avif 896w" sizes="(max-width: 760px) 90vw, 400px"><source type="image/webp" srcset="images/meta/necklace/04-600.webp 448w, images/meta/necklace/04.webp 896w" sizes="(max-width: 760px) 90vw, 400px"><img src="images/meta/necklace/04.jpg" width="896" height="1200" alt="Final image made by Leeframes" loading="lazy" decoding="async" draggable="false"></picture>
+          <div class="lf-ba__before"><picture><source type="image/avif" srcset="images/meta/necklace/01-600.avif 448w, images/meta/necklace/01.avif 896w" sizes="(max-width: 760px) 90vw, 400px"><source type="image/webp" srcset="images/meta/necklace/01-600.webp 448w, images/meta/necklace/01.webp 896w" sizes="(max-width: 760px) 90vw, 400px"><img src="images/meta/necklace/01.jpg" width="896" height="1200" alt="Original product photo supplied by the brand" loading="lazy" decoding="async" draggable="false"></picture></div>
+          <span class="lf-ba__tag lf-ba__tag--before" aria-hidden="true">Before</span>
+          <span class="lf-ba__tag lf-ba__tag--after" aria-hidden="true">After</span>
+          <input class="lf-ba__range" type="range" min="0" max="100" value="50" aria-label="Compare the brand's product photo (before) with the final image (after)">
+          <span class="lf-ba__line" aria-hidden="true"><span class="lf-ba__knob">‹ ›</span></span>
+        </div>
+      </details>
+      <details name="faq">
         <summary>How is this different from a&nbsp;design&nbsp;subscription?</summary>
         <p class="lf-text">A design subscription waits for&nbsp;your&nbsp;requests. We&nbsp;do&nbsp;the&nbsp;research, write the&nbsp;concepts and choose the&nbsp;angles, then design the&nbsp;ad&nbsp;visuals. You&nbsp;get&nbsp;ideas,&nbsp;not&nbsp;just&nbsp;production.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>How do you&nbsp;use&nbsp;AI? Will&nbsp;it&nbsp;look&nbsp;like&nbsp;AI?</summary>
         <p class="lf-text">AI handles production; the&nbsp;direction, selection and finishing are done&nbsp;by&nbsp;hand. We&nbsp;start&nbsp;from&nbsp;your real product photos, build a&nbsp;direction board you approve, generate and select images against it, then retouch each one to correct details, fabric&nbsp;and&nbsp;fit. Anything&nbsp;that&nbsp;looks&nbsp;off doesn't leave&nbsp;the&nbsp;studio.</p>
       </details>
-      <!-- remove hidden when images/compare/01-before.jpg and 01-after.jpg are in -->
-      <details hidden>
-        <summary>Will the&nbsp;product look exactly&nbsp;like&nbsp;mine?</summary>
-        <p class="lf-text">Yes. Every&nbsp;image&nbsp;starts&nbsp;from your real&nbsp;product&nbsp;photos. After&nbsp;generation,&nbsp;we&nbsp;retouch each image by hand so the&nbsp;shape, colour, fabric and fit match the&nbsp;product&nbsp;you&nbsp;sell. Here's&nbsp;what&nbsp;that&nbsp;looks like:</p>
-        <div class="lf-ba">
-          <div class="lf-ba__pair">
-            <figure>
-              <img src="images/compare/01-before.jpg" alt="Original product photo supplied by the brand" loading="lazy">
-              <figcaption class="lf-label">Before&nbsp;· Product photo from the&nbsp;brand</figcaption>
-            </figure>
-            <figure>
-              <img src="images/compare/01-after.jpg" alt="Final lookbook image made by Leeframes" loading="lazy">
-              <figcaption class="lf-label">After&nbsp;· Final image</figcaption>
-            </figure>
-          </div>
-        </div>
-      </details>
-      <details>
+      <details name="faq">
         <summary>Why statics&nbsp;and&nbsp;carousels?</summary>
         <p class="lf-text">They're the&nbsp;fastest way to test a&nbsp;new angle&nbsp;on&nbsp;Meta. One&nbsp;concept&nbsp;can&nbsp;become several variations and be live before a&nbsp;video would be through&nbsp;pre-production.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>What do you need&nbsp;from&nbsp;us?</summary>
         <p class="lf-text">Your product photos, your website and a&nbsp;few&nbsp;references. A&nbsp;short&nbsp;brief&nbsp;helps, but&nbsp;we can write one&nbsp;with&nbsp;you.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Do you write the&nbsp;ad&nbsp;copy?</summary>
         <p class="lf-text">No, by&nbsp;design. We&nbsp;deliver&nbsp;clean&nbsp;visuals with no text baked in, so&nbsp;you keep full control of your message and can test any headline on the&nbsp;same&nbsp;image.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Do you run&nbsp;media&nbsp;buying?</summary>
         <p class="lf-text">No. We&nbsp;focus&nbsp;entirely&nbsp;on&nbsp;creative. We&nbsp;work&nbsp;alongside&nbsp;your in-house team or agency, and&nbsp;use your results to shape the&nbsp;next&nbsp;batch.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Who owns&nbsp;the&nbsp;creative?</summary>
         <p class="lf-text">You can use all final files commercially without restriction, and&nbsp;we transfer any rights we hold in them&nbsp;to&nbsp;you.</p>
       </details>

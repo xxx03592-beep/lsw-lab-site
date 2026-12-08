@@ -88,3 +88,33 @@ if (blinds.length && matchMedia('(hover: none)').matches && !matchMedia('(prefer
   }), { threshold: 0.7 });
   blinds.forEach((b) => io.observe(b));
 }
+
+// FAQ accordion: opening one item closes the others (name="faq" does this in new browsers; this covers older ones)
+const faqItems = [...document.querySelectorAll('.lf-faq details')];
+faqItems.forEach((d) => d.addEventListener('toggle', () => {
+  if (d.open) faqItems.forEach((o) => { if (o !== d && o.open) o.open = false; });
+}));
+
+// FAQ before/after slider: press or drag anywhere on the image to move the handle (vertical swipes still
+// scroll the page on phones); the hidden range input gives arrow-key control and a label for screen readers
+const ba = document.getElementById('lf-ba');
+if (ba) {
+  const range = ba.querySelector('.lf-ba__range');
+  const set = (pct) => {
+    pct = Math.min(100, Math.max(0, pct));
+    ba.style.setProperty('--pos', pct + '%');
+    range.value = Math.round(pct);
+  };
+  const fromX = (x) => { const r = ba.getBoundingClientRect(); set(((x - r.left) / r.width) * 100); };
+  let dragging = false;
+  // a mouse moves the handle at once; a finger only once it moves sideways, so a vertical swipe just scrolls
+  ba.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    if (e.pointerType === 'mouse') { ba.setPointerCapture(e.pointerId); fromX(e.clientX); }
+  });
+  ba.addEventListener('pointermove', (e) => { if (dragging && (e.pointerType === 'mouse' || e.movementX !== 0)) fromX(e.clientX); });
+  const stop = () => { dragging = false; };
+  ba.addEventListener('pointerup', stop);
+  ba.addEventListener('pointercancel', stop);
+  range.addEventListener('input', () => set(+range.value));
+}
