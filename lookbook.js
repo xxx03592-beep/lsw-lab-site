@@ -23,7 +23,10 @@ META_COLUMNS.forEach((column, col) => {
     if (video) tile.dataset.film = '';
     const span = (cls, text = '') => Object.assign(document.createElement('span'), { className: cls, textContent: text });
     const img = span('tile-img has-photo');
-    if (!video) img.style.backgroundImage = `url("${src}")`; // DOM fallback when WebGL is off
+    if (!video) { // DOM fallback when WebGL is off: same WebP copy as the tile texture, JPG where WebP is missing
+      img.style.backgroundImage = `url("${src}")`;
+      img.style.backgroundImage = imgBackground(src, 600);
+    }
     const cap = span('tile-cap');
     cap.append(span('mono small', column.label), span('tile-name', tile.dataset.title));
     tile.append(img, cap);
@@ -260,7 +263,7 @@ function makeTexture(tile) {
   } else {
     const img = new Image();
     img.onload = () => paint(img, img.naturalWidth, img.naturalHeight);
-    img.src = key;
+    img.src = imgFit(key, 600); // tiles are ~150px wide on screen: the 600px WebP copy is plenty
   }
   textures.set(key, tex);
   return tex;
@@ -477,7 +480,9 @@ function show(i) {
   } else {
     boxVideo.pause();
     boxVideo.removeAttribute('src');
-    boxImg.src = t.dataset.src;
+    const [w, h] = IMG_SIZES[t.dataset.src] || [];
+    if (w) Object.assign(boxImg, { width: w, height: h });
+    boxImg.src = imgFull(t.dataset.src); // the viewer shows the ad whole: full-size WebP
     boxImg.alt = `${META_COLUMNS[boxCol].label} ${t.dataset.title}`;
   }
   nameEl.textContent = `${META_COLUMNS[boxCol].label} · ${t.dataset.title}`;

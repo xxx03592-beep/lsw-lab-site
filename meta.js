@@ -103,7 +103,10 @@ function build() {
     // Built with textContent, not innerHTML, so ad data can never be parsed as markup
     const span = (cls, text = '') => Object.assign(document.createElement('span'), { className: cls, textContent: text });
     const img = span('tile-img');
-    if (ad.cover) img.style.backgroundImage = `url("${ad.cover}")`; // DOM fallback when WebGL is off
+    if (ad.cover) { // DOM fallback when WebGL is off: same WebP copy as the card texture, JPG where WebP is missing
+      img.style.backgroundImage = `url("${ad.cover}")`;
+      img.style.backgroundImage = imgBackground(ad.cover, 960);
+    }
     img.classList.add('has-photo');
     el.append(img, span('tile-badge mono', '▦ ' + ad.count));
     track.appendChild(el);
@@ -304,7 +307,7 @@ function makeTexture(ad) {
   paint(null);
   const img = new Image();
   img.onload = () => paint(img, img.naturalWidth, img.naturalHeight);
-  img.src = ad.cover;
+  img.src = imgFit(ad.cover, 960); // the texture is 640x960: the 1200px WebP copy is plenty
   textures.set(key, tex);
   return tex;
 }
@@ -726,7 +729,11 @@ function updateDetailLayout(dt, snap) {
 
 function fillColumn() {
   dList.replaceChildren(...detailAd.images.map((src, j) => {
+    // WebP copies sized to the column (image-data.js); data-full is the full-size copy the zoom view opens
+    const [w, h] = IMG_SIZES[src] || [];
     const img = el('img', '', { src, alt: `${detailAd.title} ${j + 1}`, decoding: 'async', draggable: false });
+    if (w) Object.assign(img, { width: w, height: h, srcset: imgSrcset(src, 'webp'), sizes: `${Math.ceil(colW) || 600}px` });
+    img.dataset.full = imgFull(src);
     if (j > 1) img.loading = 'lazy';
     return img;
   }));

@@ -45,6 +45,7 @@
   const ROWS = 5;
   let tiles = []; // { el, cx, cy, label, z }
   let cols = 0;
+  let tileW = 100; // tile width at scale 1, px: the <img sizes> hint
   function build() {
     field.style.setProperty('--cols', cols);
     field.textContent = '';
@@ -56,13 +57,12 @@
       if (!d) break; // out of images: fewer tiles rather than a repeat
       const el = document.createElement('div');
       el.className = 'lf-hero__tile';
-      const img = document.createElement('img');
-      img.src = d.src;
-      img.alt = '';
-      img.loading = i < 20 ? 'eager' : 'lazy'; // the first rows show at once
-      if (i < 10) img.fetchPriority = 'high';
-      img.decoding = 'async';
-      el.appendChild(img);
+      // AVIF/WebP copies at the tile's size (image-data.js). Every tile is on the first screen, so none is lazy;
+      // the first gets fetch priority. Decorative: empty alt, and the field is aria-hidden
+      // sizes: the photo covers the 9:16 tile, so it is drawn as tall as the tile and as wide as its own aspect allows
+      const [iw, ih] = IMG_SIZES[d.src] || [9, 16];
+      const drawW = Math.max(tileW, (tileW * 16 / 9) * iw / ih);
+      el.appendChild(imgPicture(d.src, { sizes: `${Math.ceil(drawW)}px`, high: i === 0 }));
       field.appendChild(el);
       tiles.push({ el, label: isMeta ? `Meta ad · ${d.label} ${d.n}` : `Lookbook · ${d.name}`, k: -1 });
     }
@@ -90,6 +90,7 @@
     const ah = field.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const aw = field.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const tw = ((ah - gap * (ROWS - 1)) / ROWS) * 9 / 16;
+    tileW = tw;
     const n = Math.max(3, Math.floor((aw + gap) / (tw + gap)));
     if (n === cols) return false;
     cols = n;

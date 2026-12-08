@@ -55,7 +55,7 @@ window.ZoomView = (() => {
     isOpen = true;
     s = 1; tx = 0; ty = 0;
     img.style.transform = '';
-    img.src = source.currentSrc || source.src;
+    img.src = source.dataset.full || source.currentSrc || source.src; // full-size copy when the page shows a smaller one
     img.alt = source.alt || '';
     view.hidden = false;
     view.classList.remove('is-open', 'is-zoomed');
