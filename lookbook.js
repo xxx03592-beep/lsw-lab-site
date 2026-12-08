@@ -27,9 +27,11 @@ META_COLUMNS.forEach((column, col) => {
     if (!video) { // DOM fallback when WebGL is off: same WebP copy as the tile texture, JPG where WebP is missing
       img.style.backgroundImage = `url("${src}")`;
       img.style.backgroundImage = imgBackground(src, 600);
-      // the picture itself is drawn as a background (or by WebGL), so it is named here for screen readers
+      // the picture itself is drawn as a background (or by WebGL), so it is named for screen readers;
+      // the full description is filled in once image-alt.js (deferred) has loaded, below
       img.setAttribute('role', 'img');
       img.setAttribute('aria-label', altOf(src, `${column.label} ${tile.dataset.title}`));
+      img.dataset.altSrc = src;
     }
     const cap = span('tile-cap');
     cap.append(span('mono small', column.label), span('tile-name', tile.dataset.title));
@@ -572,3 +574,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') stepBox(1);
 });
 
+
+// image-alt.js loads deferred (after this script), so tiles built above get their full descriptions here
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-alt-src]').forEach((el) => {
+    el.setAttribute('aria-label', altOf(el.dataset.altSrc, el.getAttribute('aria-label')));
+  });
+});
