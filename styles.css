@@ -563,17 +563,6 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-btn:hover { opacity: 0.85; }
 .lf-btn--light { background: var(--lav); color: var(--ink); }
 
-.lf-fit { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
-.lf-fit li {
-  display: flex; gap: 28px; padding: 26px 0;
-  border-bottom: 1px solid rgba(16, 18, 20, 0.25);
-  font-size: 20px; line-height: 1.4;
-}
-.lf-fit span:first-child {
-  font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace;
-  font-size: 12px; padding-top: 6px;
-}
-
 .lf-faq { border-top: 1px solid var(--ink); }
 .lf-faq details { border-bottom: 1px solid rgba(16, 18, 20, 0.25); padding: 22px 0; }
 .lf-faq summary { cursor: pointer; list-style: none; font-size: 18px; }
@@ -582,7 +571,6 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 
 @media (max-width: 640px) {
   .lf-sec__inner { padding-block: 80px; }
-  .lf-fit li { font-size: 17px; gap: 18px; }
 }
 
 /* Zoom view (zoom-view.js): one photo alone on the page gradient; wheel/pinch zooms, drag moves */
