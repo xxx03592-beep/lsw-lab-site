@@ -43,7 +43,7 @@
   }));
 
   const ROWS = 5;
-  const SPEED = 14; // px per second: each row drifts slowly, even rows to the left, odd rows to the right
+  const SPEED = 10; // px per second: each row drifts slowly, even rows to the left, odd rows to the right
   let tiles = []; // { el, row, bx (centre x within the row track), label, k }
   let rows = []; // { el, off, dir }
   let cols = 0;

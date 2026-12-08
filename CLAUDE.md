@@ -15,7 +15,7 @@
 - apps-script/quote-auto-reply.gs: Gmail(script.google.com)에서 5분마다 돌며 견적 알림 메일의 Reply-To 고객에게 자동 회신. 사이트에 배포되지 않음(.assetsignore). 수정하면 script.google.com에도 다시 붙여넣어야 함
 - wrangler.jsonc: Workers 배포 설정 (Workers Builds가 master push 시 사용)
 - .assetsignore: 공개하면 안 되는 파일 목록 (새 내부 파일을 추가하면 여기에도 추가)
-- hero-field.js: 메인 히어로 "돋보기 필드" (site-data.js의 Meta 광고·룩북 사진으로 5줄 9:16 타일을 만들고 커서 가까운 타일을 키움, 줄마다 번갈아 왼쪽·오른쪽으로 초당 14px씩 흐름(SPEED, 줄마다 타일을 두 벌 넣어 끊김 없이 반복), 한 화면 안에서는 중복 없음, 그리드형(콜라주) 이미지는 GRID_IMAGES로 제외, 터치 기기는 가상 커서 8자 자동 재생, 타일은 칸보다 1.08배 커서(GROW) 줄 간격이 좁음, 맨 윗줄은 헤더 페이드 아래에서 시작하도록 필드 위 여백 48px). 히어로 높이는 화면 − 헤더라서 검정 티커 바는 첫 화면 바로 아래에서 시작. 상단 공지 띠와 히어로 버튼은 없앰. 스타일은 styles.css의 .lf-hero
+- hero-field.js: 메인 히어로 "돋보기 필드" (site-data.js의 Meta 광고·룩북 사진으로 5줄 9:16 타일을 만들고 커서 가까운 타일을 키움, 줄마다 번갈아 왼쪽·오른쪽으로 초당 10px씩 흐름(SPEED, 줄마다 타일을 두 벌 넣어 끊김 없이 반복), 한 화면 안에서는 중복 없음, 그리드형(콜라주) 이미지는 GRID_IMAGES로 제외, 터치 기기는 가상 커서 8자 자동 재생, 타일은 칸보다 1.08배 커서(GROW) 줄 간격이 좁음, 맨 윗줄은 헤더 페이드 아래에서 시작하도록 필드 위 여백 48px). 히어로 높이는 화면 − 헤더라서 검정 티커 바는 첫 화면 바로 아래에서 시작. 상단 공지 띠와 히어로 버튼은 없앰. 스타일은 styles.css의 .lf-hero
 - image-data.js: 자동 생성 파일(손으로 고치지 말 것). 사진마다 원본 크기와 WebP/AVIF 사본(긴 변 300·600·1200px + 원본 크기)의 실제 너비, 그리고 <picture>/srcset을 만드는 도우미(imgPicture, imgSrcset, imgFit, imgFull, imgBackground). 사진을 추가·교체하면 사본과 이 파일을 다시 만들어야 함
 - image-alt.js: 포트폴리오 사진 223장의 alt 텍스트(사진을 보고 작성해 승인받은 것). Lookbook·Meta Ads 페이지에서 사용. 사진을 추가하면 여기에도 추가
 - images/: 각 사진 옆에 이름-300/-600/-1200.webp·.avif와 이름.webp·.avif(원본 크기), 이름.jpg(메타데이터 없는 대체 파일)가 있음. 파일당 250KB 이하. images/og/: SNS 공유 이미지(1200×630)
