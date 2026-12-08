@@ -690,10 +690,13 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
 /* ===== Quote form (home page #quote, moved from the old quote page) =====
    Labels in the left third, answers in the right two thirds; "That's all we need" + Submit end it */
 .final-cta .q-form { max-width: 1194px; margin: clamp(56px, 7vw, 96px) auto 0; text-align: left; }
-.q-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: end; gap: 4px; min-width: 0; margin: 0; padding: 10px 0; min-height: 52px; border: 0; }
+.q-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; height: 64px; border: 0; } /* every row the same height, label and answer centred on one line */
 fieldset.q-row > legend { float: left; } /* legends ignore grid; floated they line up with the labels */
-.q-label { display: block; padding: 0 0 4px; font-family: var(--mono); font-size: 13px; line-height: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
-.q-input { width: 100%; min-width: 0; border: 0; padding: 0 0 4px; background: none; color: var(--white); font: inherit; font-size: 15px; line-height: 20px; letter-spacing: 0; outline: none; }
+fieldset.q-row { display: flex; align-items: center; } /* a legend can't be a grid item: flex keeps it centred too */
+fieldset.q-row > legend { flex: 0 0 calc((100% - 4px) / 3); margin: 0; padding: 0; }
+fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separates it from the legend, as in the grid rows */
+.q-label { display: block; padding: 0; font-family: var(--mono); font-size: 13px; line-height: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
+.q-input { width: 100%; min-width: 0; border: 0; padding: 0; background: none; color: var(--white); font: inherit; font-size: 15px; line-height: 20px; letter-spacing: 0; outline: none; }
 .q-input::placeholder { color: #a399a8; }
 
 /* Choice chips: lilac, black once chosen */
@@ -718,7 +721,8 @@ fieldset.q-row > legend { float: left; } /* legends ignore grid; floated they li
 .q-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--white); outline-offset: 3px; }
 .q-budget.is-untouched .q-range::-webkit-slider-thumb { background: #aea4b3; }
 .q-budget.is-untouched .q-range::-moz-range-thumb { background: #aea4b3; }
-.q-ticks { position: relative; height: 12px; margin-top: 2px; }
+.q-budget { position: relative; }
+.q-ticks { position: absolute; left: 0; right: 0; top: calc(100% + 4px); height: 12px; } /* hangs under the track so the row stays as tall as the others */
 .q-ticks span { position: absolute; top: 0; transform: translateX(-50%); color: #8d8393; white-space: nowrap; font-family: var(--mono); font-size: 11px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 .q-ticks span:nth-child(1) { left: calc(9px + (100% - 18px) * 0 / 4); }
 .q-ticks span:nth-child(2) { left: calc(9px + (100% - 18px) * 1 / 4); }
@@ -726,7 +730,6 @@ fieldset.q-row > legend { float: left; } /* legends ignore grid; floated they li
 .q-ticks span:nth-child(4) { left: calc(9px + (100% - 18px) * 3 / 4); }
 .q-ticks span:nth-child(5) { left: calc(9px + (100% - 18px) * 4 / 4); }
 .q-ticks span.is-on { color: var(--white); }
-.final-cta .q-budget-note { margin: 10px 0 0; color: var(--dim); }
 .q-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* "That's all we need." with Submit on its right */
@@ -752,8 +755,9 @@ fieldset.q-row > legend { float: left; } /* legends ignore grid; floated they li
 @media (prefers-reduced-motion: reduce) { .q-done[open] { animation: none; } }
 
 @media (max-width: 760px) {
-  .q-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0 6px; }
-  fieldset.q-row > legend { float: none; padding-bottom: 10px; }
+  .q-row { grid-template-columns: 1fr; align-content: center; gap: 10px; height: auto; padding: 16px 0 20px; }
+  fieldset.q-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  fieldset.q-row > legend { flex: none; } /* stays floated: a floated legend lays out like the other labels */
   .q-label { font-size: 12px; line-height: 18px; padding: 0; }
   .q-input { font-size: 16px; line-height: 20px; } /* 16px+: phones don't zoom in on focus */
   .q-enough { font-size: 26px; }
