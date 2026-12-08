@@ -62,7 +62,7 @@ const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
 let scrambleId = 0, shown = null;
 function scramble(text) {
   const id = ++scrambleId;
-  if (reduceMotion) { curTitle.textContent = text; return; }
+  // Runs even under reduced motion (owner's choice): it is a short text effect, not movement
   const start = performance.now();
   const run = (now) => {
     if (id !== scrambleId) return;
