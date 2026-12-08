@@ -69,13 +69,10 @@
     measure();
   }
 
-  // The hero fills the screen under the nav and leaves room for the black ticker right below it,
-  // so the ticker shows on the first screen (styles.css: 100svh - --header-h - --ticker-h)
+  // The hero fills the screen under the nav (styles.css: 100svh - --header-h); the black ticker starts below the fold
   const header = document.querySelector('.header');
-  const ticker = document.querySelector('.ticker');
   function setHeaderH() {
     document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
-    document.documentElement.style.setProperty('--ticker-h', (ticker ? ticker.offsetHeight : 0) + 'px');
   }
 
   // Untransformed tile boxes relative to the section (offset* ignores the scale transform).
@@ -105,7 +102,7 @@
     const ch = (field.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gy * (nrow - 1)) / nrow;
     // GROW: tiles a bit bigger than their cell, so at rest (scale 0.8) the rows sit closer together;
     // a fully grown tile overlaps its neighbours slightly
-    const GROW = 1.15;
+    const GROW = 1.08;
     const h = Math.min(ch, cw * 16 / 9) * GROW;
     field.style.setProperty('--tile-w', (h * 9 / 16).toFixed(2) + 'px');
     field.style.setProperty('--tile-h', h.toFixed(2) + 'px');
