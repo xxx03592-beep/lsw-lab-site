@@ -428,7 +428,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero__btn { display: inline-block; text-decoration: none; font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 0; line-height: 1.2; }
 .lf-hero__btn--solid { background: #101214; color: #fff; padding: 18px 26px; transition: opacity .2s; }
 .lf-hero__btn--solid:hover { opacity: .85; }
-.lf-hero__btn--ghost { background: none; color: #101214; padding: 18px 10px; }
+.lf-hero__btn--ghost { background: var(--page-bg); background-attachment: fixed; color: #101214; padding: 17px 25px; border: 1px solid #fff; } /* page background painted against the viewport, so it matches what's around it and hides the tiles behind; thin white outline; padding minus the border = same size as Get a quote */
 .lf-hero__btn--ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Home sections from "What we make" to the FAQ (.lf-sec): transparent so the page gradient shows, split by thin lines */
