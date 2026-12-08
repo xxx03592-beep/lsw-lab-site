@@ -795,3 +795,14 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 .lf-ba__tag--after { right: 12px; }
 .lf-ba__range { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; } /* keyboard and screen readers only; the pointer drags the frame */
 .lf-ba__range:focus-visible ~ .lf-ba__line .lf-ba__knob { outline: 2px solid var(--white); outline-offset: 3px; }
+
+/* Why Leeframes, wide screens: the two white cards sit to the right of the bio, stacked, close to it */
+@media (min-width: 1000px) {
+  .lf-why2__body { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 520px); grid-template-areas: "head head" "bio points" "ig points" "motto motto"; grid-template-rows: auto auto 1fr auto; column-gap: 40px; row-gap: 28px; align-items: start; }
+  .lf-why2__head { grid-area: head; }
+  .lf-why2__bio { grid-area: bio; }
+  .lf-why2__ig { grid-area: ig; }
+  .lf-why2__points { grid-area: points; grid-template-columns: 1fr; gap: 12px; }
+  .lf-why2__point { padding: 20px 24px; }
+  .lf-why2__motto { grid-area: motto; }
+}
