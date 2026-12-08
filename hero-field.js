@@ -69,13 +69,13 @@
     measure();
   }
 
-  // The hero fills the screen under the announcement bar and nav (styles.css: 100svh - --header-h).
-  // script.js fires a resize when the bar is closed, which lands here again
-  const announce = document.getElementById('announce');
+  // The hero fills the screen under the nav and leaves room for the black ticker right below it,
+  // so the ticker shows on the first screen (styles.css: 100svh - --header-h - --ticker-h)
   const header = document.querySelector('.header');
+  const ticker = document.querySelector('.ticker');
   function setHeaderH() {
-    const h = (announce ? announce.offsetHeight : 0) + (header ? header.offsetHeight : 0);
-    document.documentElement.style.setProperty('--header-h', h + 'px');
+    document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
+    document.documentElement.style.setProperty('--ticker-h', (ticker ? ticker.offsetHeight : 0) + 'px');
   }
 
   // Untransformed tile boxes relative to the section (offset* ignores the scale transform).
@@ -103,7 +103,10 @@
     const gx = parseFloat(cs.columnGap) || 0, gy = parseFloat(cs.rowGap) || 0;
     const cw = (field.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - gx * (ncol - 1)) / ncol;
     const ch = (field.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gy * (nrow - 1)) / nrow;
-    const h = Math.min(ch, cw * 16 / 9);
+    // GROW: tiles a bit bigger than their cell, so at rest (scale 0.8) the rows sit closer together;
+    // a fully grown tile overlaps its neighbours slightly
+    const GROW = 1.15;
+    const h = Math.min(ch, cw * 16 / 9) * GROW;
     field.style.setProperty('--tile-w', (h * 9 / 16).toFixed(2) + 'px');
     field.style.setProperty('--tile-h', h.toFixed(2) + 'px');
   }
@@ -144,7 +147,7 @@
       t.k = k;
       const s = t.el.style;
       if (k === 0) { s.transform = s.opacity = s.zIndex = ''; return; }
-      s.transform = `scale(${(0.8 + k * 0.2).toFixed(3)})`; // 1 at most: the tile fills its own cell, no overlap
+      s.transform = `scale(${(0.8 + k * 0.2).toFixed(3)})`; // 1 at most: the tile is GROW times its cell, overlapping its neighbours a little
       s.opacity = (0.32 + k * 0.68).toFixed(3);
       s.zIndex = String(1 + Math.round(k * 100));
     });

@@ -93,10 +93,6 @@ h3 { font-size: 22px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01
 .mono-link { font-family: var(--mono); font-weight: 500; font-size: 11px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Announcement */
-.announce { background: var(--white); color: var(--blue); font-size: 13px; padding: 10px 48px 10px var(--gutter); text-align: center; position: relative; z-index: 60; } /* above the header's fade layer */
-.announce .mono-link { margin-left: 8px; }
-.announce-close { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--blue); font-size: 20px; cursor: pointer; }
-.announce.hidden { display: none; }
 
 /* Header: transparent, menu in a staggered cluster around the centered wordmark (exp.fiddle.digital layout) */
 .header { position: sticky; top: 0; z-index: 50; height: 72px; pointer-events: none; }
@@ -305,7 +301,6 @@ blockquote { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spac
 
 /* Mobile */
 @media (max-width: 760px) {
-  .announce { font-size: 12px; text-align: left; }
   .lead { font-size: 16px; }
   .work-grid, .cases-row, .svc-grid, .blog-grid, .testi-grid, .compare, .fit, .timeline, .result-grid { grid-template-columns: 1fr; }
   .mini-grid { grid-template-columns: repeat(2, 1fr); }
@@ -372,13 +367,12 @@ section[id] { scroll-margin-top: 72px; } /* menu links land below the sticky hea
    11px (10px for fine print such as badges, tickers and notes), weight 400 (500 on buttons).
    Body copy and headings stay in KHTeka. Placed last so it settles earlier one-off values. */
 .mono, .nav a, .btn, .mono-link, .eyebrow, .tag, .ticker-group, .footer-bottom, .tile-badge,
-.play-step .step, .announce p { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
-.mono, .eyebrow, .tag, .mono-link, .footer-bottom, .play-step .step, .announce p { font-size: 11px; }
+.play-step .step { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.mono, .eyebrow, .tag, .mono-link, .footer-bottom, .play-step .step { font-size: 11px; }
 .nav a { font-size: 11px; }
 .small, .mono.small, .tile-badge, .ticker-group, .tags li { font-size: 10px; }
-.mono, .footer-bottom, .announce p { font-weight: 400; }
+.mono, .footer-bottom { font-weight: 400; }
 .btn, .mono-link { font-weight: 500; }
-.announce p { line-height: 1.6; max-width: none; } /* one line across the bar on wide screens, not the 65ch body measure */
 @media (max-width: 760px) { .nav a { font-size: 13px; } } /* the opened phone menu keeps its larger rows */
 
 /* Line breaks, every page (house rule, see CLAUDE.md "텍스트 줄바꿈"). These are defaults: any text
@@ -390,7 +384,7 @@ section[id] { scroll-margin-top: 72px; } /* menu links land below the sticky hea
    - Body text lines stay at about 65 characters at most. */
 html { word-break: keep-all; overflow-wrap: break-word; }
 p, li, dd, figcaption, summary, blockquote, label, legend { text-wrap: pretty; }
-h1, h2, h3, h4, h5, h6, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-enough, .q-done-title, .q-done-text,
+h1, h2, h3, h4, h5, h6, .huge, .lead, .body, .playbook-line, .q-tab, .q-enough, .q-done-title, .q-done-text,
 .mc-title, .lb-cur-title, .tag, .faq p, .faq summary, .play-step p, .compare li,
 .lf-blind__desc, .lf-quote, .lf-testi__quote p, .lf-plan__amount, .lf-cycle__num { text-wrap: balance; }
 p, li, dd, blockquote, figcaption { max-width: 65ch; }
@@ -398,11 +392,11 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 
 /* Home hero: "magnifier field". A grid of tiles (Meta ads on even cells, lookbook covers on odd ones) sits small and faint;
    hero-field.js scales up and brightens the tiles near the cursor (a slow figure-8 on touch screens). Centre text on top */
-/* Fills the first screen under the announcement bar and nav: --header-h is measured by hero-field.js */
-.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 110px)); min-height: 640px; }
+/* Fills the first screen under the nav, leaving room for the black ticker below it: --header-h and --ticker-h are measured by hero-field.js */
+.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 110px) - var(--ticker-h, 37px)); min-height: 420px; }
 /* 5 rows; hero-field.js sets --cols so each cell is close to 9:16 and the tiles sit tight side by side */
 .lf-hero__field { position: absolute; inset: 0; z-index: 0; padding: 6px; display: grid; gap: 6px;
-  grid-template-columns: repeat(var(--cols, 14), 1fr); grid-template-rows: repeat(5, 1fr); }
+  grid-template-columns: repeat(var(--cols, 14), minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); } /* minmax(0, …): tiles larger than their cell must not stretch the rows */
 /* 9:16, sized by hero-field.js to the largest box that fits a cell (scale 1 = the biggest a tile gets) */
 .lf-hero__tile { position: relative; place-self: center; width: var(--tile-w, 100%); height: var(--tile-h, 100%); transform: scale(0.8); opacity: 0.32;
   transition: transform .18s ease-out, opacity .18s ease-out; will-change: transform, opacity; }
@@ -420,16 +414,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
   font-size: clamp(56px, 10.4vw, 150px); line-height: 0.86; letter-spacing: -0.055em; text-shadow: 0 0 40px rgba(201, 196, 210, 0.9); }
 .lf-hero__title span { position: relative; white-space: nowrap; }
 .lf-hero__title em { position: absolute; right: 100%; bottom: 0.2em; margin-right: 0.12em; font-style: normal; font-size: 56px; line-height: 1; color: #615D6A; }
-.lf-hero__btns { margin-top: 44px; }
-.lf-hero__btns, .lf-hero__btn { pointer-events: auto; }
 @media (max-width: 760px) {
 }
-.lf-hero__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.lf-hero__btn { display: inline-block; text-decoration: none; font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 0; line-height: 1.2; }
-.lf-hero__btn--solid { background: #101214; color: #fff; padding: 18px 26px; transition: opacity .2s; }
-.lf-hero__btn--solid:hover { opacity: .85; }
-.lf-hero__btn--ghost { background: var(--page-bg); background-attachment: fixed; color: #101214; padding: 17px 25px; border: 1px solid #fff; } /* page background painted against the viewport, so it matches what's around it and hides the tiles behind; thin white outline; padding minus the border = same size as Get a quote */
-.lf-hero__btn--ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Home sections from "What we make" to the FAQ (.lf-sec): transparent so the page gradient shows, split by thin lines */
 .lf-sec {
