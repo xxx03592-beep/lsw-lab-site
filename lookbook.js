@@ -8,6 +8,7 @@ toggle.addEventListener('click', () => {
 // Source tiles from META_COLUMNS (site-data.js): one column per source folder,
 // kept in a hidden list and cloned into the columns below. A { video } item is a film tile.
 const pad2 = (n) => String(n).padStart(2, '0');
+const altOf = (src, fallback) => (typeof IMG_ALT !== 'undefined' && IMG_ALT[src]) || fallback; // image-alt.js
 const items = [];
 META_COLUMNS.forEach((column, col) => {
   column.items.forEach((entry, i) => {
@@ -26,6 +27,9 @@ META_COLUMNS.forEach((column, col) => {
     if (!video) { // DOM fallback when WebGL is off: same WebP copy as the tile texture, JPG where WebP is missing
       img.style.backgroundImage = `url("${src}")`;
       img.style.backgroundImage = imgBackground(src, 600);
+      // the picture itself is drawn as a background (or by WebGL), so it is named here for screen readers
+      img.setAttribute('role', 'img');
+      img.setAttribute('aria-label', altOf(src, `${column.label} ${tile.dataset.title}`));
     }
     const cap = span('tile-cap');
     cap.append(span('mono small', column.label), span('tile-name', tile.dataset.title));
@@ -483,7 +487,7 @@ function show(i) {
     const [w, h] = IMG_SIZES[t.dataset.src] || [];
     if (w) Object.assign(boxImg, { width: w, height: h });
     boxImg.src = imgFull(t.dataset.src); // the viewer shows the ad whole: full-size WebP
-    boxImg.alt = `${META_COLUMNS[boxCol].label} ${t.dataset.title}`;
+    boxImg.alt = altOf(t.dataset.src, `${META_COLUMNS[boxCol].label} ${t.dataset.title}`);
   }
   nameEl.textContent = `${META_COLUMNS[boxCol].label} · ${t.dataset.title}`;
   countEl.textContent = `${pad2(at + 1)} / ${pad2(group.length)}`;

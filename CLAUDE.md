@@ -17,6 +17,7 @@
 - .assetsignore: 공개하면 안 되는 파일 목록 (새 내부 파일을 추가하면 여기에도 추가)
 - hero-field.js: 메인 히어로 "돋보기 필드" (site-data.js의 Meta 광고·룩북 사진으로 5줄 9:16 타일을 만들고 커서 가까운 타일을 키움, 중복 없음, 그리드형(콜라주) 이미지는 GRID_IMAGES로 제외, 터치 기기는 가상 커서 8자 자동 재생). 스타일은 styles.css의 .lf-hero
 - image-data.js: 자동 생성 파일(손으로 고치지 말 것). 사진마다 원본 크기와 WebP/AVIF 사본(긴 변 300·600·1200px + 원본 크기)의 실제 너비, 그리고 <picture>/srcset을 만드는 도우미(imgPicture, imgSrcset, imgFit, imgFull, imgBackground). 사진을 추가·교체하면 사본과 이 파일을 다시 만들어야 함
+- image-alt.js: 포트폴리오 사진 223장의 alt 텍스트(사진을 보고 작성해 승인받은 것). Lookbook·Meta Ads 페이지에서 사용. 사진을 추가하면 여기에도 추가
 - images/: 각 사진 옆에 이름-300/-600/-1200.webp·.avif와 이름.webp·.avif(원본 크기), 이름.jpg(메타데이터 없는 대체 파일)가 있음. 파일당 250KB 이하. images/og/: SNS 공유 이미지(1200×630)
 - images-original/: 최적화 전 원본 백업(이 컴퓨터에만 있음, .gitignore·.assetsignore로 제외. git 기록에도 원본이 남아 있음)
 - zoom-view.js: Lookbook·Meta Ads 공용 확대 보기 (크게 보기에서 사진을 한 번 더 누르면 열림, 휠/핀치 확대·드래그 이동). 스타일은 styles.css 끝

@@ -731,7 +731,8 @@ function fillColumn() {
   dList.replaceChildren(...detailAd.images.map((src, j) => {
     // WebP copies sized to the column (image-data.js); data-full is the full-size copy the zoom view opens
     const [w, h] = IMG_SIZES[src] || [];
-    const img = el('img', '', { src, alt: `${detailAd.title} ${j + 1}`, decoding: 'async', draggable: false });
+    const alt = (typeof IMG_ALT !== 'undefined' && IMG_ALT[src]) || `${detailAd.title} ${j + 1}`; // image-alt.js
+    const img = el('img', '', { src, alt, decoding: 'async', draggable: false });
     if (w) Object.assign(img, { width: w, height: h, srcset: imgSrcset(src, 'webp'), sizes: `${Math.ceil(colW) || 600}px` });
     img.dataset.full = imgFull(src);
     if (j > 1) img.loading = 'lazy';
