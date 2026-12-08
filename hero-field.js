@@ -1,6 +1,6 @@
 // Home hero "magnifier field": 5 rows of 9:16 tiles, as many columns as fit (Meta ads and lookbook photos from
-// site-data.js in a checkerboard), no grid/collage images. The rows drift slowly, alternately left and right, each
-// holding its tiles twice for a seamless loop. Each tile grows and brightens by how close its centre is to the cursor;
+// site-data.js in a checkerboard), no grid/collage images. Drag (mouse or finger) to slide the rows sideways; each
+// row holds its tiles twice for a seamless loop, and nothing moves on its own. Each tile grows and brightens by how close its centre is to the cursor;
 // on touch screens an invisible cursor traces a slow figure-8 instead (off with reduced motion).
 (() => {
   const hero = document.getElementById('hero');
@@ -8,7 +8,7 @@
   const tag = hero && hero.querySelector('.lf-hero__tag');
   if (!field || typeof LOOKBOOK_SETS === 'undefined' || typeof META_COLUMNS === 'undefined') return;
 
-  const DEFAULT_TAG = 'Move the cursor';
+  const DEFAULT_TAG = 'Drag to browse';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(hover: none)');
 
@@ -43,7 +43,6 @@
   }));
 
   const ROWS = 5;
-  const SPEED = 10; // px per second: each row drifts slowly, even rows to the left, odd rows to the right
   let tiles = []; // { el, row, bx (centre x within the row track), label, k }
   let rows = []; // { el, off, dir }
   let cols = 0;
@@ -80,10 +79,10 @@
         tiles.push({ el, row: r, i: copy * cols + c, label: isMeta ? `Meta ad · ${d.label} ${d.n}` : `Lookbook · ${d.name}`, k: -1 });
       }));
       field.appendChild(rowEl);
-      rows.push({ el: rowEl, dir: r % 2 ? 1 : -1, off: 0 });
+      rows.push({ el: rowEl, off: 0 });
     }
     measure();
-    rows.forEach((row, r) => { row.off = -period * (r % 2 ? 0.6 : 0.2); }); // rows start at different points
+    rows.forEach((row, r) => { row.off = -period * (r % 2 ? 0.6 : 0.2); row.el.style.transform = `translate3d(${row.off.toFixed(2)}px, 0, 0)`; }); // rows start at different points
   }
 
   // The hero fills the screen under the nav (styles.css: 100svh - --header-h); the black ticker starts below the fold
@@ -165,7 +164,7 @@
     if (tag.textContent !== text) tag.textContent = text;
   }
 
-  // Mouse
+  // Mouse: the tile under the cursor grows (the magnifier)
   hero.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || touch.matches) return;
     const r = hero.getBoundingClientRect();
@@ -175,19 +174,45 @@
     if (e.pointerType === 'mouse' && !touch.matches) px = py = null;
   });
 
-  // One loop, only while the hero is on screen: rows drift (even with reduced motion on, the owner's choice,
-  // like the lookbook text effect); on touch screens an invisible cursor also traces a slow figure-8
+  // Drag (mouse or finger) to slide every row left or right; a fling keeps it gliding for a moment.
+  // Nothing moves on its own. Vertical swipes still scroll the page on phones (touch-action: pan-y in styles.css)
+  let dragging = false, lastX = 0, lastT = 0, vel = 0;
+  const shift = (dx) => rows.forEach((row) => {
+    row.off = (((row.off + dx) % period) - period) % period; // keep it in (-period, 0]: the copy takes over seamlessly
+    row.el.style.transform = `translate3d(${row.off.toFixed(2)}px, 0, 0)`;
+  });
+  hero.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true; vel = 0; lastX = e.clientX; lastT = performance.now();
+    hero.setPointerCapture(e.pointerId);
+    hero.classList.add('is-dragging');
+    if (e.pointerType === 'mouse') e.preventDefault(); // no text selection or image ghost
+  });
+  hero.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const now = performance.now(), dx = e.clientX - lastX;
+    vel = vel * 0.6 + (dx * 1000 / Math.max(now - lastT, 1)) * 0.4;
+    lastX = e.clientX; lastT = now;
+    shift(dx);
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    hero.classList.remove('is-dragging');
+    if (performance.now() - lastT > 80) vel = 0; // held still before letting go: no fling
+  };
+  hero.addEventListener('pointerup', endDrag);
+  hero.addEventListener('pointercancel', endDrag);
+
+  // One loop, only while the hero is on screen: the glide after a fling, and the magnifier; on touch screens
+  // an invisible cursor also traces a slow figure-8 (off with reduced motion)
   let visible = true, start = performance.now(), last = start, raf = 0;
   function loop(now) {
     raf = 0;
     if (!visible) return;
-    const dt = Math.min((now - last) / 1000, 0.25); // a slow frame still moves the rows at the right speed
+    const dt = Math.min((now - last) / 1000, 0.25);
     last = now;
-    rows.forEach((row) => {
-      row.off += row.dir * SPEED * dt;
-      row.off = ((row.off % period) - period) % period; // keep it in (-period, 0]
-      row.el.style.transform = `translate3d(${row.off.toFixed(2)}px, 0, 0)`;
-    });
+    if (!dragging && Math.abs(vel) > 5) { shift(vel * dt); vel *= Math.exp(-4 * dt); } else if (!dragging) vel = 0;
     if (touch.matches && !reduced.matches) {
       const t = (now - start) / 1000 * 0.35;
       const w = hero.clientWidth, h = hero.clientHeight;
