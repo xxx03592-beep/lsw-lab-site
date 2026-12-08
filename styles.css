@@ -698,7 +698,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 
 /* ===== Quote form (home page #quote, moved from the old quote page) =====
    Labels in the left third, answers in the right two thirds; "That's all we need" + Submit end it */
-.final-cta .q-form { max-width: 1194px; margin: clamp(56px, 7vw, 96px) auto 0; text-align: left; }
+.final-cta .q-form { max-width: 1194px; margin: clamp(56px, 8vw, 110px) auto 0; text-align: left; }
 .q-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; height: 64px; border: 0; } /* every row the same height, label and answer centred on one line */
 fieldset.q-row > legend { float: left; } /* legends ignore grid; floated they line up with the labels */
 fieldset.q-row { display: flex; align-items: center; } /* a legend can't be a grid item: flex keeps it centred too */
@@ -756,26 +756,9 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 
 /* "Let's talk" band across the top of the quote section and the clock + lookbook strip under the
    form (both from the old quote page). The band sits flush with the top of the section */
-.final-cta .q-band { overflow: hidden; margin: calc(-1 * clamp(80px, 12vw, 160px)) 0 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.final-cta .q-band { overflow: hidden; margin: clamp(56px, 7vw, 96px) 0 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .q-band .ticker-group { font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { .q-band .ticker-track { animation: marquee 35s linear infinite; } } /* keeps running with reduced motion on (owner's choice) */
-.q-strip { display: flex; align-items: flex-end; gap: clamp(20px, 4vw, 56px); margin: clamp(80px, 10vw, 120px) 0 calc(-1 * clamp(80px, 12vw, 160px) + 56px); padding-left: var(--gutter); text-align: left; }
-.q-clock { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: clamp(84px, 9vw, 120px); }
-.q-clock svg { width: 100%; height: auto; display: block; }
-.q-clock .mono { margin: 0; }
-.q-clock-face { fill: #fff; stroke: rgba(16, 18, 20, .25); stroke-width: 1; }
-.q-clock-ticks line { stroke: var(--white); stroke-width: 1.4; stroke-linecap: round; }
-.q-hand { stroke: var(--white); stroke-linecap: round; transform-origin: 50px 50px; }
-.q-hand-h { stroke-width: 4; }
-.q-hand-m { stroke-width: 2.6; }
-.q-hand-s { stroke: #d2384f; stroke-width: 1.2; }
-.q-clock-pin { fill: #d2384f; }
-.q-photos { flex: 1; min-width: 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
-.q-photos.is-dragging { cursor: grabbing; }
-.q-photos-track { display: flex; width: max-content; will-change: transform; } /* moved by quote-form.js: drifts, and follows a drag */
-.q-photos a { flex: none; display: block; margin-right: 10px; /* margin, not gap, so -50% loops seamlessly */ width: clamp(140px, 14vw, 210px); aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: #cfc9d6; }
-.q-photos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
-.q-photos a:hover img { transform: scale(1.05); }
 
 /* Success pop-up after sending */
 .q-done { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(440px, calc(100vw - 32px)); padding: 36px 32px 28px; border: 0; border-radius: 16px; background: #f4f2f7; color: var(--white); text-align: center; box-shadow: 0 24px 70px rgba(16, 18, 20, .25); }
@@ -800,7 +783,7 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 }
 
 /* Dark tab under the "Let's talk" band (restored from the old quote page) */
-.final-cta .q-tab { display: flex; align-items: center; justify-content: center; gap: 18px; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto clamp(64px, 9vw, 120px); padding: 14px 28px 16px; background: var(--white); color: var(--blue); font-size: clamp(16px, 1.6vw, 21px); line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
+.final-cta .q-tab { display: flex; align-items: center; justify-content: center; gap: 18px; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto; padding: 14px 28px 16px; background: var(--white); color: var(--blue); font-size: clamp(16px, 1.6vw, 21px); line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
 .q-tab-arrow { font-family: var(--mono); font-size: 18px; opacity: .6; animation: q-nudge 2.4s ease-in-out infinite; } /* runs with reduced motion too (owner's choice) */
 @keyframes q-nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (max-width: 760px) { .final-cta .q-tab { padding: 12px 18px 13px; gap: 12px; } }

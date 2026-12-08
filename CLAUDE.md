@@ -10,7 +10,7 @@
 - index.html: 메인 페이지
 - lookbook.html: Lookbook 페이지 (meta.js / meta.css 사용)
 - meta-ad-creatives.html: Meta Ads 페이지. 광고 썸네일 대신 Results 섹션(사이클 3개 카드, 스타일은 styles.css의 .lf-results/.lf-cycle)만 보여줌. 스크립트는 meta-page.js(모바일 메뉴·시계). 프로젝트 3개, 사진은 images/results/p1~p3-cycle-01~03.jpg
-- 견적 폼: 따로 있던 quote 페이지는 없앰. 메인 페이지 맨 아래 #quote 섹션(위에 Let's talk 띠, 관심 분야·예산 슬라이더·웹사이트/SNS 링크·이메일 4개, 아래에 서울 시계 + 룩북 사진 띠)이고 스크립트는 quote-form.js, 스타일은 styles.css의 .q-*. 예전 /quote, /quote.html 주소는 worker.js가 /#quote로 301 넘김
+- 견적 폼: 따로 있던 quote 페이지는 없앰. 메인 페이지 맨 아래 #quote 섹션(제목 아래, 폼 바로 위에 Let's talk 띠 + 검정 "Got a product to show?" 띠, 그 아래 관심 분야·예산 슬라이더·웹사이트/SNS 링크·이메일 4개)이고 스크립트는 quote-form.js, 스타일은 styles.css의 .q-*. 예전 /quote, /quote.html 주소는 worker.js가 /#quote로 301 넘김
 - worker.js: Cloudflare Worker. 정적 파일은 그대로 서빙하고 /api/quote(견적 폼)와 옛 quote 주소 넘기기만 처리해 메일 발송(send_email 바인딩 EMAIL). Workers 무료 플랜이라 Email Routing에서 인증된 받는 주소로만 보낼 수 있어서, 받는 주소는 Cloudflare 대시보드의 QUOTE_TO 시크릿(Workers → lsw-lab-site → Settings)으로 지정함. 사이트에서 직접 보내는 자동 회신은 꺼둠(WORKER_AUTO_REPLY=on이면 켜짐, 유료 플랜 필요)
 - apps-script/quote-auto-reply.gs: Gmail(script.google.com)에서 5분마다 돌며 견적 알림 메일의 Reply-To 고객에게 자동 회신. 사이트에 배포되지 않음(.assetsignore). 수정하면 script.google.com에도 다시 붙여넣어야 함
 - wrangler.jsonc: Workers 배포 설정 (Workers Builds가 master push 시 사용)
