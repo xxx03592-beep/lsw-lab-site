@@ -265,7 +265,7 @@ blockquote { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spac
 .final-cta { text-align: center; padding: clamp(80px, 12vw, 160px) 0; }
 .final-cta .huge { font-size: clamp(40px, 7vw, 96px); max-width: 1100px; margin: 0 auto; }
 .final-cta .body { margin: 28px auto 36px; }
-.final-cta .mono { margin-top: 22px; }
+.final-cta .mono { margin: 22px auto 0; } /* centred under the 65ch measure */
 
 /* Footer */
 .footer { border-top: 1px solid var(--line); padding: 56px 0 24px; }
@@ -380,7 +380,7 @@ section[id] { scroll-margin-top: 72px; } /* menu links land below the sticky hea
 .small, .mono.small, .tile-badge, .ticker-group, .tags li { font-size: 10px; }
 .mono, .footer-bottom, .announce p { font-weight: 400; }
 .btn, .mono-link { font-weight: 500; }
-.announce p { line-height: 1.6; }
+.announce p { line-height: 1.6; max-width: none; } /* one line across the bar on wide screens, not the 65ch body measure */
 @media (max-width: 760px) { .nav a { font-size: 13px; } } /* the opened phone menu keeps its larger rows */
 
 /* Line breaks, every page (house rule, see CLAUDE.md "텍스트 줄바꿈"). These are defaults: any text

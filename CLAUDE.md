@@ -37,6 +37,7 @@
 
 ## 텍스트 줄바꿈 (텍스트를 고치거나 새로 넣을 때마다 기본 적용)
 - CSS는 이미 전역으로 설정돼 있음(styles.css 앞부분 타이포 블록): 본문 `text-wrap: pretty`, 제목 `text-wrap: balance`, 한국어 `word-break: keep-all`, 본문 최대 폭 65ch. 새 클래스도 이 규칙을 따르게 할 것(제목류 새 클래스는 balance 목록에 추가)
+- 65ch 폭 때문에 가운데 정렬 구역의 문단이 왼쪽으로 쏠릴 수 있음: 가운데 정렬 문단에는 `margin-left/right: auto`, 공지 띠처럼 한 줄로 길게 가야 하는 문장은 `max-width: none`
 - `<br>`로 줄을 나누지 말 것. 줄바꿈은 CSS(폭, balance)로 처리
 - HTML 텍스트를 쓸 때 다음은 `&nbsp;`로 묶음(길면 `<span class="nowrap">`):
   - 이름: Seungwon&nbsp;Lee, Frieze&nbsp;Seoul, Korea&nbsp;University, Leeframes&nbsp;Studio, Meta&nbsp;Ads 등
