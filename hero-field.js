@@ -1,7 +1,7 @@
 // Home hero "magnifier field": 5 rows of 9:16 tiles, as many columns as fit (Meta ads and lookbook photos from
-// site-data.js in a checkerboard), no image shown twice and no grid/collage images. Each tile grows and brightens by how close its centre is to the cursor, at most to the size of
-// its own grid cell, so grown tiles never overlap; on touch screens an invisible cursor
-// traces a slow figure-8 instead (off with reduced motion; the mouse effect stays on).
+// site-data.js in a checkerboard), no grid/collage images. The rows drift slowly, alternately left and right, each
+// holding its tiles twice for a seamless loop. Each tile grows and brightens by how close its centre is to the cursor;
+// on touch screens an invisible cursor traces a slow figure-8 instead (off with reduced motion).
 (() => {
   const hero = document.getElementById('hero');
   const field = hero && hero.querySelector('.lf-hero__field');
@@ -43,30 +43,47 @@
   }));
 
   const ROWS = 5;
-  let tiles = []; // { el, cx, cy, label, z }
+  const SPEED = 14; // px per second: each row drifts slowly, even rows to the left, odd rows to the right
+  let tiles = []; // { el, row, bx (centre x within the row track), label, k }
+  let rows = []; // { el, off, dir }
   let cols = 0;
   let tileW = 100; // tile width at scale 1, px: the <img sizes> hint
+  let pitch = 100, period = 100, cellH = 100, padL = 6, padT = 48, gapY = 6;
   function build() {
-    field.style.setProperty('--cols', cols);
     field.textContent = '';
     tiles = [];
+    rows = [];
     let m = 0, l = 0;
-    for (let i = 0; i < cols * ROWS; i++) {
-      const isMeta = (Math.floor(i / cols) + (i % cols)) % 2 === 0; // checkerboard
-      const d = isMeta ? metaPool[m++] : lookPool[l++];
-      if (!d) break; // out of images: fewer tiles rather than a repeat
-      const el = document.createElement('div');
-      el.className = 'lf-hero__tile';
-      // AVIF/WebP copies at the tile's size (image-data.js). Every tile is on the first screen, so none is lazy;
-      // the first gets fetch priority. Decorative: empty alt, and the field is aria-hidden
-      // sizes: the photo covers the 9:16 tile, so it is drawn as tall as the tile and as wide as its own aspect allows
-      const [iw, ih] = IMG_SIZES[d.src] || [9, 16];
-      const drawW = Math.max(tileW, (tileW * 16 / 9) * iw / ih);
-      el.appendChild(imgPicture(d.src, { sizes: `${Math.ceil(drawW)}px`, high: i === 0 }));
-      field.appendChild(el);
-      tiles.push({ el, label: isMeta ? `Meta ad · ${d.label} ${d.n}` : `Lookbook · ${d.name}`, k: -1 });
+    for (let r = 0; r < ROWS; r++) {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'lf-hero__row';
+      const picks = [];
+      for (let c = 0; c < cols; c++) {
+        const isMeta = (r + c) % 2 === 0; // checkerboard
+        const d = isMeta ? metaPool[m++] : lookPool[l++];
+        if (!d) break; // out of images: fewer tiles rather than a repeat
+        picks.push({ d, isMeta });
+      }
+      // the row's tiles, then the same tiles again: when the first set has slid out, the copy is exactly in its place
+      [0, 1].forEach((copy) => picks.forEach(({ d, isMeta }, c) => {
+        const cell = document.createElement('div');
+        cell.className = 'lf-hero__cell';
+        const el = document.createElement('div');
+        el.className = 'lf-hero__tile';
+        // AVIF/WebP copies at the tile's size (image-data.js). Decorative: empty alt, and the field is aria-hidden.
+        // sizes: the photo covers the 9:16 tile, so it is drawn as tall as the tile and as wide as its own aspect allows
+        const [iw, ih] = IMG_SIZES[d.src] || [9, 16];
+        const drawW = Math.max(tileW, (tileW * 16 / 9) * iw / ih);
+        el.appendChild(imgPicture(d.src, { sizes: `${Math.ceil(drawW)}px`, high: r === 0 && c === 0 && !copy }));
+        cell.appendChild(el);
+        rowEl.appendChild(cell);
+        tiles.push({ el, row: r, i: copy * cols + c, label: isMeta ? `Meta ad · ${d.label} ${d.n}` : `Lookbook · ${d.name}`, k: -1 });
+      }));
+      field.appendChild(rowEl);
+      rows.push({ el: rowEl, dir: r % 2 ? 1 : -1, off: 0 });
     }
     measure();
+    rows.forEach((row, r) => { row.off = -period * (r % 2 ? 0.6 : 0.2); }); // rows start at different points
   }
 
   // The hero fills the screen under the nav (styles.css: 100svh - --header-h); the black ticker starts below the fold
@@ -75,15 +92,12 @@
     document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
   }
 
-  // Untransformed tile boxes relative to the section (offset* ignores the scale transform).
-  // Tiles under the centre text (label, title, buttons) may only grow to k = 0.5, so the text stays readable
-  // Tile size: the largest 9:16 box that fits one grid cell (that is the tile at scale 1, its biggest)
   let width = 1;
   // Columns: as many 9:16 tiles (at the height 5 rows allow) as fit across, so the side spacing matches the row gap.
   // Returns true when the count changed and the tiles were rebuilt
   function fitColumns() {
     const cs = getComputedStyle(field);
-    const gap = parseFloat(cs.columnGap) || 0;
+    const gap = parseFloat(cs.rowGap) || 0;
     const ah = field.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const aw = field.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const tw = ((ah - gap * (ROWS - 1)) / ROWS) * 9 / 16;
@@ -94,49 +108,48 @@
     build();
     return true;
   }
-  function sizeTiles() {
+  // Cell = the field width split into cols; tile = the largest 9:16 box in a cell, times GROW
+  // (a bit bigger than its cell, so at rest, scale 0.8, the rows sit close; a fully grown tile overlaps its neighbours a little)
+  const GROW = 1.08;
+  let tb = { left: 0, right: 0, top: 0, bottom: 0 };
+  function measure() {
     const cs = getComputedStyle(field);
-    const ncol = cs.gridTemplateColumns.split(' ').length, nrow = cs.gridTemplateRows.split(' ').length;
-    const gx = parseFloat(cs.columnGap) || 0, gy = parseFloat(cs.rowGap) || 0;
-    const cw = (field.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - gx * (ncol - 1)) / ncol;
-    const ch = (field.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gy * (nrow - 1)) / nrow;
-    // GROW: tiles a bit bigger than their cell, so at rest (scale 0.8) the rows sit closer together;
-    // a fully grown tile overlaps its neighbours slightly
-    const GROW = 1.08;
-    const h = Math.min(ch, cw * 16 / 9) * GROW;
+    const gx = parseFloat(cs.columnGap) || parseFloat(cs.rowGap) || 0;
+    gapY = parseFloat(cs.rowGap) || 0;
+    padL = parseFloat(cs.paddingLeft); padT = parseFloat(cs.paddingTop);
+    const cw = (field.clientWidth - padL - parseFloat(cs.paddingRight) - gx * (cols - 1)) / cols;
+    cellH = (field.clientHeight - padT - parseFloat(cs.paddingBottom) - gapY * (ROWS - 1)) / ROWS;
+    const h = Math.min(cellH, cw * 16 / 9) * GROW;
+    field.style.setProperty('--cell-w', cw.toFixed(2) + 'px');
     field.style.setProperty('--tile-w', (h * 9 / 16).toFixed(2) + 'px');
     field.style.setProperty('--tile-h', h.toFixed(2) + 'px');
-  }
-  function measure() {
-    sizeTiles();
+    pitch = cw + gx;
+    period = pitch * cols;
+    tiles.forEach((t) => { t.bx = t.i * pitch + cw / 2; t.cy = padT + t.row * (cellH + gapY) + cellH / 2; t.k = -1; });
     width = hero.clientWidth || 1;
+    // Tiles passing under the centre text (label, title) may only grow to k = 0.5, so the text stays readable
     const hr = hero.getBoundingClientRect();
     const boxes = [...hero.querySelectorAll('.lf-hero__center > *')].map((el) => el.getBoundingClientRect());
-    const tb = {
+    tb = {
       left: Math.min(...boxes.map((b) => b.left)) - hr.left, right: Math.max(...boxes.map((b) => b.right)) - hr.left,
       top: Math.min(...boxes.map((b) => b.top)) - hr.top, bottom: Math.max(...boxes.map((b) => b.bottom)) - hr.top,
     };
-    tiles.forEach((t) => {
-      const x = field.offsetLeft + t.el.offsetLeft, y = field.offsetTop + t.el.offsetTop;
-      const w = t.el.offsetWidth, h = t.el.offsetHeight;
-      t.cx = x + w / 2;
-      t.cy = y + h / 2;
-      t.maxK = x < tb.right && x + w > tb.left && y < tb.bottom && y + h > tb.top ? 0.5 : 1;
-      t.k = -1; // re-apply on the next frame
-    });
   }
 
-  let px = null, py = null, queued = false;
+  // Every frame (while the hero is on screen): move the rows, then grow the tiles near the cursor
+  let px = null, py = null;
   function apply() {
-    queued = false;
     const radius = width * 0.24;
+    const halfW = pitch / 2, halfH = cellH / 2;
     let best = null, bestD = Infinity;
     tiles.forEach((t) => {
+      const cx = padL + t.bx + rows[t.row].off;
       let k = 0;
-      if (px !== null) {
-        const dx = (t.cx - px) * 1.6, dy = t.cy - py;
+      if (px !== null && cx > -pitch && cx < width + pitch) {
+        const dx = (cx - px) * 1.6, dy = t.cy - py;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        k = Math.min(t.maxK, Math.max(0, 1 - dist / radius));
+        const underText = cx + halfW > tb.left && cx - halfW < tb.right && t.cy + halfH > tb.top && t.cy - halfH < tb.bottom;
+        k = Math.min(underText ? 0.5 : 1, Math.max(0, 1 - dist / radius));
         if (dist < bestD) { bestD = dist; best = t; }
       }
       k = Math.round(k * 1000) / 1000;
@@ -144,44 +157,50 @@
       t.k = k;
       const s = t.el.style;
       if (k === 0) { s.transform = s.opacity = s.zIndex = ''; return; }
-      s.transform = `scale(${(0.8 + k * 0.2).toFixed(3)})`; // 1 at most: the tile is GROW times its cell, overlapping its neighbours a little
+      s.transform = `scale(${(0.8 + k * 0.2).toFixed(3)})`;
       s.opacity = (0.32 + k * 0.68).toFixed(3);
       s.zIndex = String(1 + Math.round(k * 100));
     });
     const text = best && bestD < radius ? best.label : DEFAULT_TAG;
     if (tag.textContent !== text) tag.textContent = text;
   }
-  function point(x, y) {
-    px = x; py = y;
-    if (!queued) { queued = true; requestAnimationFrame(apply); }
-  }
 
   // Mouse
   hero.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || touch.matches) return;
     const r = hero.getBoundingClientRect();
-    point(e.clientX - r.left, e.clientY - r.top);
+    px = e.clientX - r.left; py = e.clientY - r.top;
   });
   hero.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse' && !touch.matches) point(null, null);
+    if (e.pointerType === 'mouse' && !touch.matches) px = py = null;
   });
 
-  // Touch screens: invisible cursor on a slow figure-8, only while the hero is on screen
-  let visible = true, start = performance.now(), raf = 0;
+  // One loop, only while the hero is on screen: rows drift (even with reduced motion on, the owner's choice,
+  // like the lookbook text effect); on touch screens an invisible cursor also traces a slow figure-8
+  let visible = true, start = performance.now(), last = start, raf = 0;
   function loop(now) {
     raf = 0;
-    if (!visible || !touch.matches || reduced.matches) return;
-    const t = (now - start) / 1000 * 0.35;
-    const w = hero.clientWidth, h = hero.clientHeight;
-    point(w / 2 + Math.sin(t) * w * 0.36, h / 2 + Math.sin(2 * t) * h * 0.32);
+    if (!visible) return;
+    const dt = Math.min((now - last) / 1000, 0.25); // a slow frame still moves the rows at the right speed
+    last = now;
+    rows.forEach((row) => {
+      row.off += row.dir * SPEED * dt;
+      row.off = ((row.off % period) - period) % period; // keep it in (-period, 0]
+      row.el.style.transform = `translate3d(${row.off.toFixed(2)}px, 0, 0)`;
+    });
+    if (touch.matches && !reduced.matches) {
+      const t = (now - start) / 1000 * 0.35;
+      const w = hero.clientWidth, h = hero.clientHeight;
+      px = w / 2 + Math.sin(t) * w * 0.36; py = h / 2 + Math.sin(2 * t) * h * 0.32;
+    } else if (touch.matches) px = py = null;
+    apply();
     raf = requestAnimationFrame(loop);
   }
-  function startLoop() { if (!raf && visible && touch.matches && !reduced.matches) raf = requestAnimationFrame(loop); }
+  function startLoop() { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(loop); } }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; startLoop(); }).observe(hero);
 
-  function reset() { point(null, null); startLoop(); }
-  [touch, reduced].forEach((q) => q.addEventListener('change', reset));
-  const resize = () => { setHeaderH(); if (!fitColumns()) measure(); point(px, py); };
+  [touch, reduced].forEach((q) => q.addEventListener('change', () => { px = py = null; }));
+  const resize = () => { setHeaderH(); if (!fitColumns()) measure(); };
   addEventListener('resize', resize);
   window.addEventListener('load', resize);
   if (document.fonts) document.fonts.ready.then(measure); // the text box depends on the web font
