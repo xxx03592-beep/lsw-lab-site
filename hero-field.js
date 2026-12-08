@@ -174,11 +174,12 @@
     if (e.pointerType === 'mouse' && !touch.matches) px = py = null;
   });
 
-  // Drag (mouse or finger) to slide every row left or right; a fling keeps it gliding for a moment.
+  // Drag (mouse or finger) to slide the rows, alternately the other way; a fling keeps it gliding for a moment.
   // Nothing moves on its own. Vertical swipes still scroll the page on phones (touch-action: pan-y in styles.css)
   let dragging = false, lastX = 0, lastT = 0, vel = 0;
-  const shift = (dx) => rows.forEach((row) => {
-    row.off = (((row.off + dx) % period) - period) % period; // keep it in (-period, 0]: the copy takes over seamlessly
+  // 1st, 3rd, 5th rows follow the drag; 2nd and 4th move the opposite way
+  const shift = (dx) => rows.forEach((row, r) => {
+    row.off = (((row.off + (r % 2 ? -dx : dx)) % period) - period) % period; // keep it in (-period, 0]: the copy takes over seamlessly
     row.el.style.transform = `translate3d(${row.off.toFixed(2)}px, 0, 0)`;
   });
   hero.addEventListener('pointerdown', (e) => {
