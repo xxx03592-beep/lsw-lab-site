@@ -28,7 +28,7 @@
   /* Page width for every section container (.container, .lf-sec__inner) and the header: change it here */
   --page-max: 1680px;
   --page-pad: clamp(24px, 4vw, 80px);
-  --text-max: 640px; /* body paragraphs stay at a readable line length */
+  --text-max: 65ch; /* body paragraphs stay at a readable line length (about 65 characters) */
   /* Page background, sampled from exp.fiddle.digital: a flat grey-lavender middle with colour
      only along the screen edges (left, right, top, bottom). script.js shifts the edge colours
      as the page scrolls; the lens shader repeats the left/right bands to tint edge cards. */
@@ -383,11 +383,20 @@ section[id] { scroll-margin-top: 72px; } /* menu links land below the sticky hea
 .announce p { line-height: 1.6; }
 @media (max-width: 760px) { .nav a { font-size: 13px; } } /* the opened phone menu keeps its larger rows */
 
-/* Line breaks, every page: paragraphs never leave a single word on their last line, and
-   headings and short centred lines split into even lines instead of a long line and a stub */
-p, li, figcaption, summary, blockquote, label, legend { text-wrap: pretty; }
-h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-enough, .q-done-title, .q-done-text,
-.mc-title, .lb-cur-title, .tag, .faq p, .faq summary, .play-step p, .compare li { text-wrap: balance; }
+/* Line breaks, every page (house rule, see CLAUDE.md "텍스트 줄바꿈"). These are defaults: any text
+   added later gets them without extra work.
+   - Body text never leaves one or two words alone on its last line (pretty).
+   - Headings, taglines and short centred lines split into even lines (balance), so no <br> is needed.
+   - Korean text breaks between words, never inside one (keep-all); a word longer than the line
+     (a URL) may still break so nothing runs off the screen.
+   - Body text lines stay at about 65 characters at most. */
+html { word-break: keep-all; overflow-wrap: break-word; }
+p, li, dd, figcaption, summary, blockquote, label, legend { text-wrap: pretty; }
+h1, h2, h3, h4, h5, h6, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-enough, .q-done-title, .q-done-text,
+.mc-title, .lb-cur-title, .tag, .faq p, .faq summary, .play-step p, .compare li,
+.lf-blind__desc, .lf-quote, .lf-testi__quote p, .lf-plan__amount, .lf-cycle__num { text-wrap: balance; }
+p, li, dd, blockquote, figcaption { max-width: 65ch; }
+.nowrap { white-space: nowrap; } /* short phrases that must stay on one line: <span class="nowrap">…</span> */
 
 /* Home hero: "magnifier field". A grid of tiles (Meta ads on even cells, lookbook covers on odd ones) sits small and faint;
    hero-field.js scales up and brightens the tiles near the cursor (a slow figure-8 on touch screens). Centre text on top */

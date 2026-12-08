@@ -34,3 +34,14 @@
 - 코드 수정 후 반드시 git add, commit, push까지 완료할 것
 - 커밋 메시지는 변경 내용을 간결하게 한국어 또는 영어로 작성
 - push하면 Workers Builds가 자동으로 재배포함. GitHub 체크가 "Preview creation failed"로 실패 표시돼도 실제 배포는 성공했을 수 있으니 대시보드 Deployments 또는 실제 사이트로 확인
+
+## 텍스트 줄바꿈 (텍스트를 고치거나 새로 넣을 때마다 기본 적용)
+- CSS는 이미 전역으로 설정돼 있음(styles.css 앞부분 타이포 블록): 본문 `text-wrap: pretty`, 제목 `text-wrap: balance`, 한국어 `word-break: keep-all`, 본문 최대 폭 65ch. 새 클래스도 이 규칙을 따르게 할 것(제목류 새 클래스는 balance 목록에 추가)
+- `<br>`로 줄을 나누지 말 것. 줄바꿈은 CSS(폭, balance)로 처리
+- HTML 텍스트를 쓸 때 다음은 `&nbsp;`로 묶음(길면 `<span class="nowrap">`):
+  - 이름: Seungwon&nbsp;Lee, Frieze&nbsp;Seoul, Korea&nbsp;University, Leeframes&nbsp;Studio, Meta&nbsp;Ads 등
+  - 숫자+단위: 2&nbsp;weeks, 54&nbsp;images, $300&nbsp;/ collection
+  - 쉼표·마침표 뒤 짧은 단어(1~3글자)와 a / an / the / I는 다음 단어와 묶음
+  - 짧은 따옴표 구절은 통째로 묶음
+  - " · " 구분점은 앞 항목에 붙여서(`앞&nbsp;· 뒤`) 줄 맨 앞에 오지 않게
+- 수정 후 데스크톱(1440)·모바일(375)에서 한 단어만 남는 줄, 넘침, 어색한 줄바꿈이 없는지 확인하고, 남은 것은 사용자에게 보고
