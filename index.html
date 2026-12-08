@@ -389,6 +389,13 @@
 
 <!-- Final CTA -->
 <section class="final-cta line" id="quote">
+  <!-- Running band (from the old quote page): two identical groups so translateX(-50%) loops seamlessly -->
+  <div class="q-band" aria-hidden="true">
+    <div class="ticker-track">
+      <span class="ticker-group"><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span></span>
+      <span class="ticker-group"><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span><span>Let's talk<i>✦</i></span></span>
+    </div>
+  </div>
   <div class="container">
     <h2 class="huge">Tell us about your next collection.</h2>
     <p class="body">Email your product, a few references and your launch date. We'll reply with a quote and a plan for the first batch.</p>
@@ -440,6 +447,22 @@
       <p class="q-done-text">Your request is in. We'll get back to you within 24 hours.</p>
       <form method="dialog"><button class="q-done-close" type="submit">Close</button></form>
     </dialog>
+  </div>
+
+  <!-- Seoul clock and a strip of lookbook covers (from the old quote page; filled in by quote-form.js) -->
+  <div class="q-strip" aria-label="Recent lookbook work" role="region">
+    <div class="q-clock" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" class="q-clock-face"/>
+        <g class="q-clock-ticks"></g>
+        <line x1="50" y1="50" x2="50" y2="26" class="q-hand q-hand-h" id="q-hand-h"/>
+        <line x1="50" y1="50" x2="50" y2="14" class="q-hand q-hand-m" id="q-hand-m"/>
+        <line x1="50" y1="58" x2="50" y2="10" class="q-hand q-hand-s" id="q-hand-s"/>
+        <circle cx="50" cy="50" r="3.2" class="q-clock-pin"/>
+      </svg>
+      <p class="mono small">Seoul</p>
+    </div>
+    <div class="q-photos"><div class="q-photos-track" id="q-photos"></div></div>
   </div>
 </section>
 
