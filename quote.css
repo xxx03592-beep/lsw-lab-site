@@ -43,16 +43,11 @@ textarea.q-input { min-height: 20px; field-sizing: content; } /* one line like t
 .q-budget.is-untouched .q-range::-moz-range-thumb { background: #aea4b3; }
 .q-ticks { position: relative; height: 12px; margin-top: 2px; }
 .q-ticks span { position: absolute; top: 0; transform: translateX(-50%); color: #8d8393; white-space: nowrap; }
-.q-ticks span:nth-child(1) { left: calc(9px + (100% - 18px) * 0 / 9); }
-.q-ticks span:nth-child(2) { left: calc(9px + (100% - 18px) * 1 / 9); }
-.q-ticks span:nth-child(3) { left: calc(9px + (100% - 18px) * 2 / 9); }
-.q-ticks span:nth-child(4) { left: calc(9px + (100% - 18px) * 3 / 9); }
-.q-ticks span:nth-child(5) { left: calc(9px + (100% - 18px) * 4 / 9); }
-.q-ticks span:nth-child(6) { left: calc(9px + (100% - 18px) * 5 / 9); }
-.q-ticks span:nth-child(7) { left: calc(9px + (100% - 18px) * 6 / 9); }
-.q-ticks span:nth-child(8) { left: calc(9px + (100% - 18px) * 7 / 9); }
-.q-ticks span:nth-child(9) { left: calc(9px + (100% - 18px) * 8 / 9); }
-.q-ticks span:nth-child(10) { left: calc(9px + (100% - 18px) * 9 / 9); }
+.q-ticks span:nth-child(1) { left: calc(9px + (100% - 18px) * 0 / 4); }
+.q-ticks span:nth-child(2) { left: calc(9px + (100% - 18px) * 1 / 4); }
+.q-ticks span:nth-child(3) { left: calc(9px + (100% - 18px) * 2 / 4); }
+.q-ticks span:nth-child(4) { left: calc(9px + (100% - 18px) * 3 / 4); }
+.q-ticks span:nth-child(5) { left: calc(9px + (100% - 18px) * 4 / 4); }
 .q-ticks span.is-on { color: var(--white); }
 
 /* Buttons sit in a centred 595px column: Attach file full width, Submit on its right half */

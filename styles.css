@@ -673,3 +673,19 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
   .lf-why2 { gap: 32px; }
   .lf-why2__photo { flex-basis: 100%; }
 }
+
+/* Why Leeframes: Instagram link under the bio */
+.lf-why2__ig { align-self: flex-start; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+  color: #101214; text-decoration: underline; text-underline-offset: 3px; }
+.lf-why2__ig:hover { opacity: .7; }
+.lf-why2__photo[hidden] { display: none; } /* its display: flex would otherwise beat [hidden]; the body then takes the full row */
+
+/* Lookbook page: CLIENT PROJECT chip before the brand name */
+.mc-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mc-meta #mc-cat { margin: 0; }
+.mc-client { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: #101214; color: #fff; line-height: 1;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+.mc-client::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #93DCE0; }
+
+/* Quote form: helper line under the budget slider */
+.q-budget-note { margin: 10px 0 0; color: var(--dim); }

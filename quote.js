@@ -33,22 +33,31 @@ function check() {
   });
   return missing;
 }
-// Budget slider: 1k–10k in 1k steps. The first touch (drag, click, or a key) picks a value
+// Budget slider: 5 evenly spaced stops (position 0–4). The label is what the visitor sees, the
+// value is what the form sends. The first touch (drag, click, or a key) picks a value
+const BUDGET_STOPS = [
+  { label: '$300', value: '300', spoken: '300 dollars' },
+  { label: '$500', value: '500', spoken: '500 dollars' },
+  { label: '$1k', value: '1000', spoken: '1,000 dollars' },
+  { label: '$1.5k', value: '1500', spoken: '1,500 dollars' },
+  { label: '$2k+', value: '2000-plus', spoken: '2,000 dollars or more' },
+];
 const budget = document.getElementById('q-budget');
 const range = document.getElementById('q-budget-range');
 const budgetField = document.getElementById('q-budget-field');
 const budgetTicks = [...budget.querySelectorAll('.q-ticks span')];
 function showBudget(touched) {
-  const k = Number(range.value);
-  range.style.setProperty('--fill', touched ? ((k - 1) / 9) * 100 + '%' : '0%');
+  const i = Number(range.value);
+  const stop = BUDGET_STOPS[i];
+  range.style.setProperty('--fill', touched ? (i / (BUDGET_STOPS.length - 1)) * 100 + '%' : '0%');
   budget.classList.toggle('is-untouched', !touched);
-  range.setAttribute('aria-valuetext', touched ? `${k} thousand dollars` : 'Not chosen yet');
-  budgetField.value = touched ? `$${k}k` : '';
-  budgetTicks.forEach((t, i) => t.classList.toggle('is-on', touched && i + 1 === k));
+  range.setAttribute('aria-valuetext', touched ? stop.spoken : 'Not chosen yet');
+  budgetField.value = touched ? stop.value : '';
+  budgetTicks.forEach((t, j) => t.classList.toggle('is-on', touched && j === i));
 }
 const touchBudget = () => { showBudget(true); check(); };
 range.addEventListener('input', touchBudget);
-range.addEventListener('pointerdown', touchBudget); // choosing 1k needs no movement
+range.addEventListener('pointerdown', touchBudget); // choosing $300 needs no movement
 range.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') setTimeout(touchBudget); });
 form.addEventListener('reset', () => setTimeout(() => { showBudget(false); check(); }));
 showBudget(false);

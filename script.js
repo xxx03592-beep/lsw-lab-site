@@ -72,13 +72,11 @@ function tint() {
 addEventListener('scroll', () => { if (!tintQueued) { tintQueued = true; requestAnimationFrame(tint); } }, { passive: true });
 tint();
 
-// What we make blind cards: photo counts from site-data.js; on touch screens the strips rise once
+// What we make blind cards: the Lookbook count comes from site-data.js (Meta Ads shows "3 case studies", written in index.html); on touch screens the strips rise once
 // when a card is 70% in view and drop again 1.5s after they are all up (a tap still follows the card's link)
 const blinds = [...document.querySelectorAll('.lf-blind')];
 if (typeof META_COLUMNS !== 'undefined') {
-  const ads = META_COLUMNS.reduce((n, c) => n + c.items.length, 0);
   const setCount = (key, text) => document.querySelectorAll(`[data-count="${key}"]`).forEach((el) => (el.textContent = text));
-  setCount('meta', `${ads} ads · ${META_COLUMNS.length} formats`);
   setCount('lookbook', `${LOOKBOOK_SETS.length} lookbooks`);
 }
 if (blinds.length && matchMedia('(hover: none)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
