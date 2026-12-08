@@ -240,12 +240,35 @@
   </div>
 </section>
 
+<!-- ============ TESTIMONIALS (hidden until the first testimonial arrives) ============ -->
+<section id="testimonials" class="lf-sec" hidden>
+  <div class="lf-sec__inner lf-sec__inner--split">
+    <div class="lf-sec__head">
+      <p class="lf-label">Client words</p>
+      <h2 class="lf-h2">From brands<br>we work with.</h2>
+    </div>
+    <div class="lf-sec__body lf-testi-list">
+      <figure class="lf-testi">
+        <blockquote class="lf-testi__quote">
+          <p>"[Testimonial text]"</p>
+        </blockquote>
+        <figcaption class="lf-testi__by">
+          <!-- <img class="lf-testi__logo" src="images/clients/brand-logo.svg" alt="[Brand] logo"> -->
+          <span class="lf-testi__name">[Name]</span>
+          <span class="lf-label">[Role], [Brand]</span>
+          <span class="lf-label">[Lookbook / Meta ad creatives] · [Month Year]</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PLANS ============ -->
 <section id="pricing" class="lf-sec">
   <div class="lf-sec__inner">
     <div class="lf-sec__head">
       <p class="lf-label">Plans</p>
-      <h2 class="lf-h2">Two simple plans. Pricing on request.</h2>
+      <h2 class="lf-h2">Two simple plans.</h2>
     </div>
     <div class="lf-grid lf-grid--2">
       <article class="lf-card lf-card--white">
@@ -253,7 +276,11 @@
           <p class="lf-label">One-off · Per collection</p>
           <h3 class="lf-h4">Lookbook</h3>
         </div>
-        <p class="lf-price">Pricing on request</p>
+        <p class="lf-price lf-price--from">
+          <span class="lf-price__from">From</span>
+          <span class="lf-price__num">$300</span>
+          <span class="lf-price__unit">per collection</span>
+        </p>
         <ul class="lf-list lf-list--plain">
           <li>✓ 10–15 editorial images</li>
           <li>✓ Direction board</li>
@@ -267,9 +294,13 @@
           <p class="lf-label">Subscription · Every 2 weeks</p>
           <h3 class="lf-h4">Meta ad creatives</h3>
         </div>
-        <p class="lf-price">Pricing on request</p>
+        <p class="lf-price lf-price--from">
+          <span class="lf-price__from">From</span>
+          <span class="lf-price__num">$500</span>
+          <span class="lf-price__unit">per 2 weeks</span>
+        </p>
         <ul class="lf-list lf-list--plain">
-          <li>✓ 20–30 ad images every 2 weeks, statics &amp; carousels (no copy)</li>
+          <li>✓ From 10 ad images every 2 weeks, statics &amp; carousels (no copy)</li>
           <li>✓ 1:1 · 4:5 · 9:16</li>
           <li>✓ Two revision rounds per cycle</li>
           <li>✓ Delivered at the end of each 2-week cycle</li>
@@ -279,6 +310,7 @@
         <a class="lf-btn" href="quote.html">Get a quote</a>
       </article>
     </div>
+    <p class="lf-text lf-price-note">Prices in USD. Final quote depends on the number of products, images and formats.</p>
   </div>
 </section>
 
@@ -316,6 +348,22 @@
       <details>
         <summary>How do you use AI? Will it look like AI?</summary>
         <p class="lf-text">AI handles production; the direction, selection and finishing are done by hand. We start from your real product photos, build a direction board you approve, generate and select images against it, then retouch each one to correct details, fabric and fit. Anything that looks off doesn't leave the studio.</p>
+      </details>
+      <details>
+        <summary>Will the product look exactly like mine?</summary>
+        <p class="lf-text">Yes. Every image starts from your real product photos. After generation, we retouch each image by hand so the shape, colour, fabric and fit match the product you sell. Here's what that looks like:</p>
+        <div class="lf-ba">
+          <div class="lf-ba__pair">
+            <figure>
+              <img src="images/compare/01-before.jpg" alt="Original product photo supplied by the brand" loading="lazy">
+              <figcaption class="lf-label">Before · Product photo from the brand</figcaption>
+            </figure>
+            <figure>
+              <img src="images/compare/01-after.jpg" alt="Final lookbook image made by Leeframes" loading="lazy">
+              <figcaption class="lf-label">After · Final image</figcaption>
+            </figure>
+          </div>
+        </div>
       </details>
       <details>
         <summary>Why statics and carousels?</summary>
