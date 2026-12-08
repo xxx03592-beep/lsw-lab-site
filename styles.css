@@ -616,13 +616,6 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
 
 /* ===== Leeframes patch ===== */
 
-/* [1] Plans: 가격을 크게, "From"·단위는 작게 */
-.lf-price--from { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-.lf-price__from { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
-.lf-price__num  { font-size: clamp(48px, 5vw, 72px); line-height: 1; letter-spacing: -0.04em; }
-.lf-price__unit { font-size: 15px; color: var(--dim); }
-.lf-price-note  { margin-top: 20px; font-size: 13px; color: var(--dim); }
-
 /* [2] Testimonial */
 .lf-testi-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
 .lf-testi { margin: 0; padding: 32px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
@@ -637,3 +630,36 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
 .lf-ba__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
 .lf-ba__pair figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .lf-ba__pair img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: #b9b3c6; }
+
+/* ===== Plans ===== */
+.lf-plan { background: #fff; padding: 36px; display: flex; flex-direction: column; gap: 28px; }
+.lf-plan__head { display: flex; flex-direction: column; gap: 12px; }
+.lf-plan__name { margin: 0; font-weight: 400; font-size: clamp(48px, 5vw, 72px); line-height: .95; letter-spacing: -0.04em; text-transform: none; }
+.lf-plan__price { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.lf-plan__amount { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+.lf-plan__amount span { color: var(--dim); }
+.lf-plan__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; color: rgba(16, 18, 20, .85); }
+.lf-plan__btn { margin-top: auto; }
+.lf-price-note { margin-top: 20px; font-size: 13px; color: var(--dim); }
+
+/* ===== Results ===== */
+.lf-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; background: #101214; color: #fff; line-height: 1;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.lf-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #93DCE0; }
+.lf-results__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+.lf-results__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.lf-results__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lf-cycle { background: rgba(255, 255, 255, .55); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.lf-cycle--top { background: #fff; box-shadow: 0 22px 44px rgba(16, 18, 20, .16); }
+.lf-cycle__top { display: flex; justify-content: space-between; gap: 12px; }
+.lf-cycle img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: #b9b3c6; }
+.lf-cycle__body { display: flex; flex-direction: column; gap: 6px; }
+.lf-cycle__num { margin: 0; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
+.lf-cycle__angle { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dim); }
+.lf-results__foot { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+.lf-results__foot p { margin: 0; }
+.lf-results__foot strong { font-weight: 400; color: #101214; }
+@media (max-width: 760px) {
+  .lf-results__grid { grid-template-columns: 1fr; }
+  .lf-results__meta { align-items: flex-start; }
+}
