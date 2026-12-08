@@ -646,8 +646,9 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
 .lf-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; background: #101214; color: #fff; line-height: 1;
   font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 .lf-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #93DCE0; }
-.lf-results__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
-.lf-results__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.lf-results__head { margin-bottom: 48px; }
+.lf-results__meta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 20px; }
+.lf-project + .lf-project { margin-top: 96px; } /* space between the client projects */
 .lf-results__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .lf-cycle { background: rgba(255, 255, 255, .55); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .lf-cycle--top { background: #fff; box-shadow: 0 22px 44px rgba(16, 18, 20, .16); }
@@ -661,7 +662,7 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
 .lf-results__foot strong { font-weight: 400; color: #101214; }
 @media (max-width: 760px) {
   .lf-results__grid { grid-template-columns: 1fr; }
-  .lf-results__meta { align-items: flex-start; }
+  .lf-project + .lf-project { margin-top: 64px; }
 }
 
 /* Meta Ads page: Results sits below the fixed header */
