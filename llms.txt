@@ -4,8 +4,8 @@
 
 ## Services
 
-- AI lookbooks: a full season of editorial imagery per collection (10–15 final images), from a direction board approved before production
-- Meta ad creatives: static and carousel ads, image only with no copy, in 1:1, 4:5 and 9:16, delivered every 2 weeks as a subscription
+- AI lookbooks: seasonal campaigns and editorial imagery that carry a brand's mood (10–15 images per collection). Leeframes builds the campaign world (mood, styling, setting and casting) from a direction board approved before production, then retouches each image by hand so fabric and fit stay true. No studio, lighting crew or model agency to book. Starting at $300 per collection, delivered in 7–10 business days, two revision rounds
+- Meta ad creatives: new concepts turned around in days, so brands test more angles and find winning ads sooner. Static and carousel ads, image only (the brand writes and tests any message on top), every ad in 1:1, 4:5 and 9:16. A subscription: from 10 ad images every 2 weeks, starting at $500 per 2 weeks, two revision rounds per cycle, cancel anytime before the next cycle
 - Creative only: Leeframes does not run media buying; it works alongside the brand's in-house team or agency
 
 ## Who it works with
@@ -22,7 +22,7 @@ Get a quote: https://leeframes.com/quote.html or hello@leeframes.com
 
 ## Pages
 
-- [Home](https://leeframes.com/): services, process, plans and FAQ
+- [Home](https://leeframes.com/): services, process, why Leeframes (founder and visual director Seungwon Lee), client words, plans and FAQ
 - [Lookbook](https://leeframes.com/lookbook.html): 18 lookbook projects for 6A, Akoihaus, Cleartype, Coffery, Produktepr and YAR
-- [Meta Ad Creatives](https://leeframes.com/meta-ad-creatives.html): 88 static and video Meta ads for rings, necklaces, bags, slippers and more
+- [Meta Ad Creatives](https://leeframes.com/meta-ad-creatives.html): results from client projects, shown cycle by cycle (three 2-week cycles each, with link CTR per cycle)
 - [Get a Quote](https://leeframes.com/quote.html): quote form for lookbooks and Meta ad creatives
