@@ -84,7 +84,7 @@
 
 <!-- Announcement bar -->
 <div class="announce" id="announce">
-  <p>Now booking new-year campaigns. Get in touch for available start dates. <a href="quote.html" class="mono-link">Get a quote</a></p>
+  <p>Now booking new-year campaigns. Get in touch for available start dates. <a href="#quote" class="mono-link">Get a quote</a></p>
   <button class="announce-close" aria-label="Close announcement">×</button>
 </div>
 
@@ -98,7 +98,7 @@
       <a href="lookbook.html" class="mono">Lookbook</a>
       <a href="meta-ad-creatives.html" class="mono">Meta Ads</a>
       <a href="#faq" class="mono">FAQ</a>
-      <a href="quote.html" class="mono">Get a quote</a>
+      <a href="#quote" class="mono">Get a quote</a>
     </nav>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </div>
@@ -115,7 +115,7 @@
     <p class="lf-hero__tag" aria-live="off">Move the cursor</p>
     <h1 class="lf-hero__title"><span>Meta Ads</span><span><em>&amp;</em>Lookbook</span></h1>
     <div class="lf-hero__btns">
-      <a class="lf-hero__btn lf-hero__btn--solid" href="quote.html">Get a quote</a>
+      <a class="lf-hero__btn lf-hero__btn--solid" href="#quote">Get a quote</a>
       <a class="lf-hero__btn lf-hero__btn--ghost" href="#services">See the work →</a>
     </div>
   </div>
@@ -305,7 +305,7 @@
           <li>Cancel anytime before the next cycle</li>
           <li>Two revision rounds per cycle</li>
         </ul>
-        <a class="lf-btn lf-plan__btn" href="quote.html">Get a quote</a>
+        <a class="lf-btn lf-plan__btn" href="#quote">Get a quote</a>
       </article>
 
       <article class="lf-plan">
@@ -323,7 +323,7 @@
           <li>Delivered in 7–10 business days</li>
           <li>Two revision rounds</li>
         </ul>
-        <a class="lf-btn lf-plan__btn" href="quote.html">Get a quote</a>
+        <a class="lf-btn lf-plan__btn" href="#quote">Get a quote</a>
       </article>
     </div>
     <p class="lf-text lf-price-note">Prices in USD. Final quote depends on the number of products, images and formats.</p>
@@ -388,12 +388,59 @@
 </section>
 
 <!-- Final CTA -->
-<section class="final-cta line" id="cta">
+<section class="final-cta line" id="quote">
   <div class="container">
     <h2 class="huge">Tell us about your next collection.</h2>
     <p class="body">Email your product, a few references and your launch date. We'll reply with a quote and a plan for the first batch.</p>
-    <a href="quote.html" class="btn btn-white btn-lg">Get a quote</a>
     <p class="mono small">No sales deck. Just a quote and a plan.</p>
+
+    <!-- Quote form: quote-form.js posts it to /api/quote (worker.js), which emails it to the studio.
+         Four answers only: interest, budget, website or social link, email. -->
+    <form class="q-form" id="q-form" novalidate>
+      <fieldset class="q-row" data-required="Interested in">
+        <legend class="q-label">I am interested in</legend>
+        <div class="q-chips">
+          <label class="q-chip"><input type="checkbox" name="interest" value="Lookbook"><span>Lookbook</span></label>
+          <label class="q-chip"><input type="checkbox" name="interest" value="Meta ad creatives"><span>Meta ad creatives</span></label>
+        </div>
+      </fieldset>
+      <div class="q-row">
+        <label class="q-label" for="q-budget-range">Budget range for this project (USD)</label>
+        <!-- Slider with 5 stops ($300 / $500 / $1k / $1.5k / $2k+, list in quote-form.js); the hidden "budget" field is only filled once the visitor picks a value -->
+        <div class="q-budget is-untouched" id="q-budget">
+          <input class="q-range" id="q-budget-range" type="range" min="0" max="4" step="1" value="0" aria-valuetext="Not chosen yet">
+          <div class="q-ticks" aria-hidden="true"><span>$300</span><span>$500</span><span>$1k</span><span>$1.5k</span><span>$2k+</span></div>
+          <p class="q-budget-note mono small">For Meta Ads, budget per 2-week cycle.</p>
+          <input type="hidden" name="budget" id="q-budget-field" data-required="Budget">
+        </div>
+      </div>
+      <label class="q-row">
+        <span class="q-label">Website or social</span>
+        <input class="q-input" name="website" type="text" autocomplete="url" placeholder="yourbrand.com or instagram.com/yourbrand" data-required="Website or social">
+      </label>
+      <label class="q-row">
+        <span class="q-label">Email</span>
+        <input class="q-input" name="email" type="email" autocomplete="email" placeholder="@" data-required="Email">
+      </label>
+
+      <!-- For bots only: people never see or fill this -->
+      <label class="q-trap" aria-hidden="true">Fax <input type="text" name="fax" tabindex="-1" autocomplete="off"></label>
+      <input type="hidden" name="t" id="q-t">
+
+      <div class="q-end">
+        <p class="q-enough">That's all we need.</p>
+        <button class="q-submit" type="submit">Submit</button>
+      </div>
+      <p class="q-sent" id="q-sent" hidden></p>
+    </form>
+
+    <!-- Shown after a successful send (quote-form.js) -->
+    <dialog class="q-done" id="q-done" aria-labelledby="q-done-title">
+      <p class="q-done-mark" aria-hidden="true">✓</p>
+      <h2 class="q-done-title" id="q-done-title">Got it, thank you!</h2>
+      <p class="q-done-text">Your request is in. We'll get back to you within 24 hours.</p>
+      <form method="dialog"><button class="q-done-close" type="submit">Close</button></form>
+    </dialog>
   </div>
 </section>
 
@@ -419,5 +466,6 @@
 <script src="site-data.js"></script>
 <script src="hero-field.js"></script>
 <script src="script.js"></script>
+<script src="quote-form.js"></script>
 </body>
 </html>

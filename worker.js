@@ -1,7 +1,7 @@
 // Worker for leeframes.com (Cloudflare Workers with static assets, see wrangler.jsonc).
 // Every page and file is served straight from the assets; only /api/* reaches this code.
 //
-// POST /api/quote: the Get a quote form (quote.html). Emails the answers and any attached
+// POST /api/quote: the quote form at the bottom of the home page (#quote, quote-form.js). Emails the answers and any attached
 // files to the studio, reply-to set to the visitor. Sends through the send_email binding
 // (EMAIL); without it, through the Email Sending REST API if CF_ACCOUNT_ID and the
 // CF_EMAIL_TOKEN secret are set; with neither it answers 503 not_configured.
@@ -22,6 +22,11 @@ export default {
       return handleQuote(request, env);
     }
     if (pathname.startsWith('/api/')) return json(404, { ok: false, error: 'not_found' });
+    // The quote page is gone: the form now sits at the bottom of the home page. Old links and
+    // bookmarks land there (only reached because no asset matches these paths any more)
+    if (pathname === '/quote' || pathname === '/quote.html' || pathname === '/quote/') {
+      return Response.redirect(new URL('/#quote', request.url).toString(), 301);
+    }
     return env.ASSETS.fetch(request);
   },
 };
@@ -30,13 +35,15 @@ const MAX_FILES = 5;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;   // per file
 const MAX_TOTAL_BYTES = 15 * 1024 * 1024; // all files; base64 adds a third, the API caps a message at 25 MiB
 const ALLOWED_TYPE = /^(image\/(jpeg|png|webp|gif|heic|heif)|application\/(pdf|zip|x-zip-compressed)|video\/(mp4|quicktime))$/;
+// The form asks for interest, budget, website or social link and email. The other fields
+// are no longer on the page but are still read (and stay optional) so nothing breaks.
 const FIELDS = {
-  company: ['Brand', 200, true],
+  website: ['Website or social', 300, true],
   email: ['Email', 254, true],
   budget: ['Budget', 50, true],
+  company: ['Brand', 200, false],
   name: ['Name', 200, false],
   idea: ['Project idea', 4000, false],
-  website: ['Website', 300, false],
   deadline: ['Deadline', 200, false],
   refs: ['References', 2000, false],
 };
@@ -104,8 +111,8 @@ async function handleQuote(request, env) {
   const rows = [
     ['Interested in', interests.join(', ')],
     ['Budget', v.budget],
+    ['Website or social', v.website],
     ['Brand', v.company],
-    ['Website', v.website],
     ['Deadline', v.deadline],
     ['Name', v.name],
     ['Email', v.email],
@@ -113,7 +120,7 @@ async function handleQuote(request, env) {
     ['Files', files.map((f) => f.name).join(', ')],
   ].filter(([, x]) => x);
   const idea = v.idea || '(No project idea written: just say hello back.)';
-  const who = v.name || `the ${v.company} team`;
+  const who = v.name || (v.company ? `the ${v.company} team` : 'them');
   const text = `${idea}\n\n${rows.map(([k, x]) => `${k}: ${x}`).join('\n')}\n\nReply to this email to answer ${who}.\n`;
   const html = `<p style="font-size:16px;white-space:pre-wrap">${escapeHtml(idea)}</p>
 <table cellpadding="6" style="border-collapse:collapse;font-size:14px">${rows.map(([k, x]) => `<tr><td style="color:#666;vertical-align:top">${escapeHtml(k)}</td><td>${escapeHtml(x)}</td></tr>`).join('')}</table>
@@ -121,7 +128,7 @@ async function handleQuote(request, env) {
 
   const from = env.QUOTE_FROM || 'quote@leeframes.com';
   const to = env.QUOTE_TO || 'hello@leeframes.com';
-  const subject = oneLine(`Quote request: ${v.company}${v.name ? ` (${v.name})` : ''}`).slice(0, 200);
+  const subject = oneLine(`Quote request: ${v.company || v.website}${v.name ? ` (${v.name})` : ''}`).slice(0, 200);
   try {
     if (env.EMAIL) {
       await env.EMAIL.send({
@@ -188,7 +195,7 @@ function autoReply(v, hasFiles) {
   // The brand is typed by the visitor and the reply goes to whatever address was typed,
   // so a brand that carries a link or runs long becomes a plain greeting
   const brand = oneLine(v.company);
-  const plain = brand.length <= 60 && !/(https?:|www\.|\.[a-z]{2,}\/|[<>])/i.test(brand);
+  const plain = brand && brand.length <= 60 && !/(https?:|www\.|\.[a-z]{2,}\/|[<>])/i.test(brand);
   const paras = [plain ? `Hi ${brand} team,` : 'Hi there,', 'Thanks for reaching out — your request is in.'];
   if (asks.length) {
     paras.push('To get you an accurate quote faster, just reply with:\n' + asks.map((q, i) => `${i + 1}. ${q}`).join('\n'));

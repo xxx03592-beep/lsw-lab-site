@@ -1,0 +1,118 @@
+// Quote form at the bottom of the home page (#quote). Submit posts it to /api/quote (worker.js),
+// which emails it to the studio with reply-to set to the visitor.
+(() => {
+const TO = 'hello@leeframes.com';
+const form = document.getElementById('q-form');
+if (!form) return;
+
+// Required: Interested in, Budget, Website or social, Email (marked data-required in index.html).
+// The Submit button stays disabled until all four are in.
+const submit = form.querySelector('.q-submit');
+const sent = document.getElementById('q-sent');
+const required = [...form.querySelectorAll('[data-required]')];
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+// A chip group (fieldset) counts once anything in it is chosen; the budget counts once the
+// slider has been touched (its hidden field is empty until then)
+const isFilled = (el) => {
+  if (el.tagName === 'FIELDSET') return !!el.querySelector('input:checked');
+  return el.name === 'email' ? emailOk(el.value.trim()) : el.value.trim() !== '';
+};
+let sending = false;
+
+function check() {
+  const missing = required.filter((el) => !isFilled(el));
+  submit.classList.toggle('is-ready', missing.length === 0);
+  submit.disabled = sending || missing.length > 0;
+  return missing;
+}
+
+// Budget slider: 5 evenly spaced stops (position 0–4). The label is what the visitor sees, the
+// value is what the form sends. The first touch (drag, click, or a key) picks a value
+const BUDGET_STOPS = [
+  { label: '$300', value: '300', spoken: '300 dollars' },
+  { label: '$500', value: '500', spoken: '500 dollars' },
+  { label: '$1k', value: '1000', spoken: '1,000 dollars' },
+  { label: '$1.5k', value: '1500', spoken: '1,500 dollars' },
+  { label: '$2k+', value: '2000-plus', spoken: '2,000 dollars or more' },
+];
+const budget = document.getElementById('q-budget');
+const range = document.getElementById('q-budget-range');
+const budgetField = document.getElementById('q-budget-field');
+const budgetTicks = [...budget.querySelectorAll('.q-ticks span')];
+function showBudget(touched) {
+  const i = Number(range.value);
+  const stop = BUDGET_STOPS[i];
+  range.style.setProperty('--fill', touched ? (i / (BUDGET_STOPS.length - 1)) * 100 + '%' : '0%');
+  budget.classList.toggle('is-untouched', !touched);
+  range.setAttribute('aria-valuetext', touched ? stop.spoken : 'Not chosen yet');
+  budgetField.value = touched ? stop.value : '';
+  budgetTicks.forEach((t, j) => t.classList.toggle('is-on', touched && j === i));
+}
+const touchBudget = () => { showBudget(true); check(); };
+range.addEventListener('input', touchBudget);
+range.addEventListener('pointerdown', touchBudget); // choosing $300 needs no movement
+range.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') setTimeout(touchBudget); });
+form.addEventListener('reset', () => setTimeout(() => { showBudget(false); check(); }));
+showBudget(false);
+
+form.addEventListener('input', check);
+form.addEventListener('change', check);
+check();
+
+// Bot check: when the form was opened (the server ignores sends faster than a person)
+const opened = document.getElementById('q-t');
+opened.value = Date.now();
+
+function say(text, link) {
+  sent.replaceChildren(text);
+  if (link) sent.append(' ', Object.assign(document.createElement('a'), { href: `mailto:${TO}`, textContent: TO }), '.');
+  sent.hidden = false;
+  sent.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (sending || check().length) return;
+  const data = new FormData(form);
+  sending = true;
+  check();
+  submit.classList.add('is-sending');
+  submit.textContent = 'Sending…';
+  sent.hidden = true;
+  let res = null, out = null;
+  try {
+    res = await fetch('/api/quote', { method: 'POST', body: data });
+    out = await res.json();
+  } catch (err) { /* offline, or no function on this host */ }
+  sending = false;
+  submit.classList.remove('is-sending');
+  submit.textContent = 'Submit';
+  check();
+  if (out && out.ok) {
+    form.reset();
+    opened.value = Date.now();
+    check();
+    const done = document.getElementById('q-done');
+    if (done && typeof done.showModal === 'function') done.showModal();
+    else say("Got it, thank you! Your request is in. We'll get back to you within 24 hours.");
+    return;
+  }
+  if (res && res.status === 400 && out) {
+    const why = {
+      missing: 'Please fill in: ' + (out.fields || []).join(', ') + '.',
+      bad_email: 'That email address does not look right.',
+      too_long: `${out.field} is too long.`,
+    }[out.error];
+    if (why) { say(why); return; }
+  }
+  // Sending failed or isn't set up: keep the answers in the form and offer the address
+  say('Sorry, your request could not be sent just now. Please try again in a minute, or write to', true);
+});
+
+// Success pop-up: a click on the dimmed area outside it closes it too
+const doneBox = document.getElementById('q-done');
+if (doneBox) doneBox.addEventListener('click', (e) => {
+  const r = doneBox.getBoundingClientRect(); // the box's own padding is the dialog too, so test the position
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) doneBox.close();
+});
+})();
