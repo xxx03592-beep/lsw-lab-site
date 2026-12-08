@@ -406,10 +406,10 @@
       </fieldset>
       <div class="q-row">
         <label class="q-label" for="q-budget-range">Budget range for this project (USD)</label>
-        <!-- Slider with 5 stops ($300 / $500 / $1k / $1.5k / $2k+, list in quote-form.js); the hidden "budget" field is only filled once the visitor picks a value -->
+        <!-- Slider with 6 stops (under $500, then $1k to $3k in $500 steps; list in quote-form.js); the hidden "budget" field is only filled once the visitor picks a value -->
         <div class="q-budget is-untouched" id="q-budget">
-          <input class="q-range" id="q-budget-range" type="range" min="0" max="4" step="1" value="0" aria-valuetext="Not chosen yet">
-          <div class="q-ticks" aria-hidden="true"><span>$300</span><span>$500</span><span>$1k</span><span>$1.5k</span><span>$2k+</span></div>
+          <input class="q-range" id="q-budget-range" type="range" min="0" max="5" step="1" value="0" aria-valuetext="Not chosen yet">
+          <div class="q-ticks" aria-hidden="true"><span>&lt;$500</span><span>$1k</span><span>$1.5k</span><span>$2k</span><span>$2.5k</span><span>$3k</span></div>
           <input type="hidden" name="budget" id="q-budget-field" data-required="Budget">
         </div>
       </div>

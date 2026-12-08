@@ -26,14 +26,16 @@ function check() {
   return missing;
 }
 
-// Budget slider: 5 evenly spaced stops (position 0–4). The label is what the visitor sees, the
-// value is what the form sends. The first touch (drag, click, or a key) picks a value
+// Budget slider: 6 evenly spaced stops (position 0–5): under $500, then $1k to $3k in $500 steps.
+// The label is what the visitor sees, the value is what the form sends. The first touch (drag,
+// click, or a key) picks a value
 const BUDGET_STOPS = [
-  { label: '$300', value: '300', spoken: '300 dollars' },
-  { label: '$500', value: '500', spoken: '500 dollars' },
+  { label: '<$500', value: 'under-500', spoken: 'under 500 dollars' },
   { label: '$1k', value: '1000', spoken: '1,000 dollars' },
   { label: '$1.5k', value: '1500', spoken: '1,500 dollars' },
-  { label: '$2k+', value: '2000-plus', spoken: '2,000 dollars or more' },
+  { label: '$2k', value: '2000', spoken: '2,000 dollars' },
+  { label: '$2.5k', value: '2500', spoken: '2,500 dollars' },
+  { label: '$3k', value: '3000', spoken: '3,000 dollars' },
 ];
 const budget = document.getElementById('q-budget');
 const range = document.getElementById('q-budget-range');
@@ -50,7 +52,7 @@ function showBudget(touched) {
 }
 const touchBudget = () => { showBudget(true); check(); };
 range.addEventListener('input', touchBudget);
-range.addEventListener('pointerdown', touchBudget); // choosing $300 needs no movement
+range.addEventListener('pointerdown', touchBudget); // choosing the first stop needs no movement
 range.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') setTimeout(touchBudget); });
 form.addEventListener('reset', () => setTimeout(() => { showBudget(false); check(); }));
 showBudget(false);
