@@ -663,3 +663,6 @@ h1, h2, h3, h4, .huge, .lead, .body, .playbook-line, .announce p, .q-tab, .q-eno
   .lf-results__grid { grid-template-columns: 1fr; }
   .lf-results__meta { align-items: flex-start; }
 }
+
+/* Meta Ads page: Results sits below the fixed header */
+.ma-main { padding-top: 72px; }

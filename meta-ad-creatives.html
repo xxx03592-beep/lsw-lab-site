@@ -49,9 +49,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="lookbook.css">
 </head>
-<body class="lb-page">
+<body>
 
 <!-- Pastel light drifting round the screen edge (fixed, behind the page) -->
 
@@ -71,64 +70,76 @@
   </div>
 </header>
 
-<main>
+<main class="ma-main">
+<!-- Results: three 2-week cycles of one client project (fill in every [ ] and add images/results/cycle-01..03.jpg) -->
+<section id="results" class="lf-sec">
+    <div class="lf-sec__inner">
+      <div class="lf-results__head">
+        <div class="lf-sec__head">
+          <p class="lf-label">Results</p>
+          <h1 class="lf-h2">Every cycle learns<br>from the last.</h1>
+        </div>
+        <div class="lf-results__meta">
+          <span class="lf-chip">Client project · [2026]</span>
+          <p class="lf-label">[Brand] · [Category] · [6 weeks] · [54 images]</p>
+        </div>
+      </div>
 
-<!-- Plain summary of the ads for readers and crawlers that don't run scripts -->
-<noscript>
-  <h2>Meta ad creatives by Leeframes Studio</h2>
-  <ul>
-    <li>Bags: 12 static ads</li>
-    <li>Necklaces: 19 static ads</li>
-    <li>Rings: 40 static ads (global and Korean lines)</li>
-    <li>Slippers: 6 static ads</li>
-    <li>Other products: 7 static ads and 4 video ads</li>
-  </ul>
-</noscript>
+      <div class="lf-results__grid">
+        <article class="lf-cycle">
+          <div class="lf-cycle__top lf-label"><span>Cycle 01 · Wk 1–2</span><span>[18] images</span></div>
+          <img src="images/results/cycle-01.jpg" alt="[Brand] ad from cycle 1" loading="lazy">
+          <div class="lf-cycle__body">
+            <p class="lf-label">Link CTR</p>
+            <p class="lf-cycle__num">[1.4%]</p>
+            <p class="lf-cycle__angle">Angle: [hands-on product close-ups].</p>
+          </div>
+        </article>
 
-<!-- Columns: neighbouring columns drift up / down; hovering a column stops only that column -->
-<section class="lb-section">
-  <div class="lb-cols" id="lb-cols"></div>
-  <!-- Current tile (hovered, else the first in the filter): same block as the Lookbook page -->
-  <div class="lb-bottom">
-    <div class="lb-title-wrap">
-      <p class="mono small" id="lb-cur-cat">Bag</p>
-      <h1 class="lb-cur-title" id="lb-cur-title" aria-live="polite">No. 01</h1>
+        <article class="lf-cycle lf-cycle--top">
+          <div class="lf-cycle__top lf-label"><span>Cycle 02 · Wk 3–4</span><span>[18] images</span></div>
+          <img src="images/results/cycle-02.jpg" alt="[Brand] ad from cycle 2" loading="lazy">
+          <div class="lf-cycle__body">
+            <p class="lf-label">Link CTR · Highest</p>
+            <p class="lf-cycle__num">[2.1%]</p>
+            <p class="lf-cycle__angle">Angle: [everyday street moments].</p>
+          </div>
+        </article>
+
+        <article class="lf-cycle">
+          <div class="lf-cycle__top lf-label"><span>Cycle 03 · Wk 5–6</span><span>[18] images</span></div>
+          <img src="images/results/cycle-03.jpg" alt="[Brand] ad from cycle 3" loading="lazy">
+          <div class="lf-cycle__body">
+            <p class="lf-label">Link CTR</p>
+            <p class="lf-cycle__num">[1.9%]</p>
+            <p class="lf-cycle__angle">Angle: [street moments, new styling].</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="lf-results__foot">
+        <p>Account average before Leeframes: <strong>[1.3%] link CTR</strong> · each best ad ran [14] days, [12,000]+ impressions</p>
+        <p>Source: [Brand]'s Meta Ads Manager, shared with permission</p>
+      </div>
     </div>
-    <!-- Position of the hovered ad within its folder / column, like the Lookbook page -->
-    <div class="lb-progress mono">
-      <span id="lb-pos">01</span>
-      <span class="lb-bar"><i id="lb-pos-fill"></i></span>
-      <span id="lb-pos-total">12</span>
-    </div>
-  </div>
-  <div class="container">
-    <!-- Source tiles: cloned into the columns by lookbook.js -->
-    <ul class="lb-grid" id="lb-grid" hidden></ul>
-  </div>
-</section>
-
+  </section>
 </main>
 
-<!-- Next step after browsing the work -->
-<a href="quote.html" class="btn btn-white quote-cta">Get a quote</a>
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="wordmark" aria-hidden="true">Leeframes</div>
+    <div class="footer-grid">
+      <div>
+        <p class="mono"><b>Leeframes Studio</b></p>
+        <p class="mono small">Lookbooks and Meta ad creatives for DTC brands · Seoul</p>
+        <p class="mono small" id="clock">--:--:--</p>
+      </div>
+    </div>
+    <div class="footer-bottom mono"><span>© 2026 Leeframes Studio</span></div>
+  </div>
+</footer>
 
-<!-- Lightbox -->
-<div class="lightbox" id="lightbox" hidden>
-  <button class="lb-close" aria-label="Close">×</button>
-  <button class="lb-nav lb-prev" aria-label="Previous">←</button>
-  <figure class="lb-figure">
-    <div class="lb-frame" id="lb-frame"><span class="play-icon" hidden>▶</span></div>
-    <figcaption class="mono"><span id="lb-name"></span><span id="lb-count"></span></figcaption>
-  </figure>
-  <button class="lb-nav lb-next" aria-label="Next">→</button>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="lens-shader.js"></script>
-<script src="image-data.js"></script>
-<script src="site-data.js"></script>
-<script src="zoom-view.js"></script>
-<script src="lookbook.js"></script>
-<script src="image-alt.js" defer></script>
+<script src="meta-page.js"></script>
 </body>
 </html>
