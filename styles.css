@@ -395,7 +395,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* Home hero: "magnifier field". A grid of tiles (Meta ads on even cells, lookbook covers on odd ones) sits small and faint;
    hero-field.js scales up and brightens the tiles near the cursor (a slow figure-8 on touch screens). Centre text on top */
 /* Fills the first screen under the nav; the black ticker starts just below the fold. --header-h is measured by hero-field.js */
-.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 72px) - var(--ticker-h, 38px) - 15px); min-height: 480px; } /* leaves room for the black ticker on the first screen, sitting 15px above the bottom edge */
+.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 72px)); min-height: 480px; } /* fills the first screen under the nav; the black ticker starts just below the fold */
 .lf-hero { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } /* drag sideways to slide the rows (hero-field.js) */
 .lf-hero.is-dragging { cursor: grabbing; }
 .lf-hero img { -webkit-user-drag: none; }
@@ -411,8 +411,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero__tile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
 /* Soft haze between the tiles and the centre text, so the text reads over the grown tiles */
 .lf-hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse 50% 42% at 50% 52%, rgba(201, 196, 210, 0.85), rgba(201, 196, 210, 0) 70%); }
-.lf-hero__center { position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 0 16px;
+  background: radial-gradient(ellipse 50% 42% at 50% calc(50% + 21px), rgba(201, 196, 210, 0.85), rgba(201, 196, 210, 0) 70%); }
+.lf-hero__center { position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 48px 16px 6px; /* same top/bottom as .lf-hero__field: the text sits in the middle of the tiles */
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .lf-hero__tag { margin: 0; background: #101214; color: #fff; padding: 6px 10px; font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace;
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.35; margin-bottom: 22px; max-width: none; }
