@@ -24,6 +24,8 @@ while ($listener.IsListening) {
   }
   $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
   if ($path -eq '') { $path = 'index.html' }
+  # Clean addresses like the live site (Cloudflare assets): /lookbook serves lookbook.html
+  if ($path -notmatch '\.[A-Za-z0-9]+$' -and (Test-Path -LiteralPath (Join-Path $root "$path.html") -PathType Leaf)) { $path = "$path.html" }
   $file = $null
   try { $file = [IO.Path]::GetFullPath((Join-Path $root $path)) } catch { }
   $ext = if ($file) { [IO.Path]::GetExtension($file).ToLower() } else { '' }
