@@ -1,5 +1,6 @@
 // Worker for leeframes.com (Cloudflare Workers with static assets, see wrangler.jsonc).
-// Every page and file is served straight from the assets; only /api/* reaches this code.
+// Every page and file is served straight from the assets; only the paths in wrangler.jsonc run_worker_first reach this code
+// (/api/*, the old quote addresses and the .html page addresses that redirect to clean ones).
 //
 // POST /api/quote: the quote form at the bottom of the home page (#quote, quote-form.js). Emails the answers and any attached
 // files to the studio, reply-to set to the visitor. Sends through the send_email binding
@@ -23,9 +24,17 @@ export default {
     }
     if (pathname.startsWith('/api/')) return json(404, { ok: false, error: 'not_found' });
     // The quote page is gone: the form now sits at the bottom of the home page. Old links and
-    // bookmarks land there (only reached because no asset matches these paths any more)
+    // bookmarks land there (listed in run_worker_first: with not_found_handling the assets would answer 404 first)
     if (pathname === '/quote' || pathname === '/quote.html' || pathname === '/quote/') {
       return Response.redirect(new URL('/#quote', request.url).toString(), 301);
+    }
+    // Clean addresses: /lookbook.html, /meta-ad-creatives.html and /index.html move permanently (301) to
+    // /lookbook, /meta-ad-creatives and /, the addresses used in canonical, sitemap and links. These paths are
+    // listed in wrangler.jsonc run_worker_first, otherwise the assets layer answers first with a 307
+    if (pathname.endsWith('.html') && pathname !== '/404.html') {
+      const url = new URL(request.url);
+      url.pathname = pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+      return Response.redirect(url.toString(), 301);
     }
     return env.ASSETS.fetch(request);
   },

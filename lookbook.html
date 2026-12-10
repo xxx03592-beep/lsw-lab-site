@@ -223,13 +223,44 @@
             "item": "https://leeframes.com/lookbook"
           }
         ]
+      },
+      {
+        "@type": "Service",
+        "@id": "https://leeframes.com/lookbook#service",
+        "name": "AI lookbook production",
+        "serviceType": "AI fashion lookbook",
+        "description": "Seasonal campaigns and editorial imagery, art-directed by hand and produced with AI: 10–15 editorial images per collection, delivered in 7–10 business days.",
+        "url": "https://leeframes.com/lookbook",
+        "provider": {
+          "@id": "https://leeframes.com/#org"
+        },
+        "areaServed": "Worldwide",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://leeframes.com/lookbook",
+          "priceCurrency": "USD",
+          "price": 300,
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "minPrice": 300,
+            "price": 300,
+            "priceCurrency": "USD",
+            "description": "Starting at $300 / collection",
+            "referenceQuantity": {
+              "@type": "QuantitativeValue",
+              "value": 1,
+              "unitText": "collection"
+            }
+          }
+        }
       }
     ]
   }
   </script>
-  <!-- Tab and home-screen icon: the logo's L (drawn by a one-off script; not edited by hand) -->
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <!-- Tab, search-result and home-screen icon: the logo's L on the site gradient. Fixed root paths (Google caches them): favicon.svg, favicon-96x96.png, favicon.ico, apple-touch-icon.png -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="lookbook.css">

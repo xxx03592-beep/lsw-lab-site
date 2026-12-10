@@ -30,23 +30,75 @@
         "url": "https://leeframes.com/meta-ad-creatives",
         "description": "Meta (Facebook and Instagram) ad results from Leeframes Studio client projects, shown cycle by cycle.",
         "inLanguage": "en",
-        "isPartOf": { "@id": "https://leeframes.com/#website" },
-        "creator": { "@id": "https://leeframes.com/#org" },
-        "about": ["Meta ads", "Facebook ads", "Instagram ads", "Jewellery ad creative", "Performance creative"]
+        "isPartOf": {
+          "@id": "https://leeframes.com/#website"
+        },
+        "creator": {
+          "@id": "https://leeframes.com/#org"
+        },
+        "about": [
+          "Meta ads",
+          "Facebook ads",
+          "Instagram ads",
+          "Jewellery ad creative",
+          "Performance creative"
+        ]
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Leeframes Studio", "item": "https://leeframes.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Meta Ad Creatives", "item": "https://leeframes.com/meta-ad-creatives" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Leeframes Studio",
+            "item": "https://leeframes.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Meta Ad Creatives",
+            "item": "https://leeframes.com/meta-ad-creatives"
+          }
         ]
+      },
+      {
+        "@type": "Service",
+        "@id": "https://leeframes.com/meta-ad-creatives#service",
+        "name": "Meta ad creatives",
+        "serviceType": "Meta ad creative subscription",
+        "description": "Static and carousel ads for Meta (Facebook and Instagram), from 10 ad images per cycle, delivered every 2 weeks.",
+        "url": "https://leeframes.com/meta-ad-creatives",
+        "provider": {
+          "@id": "https://leeframes.com/#org"
+        },
+        "areaServed": "Worldwide",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://leeframes.com/meta-ad-creatives",
+          "priceCurrency": "USD",
+          "price": 500,
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "minPrice": 500,
+            "price": 500,
+            "priceCurrency": "USD",
+            "description": "Starting at $500 / 2 weeks",
+            "referenceQuantity": {
+              "@type": "QuantitativeValue",
+              "value": 2,
+              "unitCode": "WEE",
+              "unitText": "weeks"
+            }
+          }
+        }
       }
     ]
   }
   </script>
-  <!-- Tab and home-screen icon: the logo's L (drawn by a one-off script; not edited by hand) -->
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <!-- Tab, search-result and home-screen icon: the logo's L on the site gradient. Fixed root paths (Google caches them): favicon.svg, favicon-96x96.png, favicon.ico, apple-touch-icon.png -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>

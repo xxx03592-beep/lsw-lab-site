@@ -1,5 +1,5 @@
 // Cloudflare Workers config for leeframes.com (deployed by Workers Builds on every push to master).
-// The site is static files at the repo root, served as assets; worker.js only handles /api/*.
+// The site is static files at the repo root, served as assets; worker.js only handles the run_worker_first paths below.
 // Files that must not be public are listed in .assetsignore.
 {
   "name": "lsw-lab-site", // must match the Worker's name in the Cloudflare dashboard
@@ -8,7 +8,8 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    // worker.js answers these first: the quote API, old quote addresses (301 to /#quote) and .html page addresses (301 to clean ones)
+    "run_worker_first": ["/api/*", "/quote", "/quote/", "/quote.html", "/index.html", "/lookbook.html", "/meta-ad-creatives.html"],
     // Unknown addresses get 404.html with a 404 status
     "not_found_handling": "404-page"
   },
