@@ -729,7 +729,8 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 
 /* "Let's talk" band across the top of the quote section and the clock + lookbook strip under the
    form (both from the old quote page). The band sits flush with the top of the section */
-.final-cta .q-band { overflow: hidden; margin: clamp(56px, 7vw, 96px) 0 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.final-cta { padding-top: 0; } /* the band below takes the place of the section's top rule */
+.final-cta .q-band { overflow: hidden; margin: 0 0 clamp(80px, 12vw, 160px); padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .q-band .ticker-group { font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { .q-band .ticker-track { animation: marquee 35s linear infinite; } } /* keeps running with reduced motion on (owner's choice) */
 
@@ -756,7 +757,7 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 }
 
 /* Dark tab under the "Let's talk" band (restored from the old quote page) */
-.final-cta .q-tab { display: flex; align-items: center; justify-content: center; gap: 18px; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto; padding: 14px 28px 16px; background: var(--white); color: var(--blue); font-size: clamp(16px, 1.6vw, 21px); line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
+.final-cta .q-tab { display: flex; align-items: center; justify-content: center; gap: 18px; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: clamp(56px, 7vw, 96px) auto 0; padding: 14px 28px 16px; background: var(--white); color: var(--blue); font-size: clamp(16px, 1.6vw, 21px); line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
 .q-tab-arrow { font-family: var(--mono); font-size: 18px; opacity: .6; animation: q-nudge 2.4s ease-in-out infinite; } /* runs with reduced motion too (owner's choice) */
 @keyframes q-nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (max-width: 760px) { .final-cta .q-tab { padding: 12px 18px 13px; gap: 12px; } }
