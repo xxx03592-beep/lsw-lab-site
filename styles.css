@@ -395,13 +395,13 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* Home hero: "magnifier field". A grid of tiles (Meta ads on even cells, lookbook covers on odd ones) sits small and faint;
    hero-field.js scales up and brightens the tiles near the cursor (a slow figure-8 on touch screens). Centre text on top */
 /* Fills the first screen under the nav; the black ticker starts just below the fold. --header-h is measured by hero-field.js */
-.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 72px) - var(--ticker-h, 38px)); min-height: 480px; } /* leaves room for the black ticker on the first screen */
+.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 72px) - var(--ticker-h, 38px) - 28px); min-height: 480px; } /* leaves room for the black ticker on the first screen, sitting 28px above the bottom edge */
 .lf-hero { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } /* drag sideways to slide the rows (hero-field.js) */
 .lf-hero.is-dragging { cursor: grabbing; }
 .lf-hero img { -webkit-user-drag: none; }
 /* 5 rows that drift sideways, alternately left and right (hero-field.js moves each .lf-hero__row and sets
    --cell-w, --tile-w, --tile-h); each row holds its tiles twice so the loop is seamless */
-.lf-hero__field { position: absolute; inset: 0; z-index: 0; padding: 48px 6px 22px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; } /* 48px top: clear of the header fade */
+.lf-hero__field { position: absolute; inset: 0; z-index: 0; padding: 48px 6px 6px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; } /* 48px top: clear of the header fade */
 .lf-hero__row { flex: 1 1 0; min-height: 0; display: flex; gap: 6px; width: max-content; will-change: transform; }
 .lf-hero__cell { position: relative; flex: 0 0 var(--cell-w, 100px); }
 /* 9:16, centred on its cell and a little bigger than it (GROW in hero-field.js; scale 1 = the biggest a tile gets) */
