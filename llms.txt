@@ -24,4 +24,4 @@ Get a quote: the form at the bottom of the home page (https://leeframes.com/#quo
 
 - [Home](https://leeframes.com/): services, process, why Leeframes (founder and visual director Seungwon Lee), plans, FAQ and the quote form
 - [Lookbook](https://leeframes.com/lookbook): 18 lookbook projects for 6A, Akoihaus, Cleartype, Coffery, Produktepr and YAR
-- [Meta Ad Creatives](https://leeframes.com/meta-ad-creatives): results from client projects, shown cycle by cycle (three 2-week cycles each, with link CTR per cycle)
+- [Meta Ad Creatives](https://leeframes.com/meta-ad-creatives): static and carousel Meta (Facebook and Instagram) ads, a fresh batch every 2 weeks, each cycle shaped by the last one's results (client case studies with numbers to follow)
