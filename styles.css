@@ -395,7 +395,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* Home hero: "magnifier field". A grid of tiles (Meta ads on even cells, lookbook covers on odd ones) sits small and faint;
    hero-field.js scales up and brightens the tiles near the cursor (a slow figure-8 on touch screens). Centre text on top */
 /* Fills the first screen under the nav; the black ticker starts just below the fold. --header-h is measured by hero-field.js */
-.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 72px)); min-height: 480px; }
+.lf-hero { position: relative; isolation: isolate; overflow: hidden; color: #101214; height: calc(100svh - var(--header-h, 72px) - var(--ticker-h, 38px)); min-height: 480px; } /* leaves room for the black ticker on the first screen */
 .lf-hero { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } /* drag sideways to slide the rows (hero-field.js) */
 .lf-hero.is-dragging { cursor: grabbing; }
 .lf-hero img { -webkit-user-drag: none; }

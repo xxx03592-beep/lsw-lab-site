@@ -89,10 +89,12 @@
     });
   }
 
-  // The hero fills the screen under the nav (styles.css: 100svh - --header-h); the black ticker starts below the fold
+  // The hero fills the screen under the nav minus the black ticker (styles.css: 100svh - --header-h - --ticker-h), so the ticker shows on the first screen
   const header = document.querySelector('.header');
+  const ticker = hero.nextElementSibling && hero.nextElementSibling.classList.contains('ticker') ? hero.nextElementSibling : document.querySelector('.ticker');
   function setHeaderH() {
     document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
+    document.documentElement.style.setProperty('--ticker-h', (ticker ? ticker.offsetHeight : 0) + 'px');
   }
 
   let width = 1;
