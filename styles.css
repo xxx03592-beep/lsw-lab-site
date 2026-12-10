@@ -598,6 +598,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-testi__by { display: flex; flex-direction: column; gap: 6px; }
 .lf-testi__name { font-size: 15px; font-weight: 500; }
 .lf-testi__logo { height: 22px; width: auto; margin-bottom: 8px; align-self: flex-start; }
+.lf-testi__logo--mark { display: block; width: 40px; height: 40px; border-radius: 50%; } /* square symbol (not a wordmark): shown as a small round mark */
 
 /* [3] FAQ before / after */
 
