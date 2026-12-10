@@ -411,16 +411,22 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero__tile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
 /* Soft haze between the tiles and the centre text, so the text reads over the grown tiles */
 .lf-hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse 36% 28% at 50% 52%, rgba(201, 196, 210, 0.85), rgba(201, 196, 210, 0) 70%); }
+  background: radial-gradient(ellipse 50% 42% at 50% 52%, rgba(201, 196, 210, 0.85), rgba(201, 196, 210, 0) 70%); }
 .lf-hero__center { position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 0 16px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .lf-hero__tag { margin: 0; background: #101214; color: #fff; padding: 6px 10px; font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace;
-  font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; margin-bottom: 20px; }
-/* Two lines left-aligned with each other, the pair centred; the "&" hangs outside the left edge */
-.lf-hero__title { margin: 0; align-items: flex-start; text-align: left; display: flex; flex-direction: column; font-family: KHTeka, system-ui, -apple-system, sans-serif; font-weight: 400;
-  font-size: clamp(56px, 10.4vw, 150px); line-height: 0.86; letter-spacing: -0.055em; text-shadow: 0 0 40px rgba(201, 196, 210, 0.9); }
+  font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.35; margin-bottom: 22px; max-width: none; }
+/* Headline: two centred lines, the second in grey */
+.lf-hero__title { margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: KHTeka, system-ui, -apple-system, sans-serif; font-weight: 400;
+  font-size: clamp(42px, 8.4vw, 128px); line-height: 0.92; letter-spacing: -0.055em; text-shadow: 0 0 40px rgba(201, 196, 210, 0.9); }
 .lf-hero__title span { position: relative; white-space: nowrap; }
-.lf-hero__title em { position: absolute; right: 100%; bottom: 0.2em; margin-right: 0.12em; font-style: normal; font-size: 56px; line-height: 1; color: #615D6A; }
+.lf-hero__title-2 { color: #615D6A; }
+.lf-hero__sub { margin: 28px auto 0; max-width: 62ch; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.4; color: #101214; text-shadow: 0 0 18px rgba(201, 196, 210, 0.95); }
+.lf-hero__sub-lead { display: block; }
+.lf-hero__btns { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; pointer-events: auto; }
+.lf-hero__btns .btn { min-width: 216px; padding: 18px 26px; cursor: pointer; }
+.lf-hero__btns .btn-outline { background: rgba(216, 212, 224, 0.55); }
+.lf-hero__btns .btn-outline:hover { background: #101214; color: #D8D4E0; }
 @media (max-width: 760px) {
 }
 

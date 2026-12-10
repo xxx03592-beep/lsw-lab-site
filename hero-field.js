@@ -6,10 +6,8 @@
 (() => {
   const hero = document.getElementById('hero');
   const field = hero && hero.querySelector('.lf-hero__field');
-  const tag = hero && hero.querySelector('.lf-hero__tag');
   if (!field || typeof LOOKBOOK_SETS === 'undefined' || typeof META_COLUMNS === 'undefined') return;
 
-  const DEFAULT_TAG = 'Drag to browse';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(hover: none)');
 
@@ -147,7 +145,6 @@
   function apply() {
     const radius = width * 0.24;
     const halfW = pitch / 2, halfH = cellH / 2;
-    let best = null, bestD = Infinity;
     tiles.forEach((t) => {
       const cx = padL + t.bx + rows[t.row].off;
       let k = 0;
@@ -156,7 +153,6 @@
         const dist = Math.sqrt(dx * dx + dy * dy);
         const underText = cx + halfW > tb.left && cx - halfW < tb.right && t.cy + halfH > tb.top && t.cy - halfH < tb.bottom;
         k = Math.min(underText ? 0.5 : 1, Math.max(0, 1 - dist / radius));
-        if (dist < bestD) { bestD = dist; best = t; }
       }
       k = Math.round(k * 1000) / 1000;
       if (k === t.k) return;
@@ -167,8 +163,6 @@
       s.opacity = (0.32 + k * 0.68).toFixed(3);
       s.zIndex = String(1 + Math.round(k * 100));
     });
-    const text = best && bestD < radius ? best.label : DEFAULT_TAG;
-    if (tag.textContent !== text) tag.textContent = text;
   }
 
   // Mouse: the tile under the cursor grows (the magnifier)
@@ -213,6 +207,7 @@
   let fieldScale = 1;
   hero.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('a, button')) return; // the hero buttons stay plain links
     dragging = true; vel = 0; lastX = e.clientX; lastT = performance.now();
     target = rows.length ? rows[2 % rows.length].cur : target; // catch the field where it is
     hero.setPointerCapture(e.pointerId);
