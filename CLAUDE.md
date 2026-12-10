@@ -8,8 +8,10 @@
 
 ## 주요 파일
 - index.html: 메인 페이지
-- lookbook.html: Lookbook 페이지 (meta.js / meta.css 사용)
+- lookbook.html: Lookbook 페이지 (meta.js / meta.css 사용, three.js 렌즈 갤러리). 맨 위에 검색엔진용 목록 .lb-static(h1 "AI lookbooks for DTC fashion brands" + 프로젝트 18개 article마다 h2·대표 이미지·한 줄 설명)이 .sr-only로 숨어 있고, JS가 꺼지면 lookbook-noscript.css(<noscript> 안 <link>, CSP 때문에 인라인 style 불가)가 갤러리를 치우고 목록을 보여줌. 이 목록과 CollectionPage JSON-LD의 hasPart는 tools/build-lookbook.mjs가 site-data.js(각 프로젝트의 coverAlt·desc)에서 만듦: LOOKBOOK_SETS를 고치면 `node tools/build-lookbook.mjs` 실행(목록은 손으로 고치지 말 것). 화면 아래 프로젝트 이름(#mc-title)은 h2
+- 404.html: 없는 주소에 404 상태로 나가는 페이지(wrangler.jsonc assets.not_found_handling "404-page", 로컬은 serve.ps1). noindex, sitemap에 넣지 않음. 어느 깊이의 주소에서도 열리므로 CSS·JS·링크는 /로 시작하는 절대 경로
 - meta-ad-creatives.html: Meta Ads 페이지. 광고 썸네일 대신 Results 섹션(사이클 3개 카드, 스타일은 styles.css의 .lf-results/.lf-cycle)만 보여줌. 스크립트는 meta-page.js(모바일 메뉴·시계). 프로젝트 3개, 사진은 images/results/p1~p3-cycle-01~03.jpg
+- 견적 폼 완료 창의 "Got it, thank you!"는 제목이 아니라 div.q-done-title(모양은 CSS로 h2와 같게)
 - 견적 폼: 따로 있던 quote 페이지는 없앰. 메인 페이지 맨 아래 #quote 섹션(맨 위 회색선 자리에 Let's talk 띠와 그 바로 아래 붙은 검정 "Got a product to show?" 띠, 그 아래 제목과 폼, 그 아래 관심 분야·예산 슬라이더·웹사이트/SNS 링크·이메일 4개)이고 스크립트는 quote-form.js, 스타일은 styles.css의 .q-*. 예전 /quote, /quote.html 주소는 worker.js가 /#quote로 301 넘김
 - worker.js: Cloudflare Worker. 정적 파일은 그대로 서빙하고 /api/quote(견적 폼)와 옛 quote 주소 넘기기만 처리해 메일 발송(send_email 바인딩 EMAIL). Workers 무료 플랜이라 Email Routing에서 인증된 받는 주소로만 보낼 수 있어서, 받는 주소는 Cloudflare 대시보드의 QUOTE_TO 시크릿(Workers → lsw-lab-site → Settings)으로 지정함. 사이트에서 직접 보내는 자동 회신은 꺼둠(WORKER_AUTO_REPLY=on이면 켜짐, 유료 플랜 필요)
 - apps-script/quote-auto-reply.gs: Gmail(script.google.com)에서 5분마다 돌며 견적 알림 메일의 Reply-To 고객에게 자동 회신. 사이트에 배포되지 않음(.assetsignore). 수정하면 script.google.com에도 다시 붙여넣어야 함
@@ -28,7 +30,8 @@
 - script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 3:2 가로 틀. 사진은 images/faq/black-bag-before(제품 사진)·black-bag-after(완성 이미지), 3:2 사진을 쓸 것, 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
 - lookbook.js: 예전 Meta Ads 썸네일 페이지 스크립트(지금은 어느 페이지도 쓰지 않음)
 - meta.js: meta-ad-creatives 스크립트
-- site-data.js: 프로젝트/광고 데이터
+- site-data.js: 프로젝트/광고 데이터 (LOOKBOOK_SETS의 coverAlt·desc는 tools/build-lookbook.mjs가 씀)
+- tools/: 사이트에 배포되지 않는 도구(.assetsignore). build-lookbook.mjs
 - serve.ps1: 로컬 미리보기 서버 (port 5173)
 
 ## 작업 규칙
@@ -56,8 +59,8 @@
 2. sitemap.xml: 공개 페이지 전부 절대 URL, 내용이 바뀐 날 lastmod 갱신. 새 페이지를 만들면 여기에도 추가
 - 주소는 .html 없는 깨끗한 주소로 통일(https://leeframes.com/lookbook, /meta-ad-creatives, 홈은 /). 실제 사이트가 .html 주소와 /index.html을 307로 넘기기 때문. sitemap·canonical·og:url·JSON-LD·llms.txt·내부 링크(href="/lookbook", "/#quote") 모두 같은 주소로. serve.ps1도 /lookbook을 lookbook.html로 서빙함
 3. 페이지별 head: `<html lang="en">`, title(60자 이내)·description(155자 이내)·canonical·og:title·og:description·og:url·og:image·og:image:alt가 그 페이지 내용과 맞는지(다른 페이지 것 복사 금지). "AI lookbook", "Meta ad creatives", "DTC fashion" 같은 검색어를 자연스럽게
-4. 제목 구조: 페이지마다 h1 정확히 하나. 섹션 제목 역할 텍스트는 h2/h3(모양은 CSS 클래스로 유지, 예: Meta Ads 페이지의 h2.lf-chip, h3.lf-cycle__h). 페이지마다 `.sr-only` h2 하나(styles.css, display:none 금지)
+4. 제목 구조: 페이지마다 h1 정확히 하나(Lookbook은 숨은 목록 맨 위의 h1). 섹션 제목 역할 텍스트는 h2/h3(모양은 CSS 클래스로 유지, 예: Meta Ads 페이지의 h2.lf-chip, h3.lf-cycle__h). 페이지마다 `.sr-only` h2 하나(styles.css, display:none 금지)
 5. 이미지 alt: 빈 alt·"[Brand]" 같은 자리표시·일반 alt 금지. 형식은 무엇 + 소재/색 + 용도(영어). 장식용·aria-hidden 영역은 alt="". 포트폴리오 사진은 image-alt.js
 6. JSON-LD: index.html에 ProfessionalService(logo, sameAs 인스타그램, founder, makesOffer: Meta Ads $500/2주·Lookbook $300/컬렉션 USD)와 FAQPage. 가격·FAQ 문구를 바꾸면 JSON-LD도 같이 고칠 것. 다른 페이지는 CollectionPage + BreadcrumbList
-7. 이미지 성능: 히어로 아래 <img>는 loading="lazy"(히어로 타일은 제외), 모든 <img>에 width/height. 200KB 넘는 jpg/png는 WebP/AVIF 사본 + <picture>/srcset(image-data.js 도우미)로, 원본 jpg는 대체 파일로 유지
+7. 이미지 성능: 히어로 아래 <img>는 loading="lazy"(히어로 타일은 lazy 없이 fetchpriority="high", 두 번째 반복 세트는 제외), 모든 <img>에 width/height. 200KB 넘는 jpg/png는 WebP/AVIF 사본 + <picture>/srcset(image-data.js 도우미)로, 원본 jpg는 대체 파일로 유지
 - 확인 방법: 브라우저에서 세 페이지를 fetch해 lang·title/description 길이·canonical/og:url·h1 개수·sr-only h2·JSON-LD 파싱·alt/width/height/lazy 빠진 img를 한 번에 세어 봄

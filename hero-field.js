@@ -74,7 +74,8 @@
         // sizes: the photo covers the 9:16 tile, so it is drawn as tall as the tile and as wide as its own aspect allows
         const [iw, ih] = IMG_SIZES[d.src] || [9, 16];
         const drawW = Math.max(tileW, (tileW * 16 / 9) * iw / ih);
-        el.appendChild(imgPicture(d.src, { sizes: `${Math.ceil(drawW)}px`, high: r === 0 && c === 0 && !copy }));
+        // first-screen photos: fetched first (fetchpriority high), never lazy; the second set repeats the same files
+        el.appendChild(imgPicture(d.src, { sizes: `${Math.ceil(drawW)}px`, high: !copy }));
         cell.appendChild(el);
         rowEl.appendChild(cell);
         tiles.push({ el, row: r, i: copy * cols + c, label: isMeta ? `Meta ad · ${d.label} ${d.n}` : `Lookbook · ${d.name}`, k: -1 });

@@ -36,6 +36,14 @@ while ($listener.IsListening) {
     if ($ctx.Request.HttpMethod -eq 'GET') { $res.OutputStream.Write($bytes, 0, $bytes.Length) }
   } else {
     $res.StatusCode = 404
+    # Same as the live site (wrangler.jsonc not_found_handling): unknown addresses show 404.html
+    $nf = Join-Path $root '404.html'
+    if ($ctx.Request.HttpMethod -eq 'GET' -and (Test-Path -LiteralPath $nf)) {
+      $bytes = [IO.File]::ReadAllBytes($nf)
+      $res.ContentType = $types['.html']
+      $res.Headers['Content-Security-Policy'] = $csp
+      $res.OutputStream.Write($bytes, 0, $bytes.Length)
+    }
   }
   $res.Close()
 }

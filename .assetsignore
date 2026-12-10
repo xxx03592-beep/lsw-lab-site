@@ -16,5 +16,6 @@ serve.ps1
 apps-script
 images-original
 alt-text-review.csv
+tools
 
 .gitkeep
