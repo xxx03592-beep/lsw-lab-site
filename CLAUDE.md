@@ -49,3 +49,14 @@
   - 문장 중간에서 새 문장이 시작되면(. ? ! 뒤) 첫 단어들을 최대 4단어·30자까지 묶음(예: The&nbsp;person&nbsp;who&nbsp;reads). 새 문장 첫머리가 윗줄 끝에 한두 단어만 걸리지 않고 통째로 다음 줄로 넘어감
   - " · " 구분점은 앞 항목에 붙여서(`앞&nbsp;· 뒤`) 줄 맨 앞에 오지 않게
 - 수정 후 데스크톱(1440)·모바일(375)에서 한 단어만 남는 줄, 넘침, 윗줄 끝에 걸린 문장 첫머리, 다음 줄 맨 앞에 떨어진 문장 끝 단어, 어색한 줄바꿈이 없는지 확인하고, 남은 것은 사용자에게 보고
+
+## 기술 SEO 체크 (페이지·문구·이미지를 추가하거나 고칠 때마다 항상 확인, 디자인과 보이는 문구는 그대로)
+이미 맞으면 고치지 말고 "이미 됨"으로 보고. 바꾼 것은 파일별 표로 보고
+1. robots.txt: 모든 크롤러 허용 + `Sitemap: https://leeframes.com/sitemap.xml`
+2. sitemap.xml: 공개 .html 페이지 전부 절대 URL, 내용이 바뀐 날 lastmod 갱신. 새 페이지를 만들면 여기에도 추가
+3. 페이지별 head: `<html lang="en">`, title(60자 이내)·description(155자 이내)·canonical·og:title·og:description·og:url·og:image·og:image:alt가 그 페이지 내용과 맞는지(다른 페이지 것 복사 금지). "AI lookbook", "Meta ad creatives", "DTC fashion" 같은 검색어를 자연스럽게
+4. 제목 구조: 페이지마다 h1 정확히 하나. 섹션 제목 역할 텍스트는 h2/h3(모양은 CSS 클래스로 유지, 예: Meta Ads 페이지의 h2.lf-chip, h3.lf-cycle__h). 페이지마다 `.sr-only` h2 하나(styles.css, display:none 금지)
+5. 이미지 alt: 빈 alt·"[Brand]" 같은 자리표시·일반 alt 금지. 형식은 무엇 + 소재/색 + 용도(영어). 장식용·aria-hidden 영역은 alt="". 포트폴리오 사진은 image-alt.js
+6. JSON-LD: index.html에 ProfessionalService(logo, sameAs 인스타그램, founder, makesOffer: Meta Ads $500/2주·Lookbook $300/컬렉션 USD)와 FAQPage. 가격·FAQ 문구를 바꾸면 JSON-LD도 같이 고칠 것. 다른 페이지는 CollectionPage + BreadcrumbList
+7. 이미지 성능: 히어로 아래 <img>는 loading="lazy"(히어로 타일은 제외), 모든 <img>에 width/height. 200KB 넘는 jpg/png는 WebP/AVIF 사본 + <picture>/srcset(image-data.js 도우미)로, 원본 jpg는 대체 파일로 유지
+- 확인 방법: 브라우저에서 세 페이지를 fetch해 lang·title/description 길이·canonical/og:url·h1 개수·sr-only h2·JSON-LD 파싱·alt/width/height/lazy 빠진 img를 한 번에 세어 봄

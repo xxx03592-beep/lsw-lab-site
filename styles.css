@@ -389,6 +389,8 @@ h1, h2, h3, h4, h5, h6, .huge, .lead, .body, .playbook-line, .q-tab, .q-enough, 
 .lf-blind__desc, .lf-quote, .lf-testi__quote p, .lf-plan__amount, .lf-cycle__num { text-wrap: balance; }
 p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .nowrap { white-space: nowrap; } /* short phrases that must stay on one line: <span class="nowrap">…</span> */
+/* Headings kept for search engines and screen readers but hidden on screen (never display:none) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* Home hero: "magnifier field". A grid of tiles (Meta ads on even cells, lookbook covers on odd ones) sits small and faint;
    hero-field.js scales up and brightens the tiles near the cursor (a slow figure-8 on touch screens). Centre text on top */
@@ -624,6 +626,9 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-cycle { background: rgba(255, 255, 255, .55); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .lf-cycle--top { background: #fff; box-shadow: 0 22px 44px rgba(16, 18, 20, .16); }
 .lf-cycle__top { display: flex; justify-content: space-between; gap: 12px; }
+/* Project chip (h2) and cycle label (h3) are headings for the outline but keep their small label look */
+h2.lf-chip { margin: 0; font-weight: inherit; }
+.lf-cycle__h { margin: 0; font: inherit; letter-spacing: inherit; line-height: inherit; }
 .lf-cycle img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: #b9b3c6; }
 .lf-cycle__body { display: flex; flex-direction: column; gap: 6px; }
 .lf-cycle__num { margin: 0; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
