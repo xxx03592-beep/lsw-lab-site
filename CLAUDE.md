@@ -25,7 +25,7 @@
 - styles.css: 메인 스타일
 - lookbook.css: lookbook 페이지 스타일
 - meta.css: meta-ad-creatives 전용 스타일
-- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 지금은 Meta Ads necklace 01·04 임시 이미지. 진짜 사진이 오면 index.html의 그 두 <picture>만 바꾸면 됨)
+- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 4:5 세로 틀. 사진은 images/faq/bag-before(제품 사진)·bag-after(완성 이미지), 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
 - lookbook.js: 예전 Meta Ads 썸네일 페이지 스크립트(지금은 어느 페이지도 쓰지 않음)
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터
