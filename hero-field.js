@@ -1,7 +1,7 @@
 // Home hero "magnifier field": 5 rows of 9:16 tiles, as many columns as fit (Meta ads and lookbook photos from
 // site-data.js in a checkerboard), no grid/collage images. Drag (mouse or finger) to slide the rows sideways: they ease after the finger
 // at slightly different rates and lean with their speed, for an elastic feel; each
-// row holds its tiles twice for a seamless loop, and nothing moves on its own. Each tile grows and brightens by how close its centre is to the cursor;
+// row holds its tiles twice for a seamless loop, and on its own it drifts very slowly. Each tile grows and brightens by how close its centre is to the cursor;
 // on touch screens an invisible cursor traces a slow figure-8 instead (off with reduced motion).
 (() => {
   const hero = document.getElementById('hero');
@@ -181,9 +181,10 @@
   // Drag (mouse or finger) to slide the rows, alternately the other way. The finger moves a target; each row
   // eases after it at its own rate (outer rows lag more), so the field stretches and settles like something elastic,
   // and each row leans (skew) by its own speed. Letting go mid-swipe throws the target on, so the rows glide to a stop.
-  // Nothing moves on its own. Vertical swipes still scroll the page on phones (touch-action: pan-y in styles.css)
+  // On its own the field drifts very slowly (DRIFT). Vertical swipes still scroll the page on phones (touch-action: pan-y in styles.css)
   let dragging = false, lastX = 0, lastT = 0, vel = 0, target = 0;
   const FOLLOW = [5.5, 7, 9, 7, 5.5]; // per-row follow rate (1/s): higher = tighter
+  const DRIFT = 3; // px/s: on its own the field drifts very slowly (rows alternately left and right)
   const THROW = 0.32; // a fling carries the target this many seconds of its release speed further
   function render(dt) {
     let speedSum = 0;
@@ -240,6 +241,7 @@
     if (!visible) return;
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
+    if (!dragging) target += DRIFT * dt;
     render(dt);
     if (touch.matches && !reduced.matches) {
       const t = (now - start) / 1000 * 0.35;
