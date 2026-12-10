@@ -205,7 +205,6 @@
   let fieldScale = 1;
   hero.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (e.target.closest('a, button')) return; // the hero buttons stay plain links
     dragging = true; vel = 0; lastX = e.clientX; lastT = performance.now();
     target = rows.length ? rows[2 % rows.length].cur : target; // catch the field where it is
     hero.setPointerCapture(e.pointerId);

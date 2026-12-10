@@ -423,10 +423,6 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero__title-2 { color: #615D6A; }
 .lf-hero__sub { margin: 28px auto 0; max-width: 62ch; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.4; color: #101214; text-shadow: 0 0 18px rgba(201, 196, 210, 0.95); }
 .lf-hero__sub-lead { display: block; }
-.lf-hero__btns { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; pointer-events: auto; }
-.lf-hero__btns .btn { min-width: 216px; padding: 18px 26px; cursor: pointer; }
-.lf-hero__btns .btn-outline { background: rgba(216, 212, 224, 0.55); }
-.lf-hero__btns .btn-outline:hover { background: #101214; color: #D8D4E0; }
 @media (max-width: 760px) {
 }
 
