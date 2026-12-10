@@ -99,7 +99,7 @@ h3 { font-size: 22px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01
 /* Same gradient as the page behind the menu, fading out below it, so content scrolling up dissolves before it meets the menu */
 .header::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--page-bg); -webkit-mask-image: linear-gradient(to bottom, #000 66px, transparent 90px); mask-image: linear-gradient(to bottom, #000 66px, transparent 90px); } /* screen-sized like body::before, so the two gradients line up exactly */
 /* Home page: longer fade that reaches further down, so scrolling content goes sooner */
-.has-mc .header::before { -webkit-mask-image: linear-gradient(to bottom, #000 72px, transparent 120px); mask-image: linear-gradient(to bottom, #000 72px, transparent 120px); } /* ends 48px into the hero: the tile field starts below it (.lf-hero__field padding-top), so no thumbnail is faded */
+.has-mc .header::before { -webkit-mask-image: linear-gradient(to bottom, #000 72px, transparent 72px); mask-image: linear-gradient(to bottom, #000 72px, transparent 72px); } /* home: no fade under the nav, a clean edge, so the tile rows can start right under it */
 .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) 101px 200px 101px minmax(0, 1fr); grid-template-rows: 24px 24px; padding-top: 18px; max-width: var(--page-max); margin: 0 auto; padding-inline: var(--page-pad); }
 .nav { display: contents; }
 .nav a, .logo, .nav-toggle { pointer-events: auto; }
@@ -401,7 +401,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero img { -webkit-user-drag: none; }
 /* 5 rows that drift sideways, alternately left and right (hero-field.js moves each .lf-hero__row and sets
    --cell-w, --tile-w, --tile-h); each row holds its tiles twice so the loop is seamless */
-.lf-hero__field { position: absolute; inset: 0; z-index: 0; padding: 48px 6px 6px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; } /* 48px top: clear of the header fade */
+.lf-hero__field { position: absolute; inset: 0; z-index: 0; padding: 6px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; } /* same space above the top row (under the nav) as below the bottom row */
 .lf-hero__row { flex: 1 1 0; min-height: 0; display: flex; gap: 6px; width: max-content; will-change: transform; }
 .lf-hero__cell { position: relative; flex: 0 0 var(--cell-w, 100px); }
 /* 9:16, centred on its cell and a little bigger than it (GROW in hero-field.js; scale 1 = the biggest a tile gets) */
@@ -411,8 +411,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero__tile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
 /* Soft haze between the tiles and the centre text, so the text reads over the grown tiles */
 .lf-hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse 50% 42% at 50% calc(50% + 21px), rgba(201, 196, 210, 0.85), rgba(201, 196, 210, 0) 70%); }
-.lf-hero__center { position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 48px 16px 6px; /* same top/bottom as .lf-hero__field: the text sits in the middle of the tiles */
+  background: radial-gradient(ellipse 50% 42% at 50% 50%, rgba(201, 196, 210, 0.85), rgba(201, 196, 210, 0) 70%); }
+.lf-hero__center { position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 6px 16px; /* same top/bottom as .lf-hero__field: the text sits in the middle of the tiles */
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .lf-hero__tag { margin: 0; background: #101214; color: #fff; padding: 6px 10px; font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace;
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.35; margin-bottom: 22px; max-width: none; }
