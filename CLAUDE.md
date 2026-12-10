@@ -25,7 +25,7 @@
 - styles.css: 메인 스타일
 - lookbook.css: lookbook 페이지 스타일
 - meta.css: meta-ad-creatives 전용 스타일
-- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 4:5 세로 틀. 사진은 images/faq/bag-before(제품 사진)·bag-after(완성 이미지), 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
+- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 3:2 가로 틀. 사진은 images/faq/black-bag-before(제품 사진)·black-bag-after(완성 이미지), 3:2 사진을 쓸 것, 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
 - lookbook.js: 예전 Meta Ads 썸네일 페이지 스크립트(지금은 어느 페이지도 쓰지 않음)
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터
@@ -53,7 +53,8 @@
 ## 기술 SEO 체크 (페이지·문구·이미지를 추가하거나 고칠 때마다 항상 확인, 디자인과 보이는 문구는 그대로)
 이미 맞으면 고치지 말고 "이미 됨"으로 보고. 바꾼 것은 파일별 표로 보고
 1. robots.txt: 모든 크롤러 허용 + `Sitemap: https://leeframes.com/sitemap.xml`
-2. sitemap.xml: 공개 .html 페이지 전부 절대 URL, 내용이 바뀐 날 lastmod 갱신. 새 페이지를 만들면 여기에도 추가
+2. sitemap.xml: 공개 페이지 전부 절대 URL, 내용이 바뀐 날 lastmod 갱신. 새 페이지를 만들면 여기에도 추가
+- 주소는 .html 없는 깨끗한 주소로 통일(https://leeframes.com/lookbook, /meta-ad-creatives, 홈은 /). 실제 사이트가 .html 주소와 /index.html을 307로 넘기기 때문. sitemap·canonical·og:url·JSON-LD·llms.txt·내부 링크(href="/lookbook", "/#quote") 모두 같은 주소로. serve.ps1도 /lookbook을 lookbook.html로 서빙함
 3. 페이지별 head: `<html lang="en">`, title(60자 이내)·description(155자 이내)·canonical·og:title·og:description·og:url·og:image·og:image:alt가 그 페이지 내용과 맞는지(다른 페이지 것 복사 금지). "AI lookbook", "Meta ad creatives", "DTC fashion" 같은 검색어를 자연스럽게
 4. 제목 구조: 페이지마다 h1 정확히 하나. 섹션 제목 역할 텍스트는 h2/h3(모양은 CSS 클래스로 유지, 예: Meta Ads 페이지의 h2.lf-chip, h3.lf-cycle__h). 페이지마다 `.sr-only` h2 하나(styles.css, display:none 금지)
 5. 이미지 alt: 빈 alt·"[Brand]" 같은 자리표시·일반 alt 금지. 형식은 무엇 + 소재/색 + 용도(영어). 장식용·aria-hidden 영역은 alt="". 포트폴리오 사진은 image-alt.js
