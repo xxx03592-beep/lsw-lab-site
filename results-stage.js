@@ -192,6 +192,22 @@ function setActive(i) {
 
 const pos = [0, 1, 2].map(() => scrollY / innerHeight);
 const vel = [0, 0, 0];
+const last = new WeakMap(); // what each card was last given, so unchanged styles are not written again
+let running = false;
+function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+
+function apply(c, tf, op, hidden, text, lens) {
+  const p = last.get(c) || {};
+  if (p.hidden !== hidden) c.style.visibility = hidden ? 'hidden' : '';
+  if (!hidden) {
+    if (p.tf !== tf) c.style.transform = tf;
+    if (p.op !== op) c.style.opacity = op;
+    if (p.text !== text) c.style.setProperty('--text', text); // labels fade out on the neighbours
+    if (p.lens !== lens) c.classList.toggle('is-lens', lens);
+  }
+  last.set(c, hidden ? { ...p, hidden } : { tf, op, hidden, text, lens });
+}
+
 function frame() {
   const target = scrollY / innerHeight;
   pos.forEach((p, k) => {
@@ -199,25 +215,32 @@ function frame() {
     vel[k] = (vel[k] + (target - p) * FOLLOW[k]) * DAMP;
     pos[k] = p + vel[k];
   });
+  // close enough to rest: snap to the exact place and make this the last frame drawn
+  const settled = pos.every((p, k) => Math.abs(target - p) < 0.0005 && Math.abs(vel[k]) < 0.0005);
+  if (settled) pos.forEach((_, k) => { pos[k] = target; vel[k] = 0; });
+
   rows.forEach((r, ri) => {
     r.cards.forEach((c, k) => {
       const d = ri - pos[k];
-      if (Math.abs(d) > 1.5) { c.style.visibility = 'hidden'; return; }
-      c.style.visibility = '';
+      if (Math.abs(d) > 1.5) { apply(c, '', '', true, '', false); return; }
       const lag = Math.min(Math.abs(target - pos[k]) * 0.12, 0.06, L.maxLag); // stretch: at most 6% taller, never into the next card
       const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
-      c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
-      c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
-      c.classList.toggle('is-lens', Math.abs(d) > 0.5);
-      c.style.setProperty('--text', String(Math.max(0, 1 - Math.abs(d) * 2))); // labels fade out on the neighbours
+      const tf = `translateY(${(d * L.rowGap).toFixed(2)}px) scale(${(s * (1 - lag * 0.4)).toFixed(4)}, ${(s * (1 + lag)).toFixed(4)})`;
+      const op = (1 - Math.min(Math.abs(d), 1) * 0.45).toFixed(3);
+      const text = Math.max(0, 1 - Math.abs(d) * 2).toFixed(2);
+      apply(c, tf, op, false, text, Math.abs(d) > 0.5);
     });
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
-  // project line only once every card has stopped
-  footEl.classList.toggle('is-shown', pos.every((p, k) => Math.abs(target - p) < 0.002 && Math.abs(vel[k]) < 0.001));
+  footEl.classList.toggle('is-shown', settled); // project line only once every card has stopped
+
+  if (settled) { running = false; return; }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+kick();
+// any scroll (wheel, touch and keys all scroll) or resize wakes the loop again
+addEventListener('scroll', kick, { passive: true });
+addEventListener('resize', kick);
 
 // One gesture = one project. A short lock swallows the rest of a trackpad flick so it does not skip two
 let lockUntil = 0;

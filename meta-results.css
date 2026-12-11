@@ -33,7 +33,8 @@ html:has(.mk) { scroll-behavior: auto; }
 /* Lens on the projects peeking above and below (a CSS stand-in for the Lookbook's WebGL lens, top and bottom rims):
    their cards split into colour fringes, and a glass band along each edge blurs more toward the screen edge */
 .mk-defs { position: absolute; width: 0; height: 0; }
-.mk-cycle.is-lens .mk-cycle__media { filter: url(#mk-chroma); }
+.mk-cycle.is-lens .mk-cycle__media > picture,
+.mk-cycle.is-lens .mk-cycle__media > video { filter: url(#mk-chroma); }
 .mk-lens { position: absolute; left: 0; right: 0; z-index: 10; height: calc((var(--peek) + 40px) / 2); pointer-events: none; backdrop-filter: blur(5px) saturate(1.15); -webkit-backdrop-filter: blur(5px) saturate(1.15); }
 .mk-lens--top { top: var(--top); mask-image: linear-gradient(to bottom, #000 20%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); }
 .mk-lens--bottom { bottom: 0; mask-image: linear-gradient(to top, #000 20%, transparent); -webkit-mask-image: linear-gradient(to top, #000 20%, transparent); }
@@ -72,6 +73,7 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-vtitle { top: var(--row-top); left: 20px; width: auto; margin: 0; justify-content: flex-start; gap: 12px; transform: translateY(calc(-100% - 16px)); }
   .mk-sp__avatar { width: 36px; height: 36px; }
   .mk-sp__handle { font-size: 24px; }
+  .mk-lens { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
   .mk-progress { right: auto; left: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); } /* where the Lookbook has it on phones */
 }
 
