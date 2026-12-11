@@ -23,7 +23,10 @@ const num = (text) => parseFloat(String(text).replace(/[^0-9.]/g, '')) || 0;
 const data = projects.map((p) => {
   const avgText = p.querySelector('.lf-results__foot strong')?.textContent || '';
   return {
-    avg: num(avgText),
+    // the account average, unless it is still a [ ] placeholder (then no "vs avg" line: it would be made up)
+    avg: avgText.includes('[') ? null : num(avgText),
+    // brand = first item of the project's meta line ("YAR · [Category] · …"); "[Brand]" until it is filled in
+    brand: (p.querySelector('.lf-results__meta .lf-label')?.textContent.split('·')[0] || '').trim() || '[Brand]',
     cycles: [...p.querySelectorAll('.lf-cycle')].map((c) => ({
       media: c.querySelector('picture, video'),
       ctr: c.querySelector('.lf-cycle__num')?.textContent.trim() || '',
@@ -40,7 +43,7 @@ const stage = document.createElement('div');
 stage.className = 'mk-stage';
 stage.setAttribute('aria-hidden', 'true'); // a visual copy of #results, which screen readers read instead
 stage.innerHTML = `
-  <p class="mk-vtitle"><span class="mk-sp__avatar"></span><span class="mk-sp__text"><span class="mk-sp__handle">@[brand]</span><span class="mk-sp__tag">Sponsored</span></span></p>
+  <p class="mk-vtitle"><span class="mk-sp__avatar"></span><span class="mk-sp__text"><span class="mk-sp__handle"></span><span class="mk-sp__tag">Sponsored</span></span></p>
   <div class="mk-stack"></div>
   <div class="mk-foot mono"><span class="mk-foot__proj"></span></div>
   <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total">${pad(N)}</span></div>
@@ -77,14 +80,14 @@ const rows = data.map((p, pi) => {
   p.cycles.forEach((c, ci) => {
     const fig = document.createElement('figure');
     fig.className = `mk-cycle${c.best ? ' is-best' : ''}`;
-    const d = num(c.ctr) - p.avg;
+    const d = p.avg === null ? null : num(c.ctr) - p.avg;
     fig.innerHTML = `
       <div class="mk-cycle__media">
         <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}</span>${c.best ? '<b>Highest</b>' : ''}</div>
         <div class="mk-cycle__over">
           <p class="mono">Link CTR</p>
           <p class="mk-cycle__num">${c.ctr}</p>
-          <p class="mono mk-cycle__vs">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p vs avg</p>
+          ${d === null ? '' : `<p class="mono mk-cycle__vs">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p vs avg</p>`}
         </div>
       </div>`;
     if (c.media) {
@@ -176,8 +179,9 @@ let active = -1;
 function setActive(i) {
   if (i === active) return;
   active = i;
-  scramble(handleEl, '@[brand]', 300);
-  projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand">[Brand]</b>`;
+  scramble(handleEl, `@${data[i].brand}`, 300);
+  projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand"></b>`;
+  projEl.lastChild.textContent = data[i].brand;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => {
