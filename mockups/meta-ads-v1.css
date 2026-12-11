@@ -46,7 +46,7 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-cycle__media { border-radius: 12px; }
   .mk-cycle.is-best .mk-cycle__media { outline-offset: 2px; }
   .mk-cycle__top { padding: 8px 8px 24px; }
-  .mk-cycle__top b, .mk-wk, .mk-cycle__over .mono, .mk-cycle__vs { display: none; }
+  .mk-cycle__top b, .mk-cycle__over .mono, .mk-cycle__vs { display: none; }
   .mk-cycle__over { padding: 32px 8px 8px; }
   .mk-cycle__num { font-size: 20px; }
   /* Phone: brand name above the row (JS sets --row-top) */

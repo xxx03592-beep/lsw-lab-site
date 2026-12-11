@@ -7,9 +7,9 @@ const PROJECTS = [
   { name: 'Rings',    avg: 1.3, cycles: [['p2-cycle-01', 1.4], ['p2-cycle-02', 2.1], ['p2-cycle-03', 1.9, 'video']] },
   { name: 'Slippers', avg: 1.3, cycles: [['p3-cycle-01', 1.4], ['p3-cycle-02', 2.1], ['p3-cycle-03', 1.9, 'video']] },
 ];
-const WEEKS = ['Wk 1–2', 'Wk 3–4', 'Wk 5–6'];
 const N = PROJECTS.length;
-const FOLLOW = [0.16, 0.12, 0.085]; // how fast each card of a row catches up: left first, right last
+const FOLLOW = [0.1, 0.085, 0.07]; // spring pull per card: left first, right last
+const DAMP = 0.72;                  // < 1 lets each card overshoot a little and spring back (the recoil)
 const PEEK = 25;                    // px of the brand above / below left in view
 const SET_GAP = 96;                 // space between this brand's cards and the next brand's, so sets read apart
 const NEIGHBOUR = 0.88;             // scale of the brands above and below
@@ -38,7 +38,7 @@ const rows = PROJECTS.map((p, pi) => {
         ${kind === 'video'
           ? `<video src="/images/results/${file}.mp4" muted loop playsinline preload="metadata" aria-label="${p.name}, cycle ${ci + 1} video ad"></video>`
           : `<img src="/images/results/${file}-1200.webp" alt="${p.name}, cycle ${ci + 1} ad creative" ${pi ? 'loading="lazy"' : ''}>`}
-        <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}<span class="mk-wk">&nbsp;· ${WEEKS[ci]}</span></span>${ci === best ? '<b>Highest</b>' : ''}</div>
+        <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}</span>${ci === best ? '<b>Highest</b>' : ''}</div>
         <figcaption class="mk-cycle__over">
           <p class="mono">Link CTR</p>
           <p class="mk-cycle__num" data-v="${ctr}">[0.0%]</p>
@@ -136,9 +136,14 @@ function setActive(i) {
 // stretches it along the scroll and squeezes it across
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pos = [0, 1, 2].map(() => scrollY / innerHeight);
+const vel = [0, 0, 0];
 function frame() {
   const target = scrollY / innerHeight;
-  pos.forEach((p, k) => { pos[k] = reduce ? target : p + (target - p) * FOLLOW[k]; });
+  pos.forEach((p, k) => {
+    if (reduce) { pos[k] = target; vel[k] = 0; return; }
+    vel[k] = (vel[k] + (target - p) * FOLLOW[k]) * DAMP;
+    pos[k] = p + vel[k];
+  });
   rows.forEach((r, ri) => {
     r.cards.forEach((c, k) => {
       const d = ri - pos[k];
