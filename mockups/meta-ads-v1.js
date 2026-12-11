@@ -7,12 +7,13 @@ const PROJECTS = [
   { name: 'Rings',    avg: 1.3, cycles: [['p2-cycle-01', 1.4], ['p2-cycle-02', 2.1], ['p2-cycle-03', 1.9, 'video']] },
   { name: 'Slippers', avg: 1.3, cycles: [['p3-cycle-01', 1.4], ['p3-cycle-02', 2.1], ['p3-cycle-03', 1.9, 'video']] },
 ];
-const ANGLES = ['[hands-on product close-ups]', '[everyday street moments]', '[street moments, new styling]'];
 const WEEKS = ['Wk 1–2', 'Wk 3–4', 'Wk 5–6'];
 const N = PROJECTS.length;
 const MAXCTR = Math.max(...PROJECTS.flatMap((p) => p.cycles.map((c) => c[1]))) * 1.1;
 const FOLLOW = [0.16, 0.12, 0.085]; // how fast each card of a row catches up: left first, right last
 const PEEK = 28;                    // px of the brand above / below left in view
+const SET_GAP = 96;                 // space between this brand's cards and the next brand's, so sets read apart
+const NEIGHBOUR = 0.88;             // scale of the brands above and below
 const pad = (n) => String(n).padStart(2, '0');
 
 const root = document.body;
@@ -42,7 +43,6 @@ const rows = PROJECTS.map((p, pi) => {
           <p class="mono">Link CTR</p>
           <p class="mk-cycle__num" data-v="${ctr}">[0.0%]</p>
           <p class="mono mk-cycle__vs">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p vs avg</p>
-          <p class="mk-cycle__angle">Angle: ${ANGLES[ci]}</p>
         </figcaption>
       </div>
     </figure>`;
@@ -72,24 +72,29 @@ function layout() {
   const gap = phone ? 8 : 24;
   const top = header.offsetHeight;
   const avail = innerHeight - top;
-  const gutter = phone ? 16 : 168; // room for the brand name + project line (about 140px) and the rail
-  const wByH = (avail - 2 * (PEEK + gap)) * 9 / 16;
+  const gutter = phone ? 16 : 112; // room for the vertical brand name and the rail
+  // cards may shrink so the set gap stays wide: sliver + gap above and below the row
+  const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16;
   const wByW = (innerWidth - 2 * gutter - 2 * gap) / 3;
   const w = Math.floor(Math.min(wByH, wByW));
   const h = w * 16 / 9;
-  // next row's near edge sits exactly PEEK px inside the screen
-  L = { top, avail, h, rowGap: avail / 2 + h / 2 - PEEK };
-  root.style.setProperty('--card-w', `${w}px`);
+  // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
+  L = { top, avail, h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
   const mid = top + avail / 2;
-  rows.forEach((r) => { r.row.style.top = `${mid}px`; });
+  const rowW = 3 * w + 2 * gap;
+  root.style.setProperty('--card-w', `${w}px`);
   root.style.setProperty('--row-top', `${mid - h / 2}px`);
   root.style.setProperty('--row-bottom', `${mid + h / 2}px`);
+  root.style.setProperty('--row-left', `${(innerWidth - rowW) / 2}px`);
+  root.style.setProperty('--row-w', `${rowW}px`);
+  rows.forEach((r) => { r.row.style.top = `${mid}px`; });
   spacer.style.height = `${N * innerHeight}px`;
 }
 layout();
 addEventListener('resize', layout);
 
-const go = (i) => scrollTo({ top: Math.max(0, Math.min(N - 1, i)) * innerHeight, behavior: 'smooth' });
+// Jump straight there: the cards trailing behind (FOLLOW) is the motion, a smooth scroll would hide it
+const go = (i) => scrollTo({ top: Math.max(0, Math.min(N - 1, i)) * innerHeight, behavior: 'instant' });
 
 // Text scramble, same feel as the Lookbook title
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
@@ -151,7 +156,8 @@ function frame() {
       if (Math.abs(d) > 1.5) { c.style.visibility = 'hidden'; return; }
       c.style.visibility = '';
       const lag = Math.min(Math.abs(target - pos[k]) * 0.35, 0.18);
-      c.style.transform = `translateY(${d * L.rowGap}px) scale(${1 - lag * 0.4}, ${1 + lag})`;
+      const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
+      c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
       c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
     });
   });
