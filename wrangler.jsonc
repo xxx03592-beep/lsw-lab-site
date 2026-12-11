@@ -8,8 +8,9 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    // worker.js answers these first: the quote API, old quote addresses (301 to /#quote) and .html page addresses (301 to clean ones)
-    "run_worker_first": ["/api/*", "/quote", "/quote/", "/quote.html", "/index.html", "/lookbook.html", "/meta-ad-creatives.html"],
+    // worker.js answers these first: the quote API, old quote addresses (301 to /#quote), .html page addresses (301 to clean ones)
+    // and videos (byte ranges, which Safari needs to play them)
+    "run_worker_first": ["/api/*", "/quote", "/quote/", "/quote.html", "/index.html", "/lookbook.html", "/meta-ad-creatives.html", "/images/results/*.mp4"],
     // Unknown addresses get 404.html with a 404 status
     "not_found_handling": "404-page"
   },
