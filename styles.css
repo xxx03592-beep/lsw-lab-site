@@ -816,3 +816,184 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
   .lf-why2__left { grid-area: left; }
   .lf-why2__points { grid-area: points; }
 }
+
+/* =========================================================
+   Results (meta-ad-creatives) — 이미지+수치 동시 노출, 인터랙션
+   styles.css 맨 아래에 붙이기
+   ========================================================= */
+
+/* 1) 이미지 크기 제한 + 비율 통일 (4:5, 최대 화면 높이 50%) */
+.lf-cycle__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  max-height: 50vh;
+  background: #101214;
+}
+.lf-cycle__zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.lf-cycle__zoom picture { display: block; height: 100%; }
+.lf-cycle .lf-cycle__media img,
+.lf-cycle .lf-cycle__media video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  /* 이미지별 크롭 위치는 HTML에서 style="--pos: 50% 20%" 처럼 조정 */
+  object-position: var(--pos, 50% 35%);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2) CTR 숫자를 이미지 위에 겹치기 */
+.lf-cycle__overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 56px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  background: linear-gradient(to top, rgba(16, 18, 20, 0.8), rgba(16, 18, 20, 0));
+  pointer-events: none;
+}
+.lf-cycle__overlay .lf-label { color: rgba(255, 255, 255, 0.82); }
+.lf-cycle__overlay .lf-cycle__num { color: #fff; font-variant-numeric: tabular-nums; }
+
+/* 3) 계정 평균 대비 CTR 막대 */
+.lf-ctr { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.lf-ctr__track { position: relative; height: 6px; background: var(--line-soft); }
+.lf-ctr__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--ink-55);
+  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lf-cycle--top .lf-ctr__fill { background: var(--ink); }
+.lf-ctr__avg {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.lf-ctr__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+.lf-ctr__diff { color: var(--ink); text-transform: none; }
+
+/* 4) 최고 성과 카드 강조 */
+.lf-cycle--top { outline: 1px solid var(--ink); outline-offset: -1px; }
+
+/* 5) 호버: 보고 있는 카드만 강조 (마우스 있는 기기 + 데스크톱만) */
+@media (hover: hover) and (min-width: 761px) {
+  .lf-cycle { transition: opacity 0.3s, transform 0.3s; }
+  .lf-results__grid:hover .lf-cycle:not(:hover) { opacity: 0.5; }
+  .lf-cycle:hover { transform: translateY(-4px); }
+  .lf-cycle:hover .lf-cycle__media img,
+  .lf-cycle:hover .lf-cycle__media video { transform: scale(1.03); }
+}
+
+/* 6) 모바일: 사이클 3개를 가로 스와이프로 */
+.lf-dots { display: none; }
+@media (max-width: 760px) {
+  .lf-results__grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--page-pad));
+    padding-inline: var(--page-pad);
+    scroll-padding-inline: var(--page-pad);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .lf-results__grid::-webkit-scrollbar { display: none; }
+  .lf-results__grid > .lf-cycle { flex: 0 0 82%; scroll-snap-align: start; }
+  .lf-cycle__media { max-height: 56vh; }
+
+  .lf-dots { display: flex; justify-content: center; margin-top: 8px; }
+  .lf-dots button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .lf-dots button::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    transition: width 0.3s, background 0.3s;
+  }
+  .lf-dots button[aria-current="true"]::before { width: 18px; background: var(--ink); }
+}
+
+/* 7) 클릭 확대 (라이트박스) */
+.lf-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.lf-lightbox[open] { display: grid; place-items: center; }
+.lf-lightbox::backdrop { background: rgba(16, 18, 20, 0.9); }
+.lf-lightbox > img,
+.lf-lightbox > video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 92vw;
+  max-height: 88dvh;
+  object-fit: contain;
+}
+.lf-lightbox__close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* 움직임 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  .lf-ctr__fill,
+  .lf-cycle,
+  .lf-cycle__media img,
+  .lf-cycle__media video,
+  .lf-dots button::before { transition: none !important; }
+}
