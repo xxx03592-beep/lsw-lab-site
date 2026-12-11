@@ -49,17 +49,21 @@
     if (el.play) el.play().catch(() => {});
   };
 
-  /* ---------- 카운트업 ---------- */
-  const countUp = (el, to, dec, tpl) => {
-    const t0 = performance.now();
-    const dur = 900;
-    const step = (now) => {
-      const p = Math.min((now - t0) / dur, 1);
-      const e = 1 - Math.pow(1 - p, 3);
-      el.textContent = tpl.replace('#', (to * e).toFixed(dec));
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+  /* ---------- 스크롤 연동: 내릴수록 막대가 오른쪽으로 차고 CTR 숫자가 오름 ---------- */
+  const tracks = []; // { grid, items: [{ fill, num, v, pct, dec, tpl }] }
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const render = () => {
+    const vh = innerHeight;
+    tracks.forEach(({ grid, items }) => {
+      // 0 when the cards' top reaches the bottom of the screen, 1 once it has climbed to 35% from the top
+      const p = clamp((vh - grid.getBoundingClientRect().top) / (vh * 0.65));
+      items.forEach((it, k) => {
+        const q = clamp(p * 1.3 - k * 0.15); // left card first, the next ones a little later
+        const e = 1 - Math.pow(1 - q, 3);
+        it.fill.style.width = `${it.pct * e}%`;
+        it.num.textContent = it.tpl.replace('#', (it.v * e).toFixed(it.dec));
+      });
+    });
   };
 
   /* ---------- 프로젝트별 처리 ---------- */
@@ -72,7 +76,7 @@
     const vals = cycles.map((c) => parse(c.querySelector('.lf-cycle__num')?.textContent));
     const known = vals.filter((v) => v != null);
     const max = (Math.max(...known, avg || 0) * 1.2) || 1;
-    const animations = [];
+    const items = [];
 
     cycles.forEach((cycle, i) => {
       const media = cycle.querySelector(':scope > picture, :scope > video');
@@ -113,31 +117,12 @@
       body.insertBefore(bar, body.querySelector('.lf-cycle__angle'));
 
       const fill = bar.querySelector('.lf-ctr__fill');
-      const width = `${(v / max) * 100}%`;
+      const pct = (v / max) * 100;
       const original = num.textContent;
-      const dec = decimals(original);
-      const tpl = original.replace(NUM, '#');
-
-      if (reduce) {
-        fill.style.width = width;
-      } else {
-        num.textContent = tpl.replace('#', (0).toFixed(dec));
-        animations.push(() => {
-          fill.style.width = width;
-          countUp(num, v, dec, tpl);
-        });
-      }
+      if (reduce) { fill.style.width = `${pct}%`; return; } // full bar and the real number, no motion
+      items.push({ fill, num, v, pct, dec: decimals(original), tpl: original.replace(NUM, '#') });
     });
-
-    // 화면에 들어오면 한 번만 재생
-    if (animations.length) {
-      const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        animations.forEach((run, k) => setTimeout(run, k * 120));
-        io.disconnect();
-      }, { threshold: 0.35 });
-      io.observe(grid);
-    }
+    if (items.length) tracks.push({ grid, items });
 
     // 모바일 스와이프 점
     const dots = document.createElement('div');
@@ -172,4 +157,12 @@
     addEventListener('resize', syncDots);
     syncDots();
   });
+
+  if (tracks.length) {
+    let queued = false;
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    render();
+  }
 })();
