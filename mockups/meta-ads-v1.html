@@ -31,7 +31,22 @@
     <span class="mk-foot__left"><span class="mk-foot__proj"></span></span>
   </div>
   <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total"></span></div>
+  <div class="mk-lens mk-lens--top" aria-hidden="true"></div>
+  <div class="mk-lens mk-lens--bottom" aria-hidden="true"></div>
 </main>
+<!-- Colour fringes for the brands peeking above and below (red up, blue down), like the Lookbook lens -->
+<svg class="mk-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="mk-chroma" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feOffset in="r" dy="-4" result="r2"/>
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+    <feOffset in="b" dy="4" result="b2"/>
+    <feComposite in="r2" in2="g" operator="arithmetic" k2="1" k3="1" result="rg"/>
+    <feComposite in="rg" in2="b2" operator="arithmetic" k2="1" k3="1" result="rgb"/>
+    <feGaussianBlur in="rgb" stdDeviation="1.5"/>
+  </filter>
+</svg>
 <div class="mk-spacer"></div>
 
 <script src="/meta-page.js"></script>

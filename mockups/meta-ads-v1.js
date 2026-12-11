@@ -75,6 +75,8 @@ function layout() {
   const mid = top + avail / 2;
   const rowW = 3 * w + 2 * gap;
   root.style.setProperty('--card-w', `${w}px`);
+  root.style.setProperty('--top', `${top}px`);
+  root.style.setProperty('--peek', `${PEEK}px`);
   root.style.setProperty('--row-top', `${mid - h / 2}px`);
   root.style.setProperty('--row-bottom', `${mid + h / 2}px`);
   root.style.setProperty('--row-left', `${(vw - rowW) / 2}px`);
@@ -156,6 +158,7 @@ function frame() {
       const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
       c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
       c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
+      c.classList.toggle('is-lens', Math.abs(d) > 0.5);
       c.style.setProperty('--text', String(Math.max(0, 1 - Math.abs(d) * 2))); // labels fade out halfway to the neighbour spot
     });
   });
