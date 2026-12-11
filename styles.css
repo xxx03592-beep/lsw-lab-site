@@ -99,7 +99,8 @@ h3 { font-size: 22px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01
 /* Same gradient as the page behind the menu, fading out below it, so content scrolling up dissolves before it meets the menu */
 .header::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--page-bg); -webkit-mask-image: linear-gradient(to bottom, #000 66px, transparent 90px); mask-image: linear-gradient(to bottom, #000 66px, transparent 90px); } /* screen-sized like body::before, so the two gradients line up exactly */
 /* Home page: longer fade that reaches further down, so scrolling content goes sooner */
-.has-mc .header::before { -webkit-mask-image: linear-gradient(to bottom, #000 72px, transparent 72px); mask-image: linear-gradient(to bottom, #000 72px, transparent 72px); } /* home: no fade under the nav, a clean edge, so the tile rows can start right under it */
+.has-mc .header::before { -webkit-mask-image: linear-gradient(to bottom, #000 72px, transparent 120px); mask-image: linear-gradient(to bottom, #000 72px, transparent 120px); } /* home once scrolled: longer fade, so scrolling content goes sooner */
+.has-mc:not(.is-scrolled) .header::before { -webkit-mask-image: linear-gradient(to bottom, #000 72px, transparent 72px); mask-image: linear-gradient(to bottom, #000 72px, transparent 72px); } /* home at the very top: no fade under the nav, a clean edge right above the tile rows (script.js adds .is-scrolled once the page moves) */
 .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) 101px 200px 101px minmax(0, 1fr); grid-template-rows: 24px 24px; padding-top: 18px; max-width: var(--page-max); margin: 0 auto; padding-inline: var(--page-pad); }
 .nav { display: contents; }
 .nav a, .logo, .nav-toggle { pointer-events: auto; }

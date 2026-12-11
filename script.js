@@ -58,7 +58,10 @@ function tint() {
   const [from, to] = [PALETTE[i], PALETTE[i + 1]];
   BG_VARS.forEach((name, k) => rootStyle.setProperty(name, mix(from[k], to[k], t)));
 }
-addEventListener('scroll', () => { if (!tintQueued) { tintQueued = true; requestAnimationFrame(tint); } }, { passive: true });
+// Header: clean edge under the nav at the very top, the usual fade once the page has scrolled (styles.css .has-mc .header::before)
+const markScrolled = () => document.body.classList.toggle('is-scrolled', scrollY > 0);
+addEventListener('scroll', () => { markScrolled(); if (!tintQueued) { tintQueued = true; requestAnimationFrame(tint); } }, { passive: true });
+markScrolled();
 tint();
 
 // What we make blind cards: the Lookbook count comes from site-data.js (Meta Ads shows "3 case studies", written in index.html); on touch screens the strips rise once
