@@ -163,6 +163,21 @@ h3 { font-size: 22px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01
 .card { background: var(--card); border: 1px solid var(--line); padding: 26px; }
 .card-white { background: var(--white); color: var(--blue); border-color: var(--white); }
 .card p + p, .card h3 + p { margin-top: 10px; }
+/* Receipts (home, after the ticker) */
+.cockpit.card { background: #FFFFFF; }
+.cockpit-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; font-size: 10px; }
+.counter { font-size: clamp(36px, 5vw, 64px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+/* Link CTR's column sizes to its one-line note; the other three share the rest */
+.cockpit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.counter-sm { font-size: 30px; font-variant-numeric: tabular-nums; }
+.ctr-note { margin-top: 6px; color: var(--dim); line-height: 1.5; font-size: 9.5px; letter-spacing: 0; white-space: nowrap; max-width: none; }
+@media (max-width: 760px) {
+  /* Brands · Creatives · Purchases on one line, Link CTR full width below so its note stays on one line */
+  .cockpit-row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
+  .cockpit-row > :last-child { grid-column: 1 / -1; }
+  .counter-sm { font-size: 24px; }
+  .ctr-note { white-space: normal; text-wrap: balance; } /* too long for one line on a phone */
+}
 
 .live { color: #1f7a4f; animation: blink 1.6s infinite; }
 @keyframes blink { 50% { opacity: .35; } }
