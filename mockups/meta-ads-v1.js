@@ -19,13 +19,8 @@ const root = document.body;
 const stack = document.querySelector('.mk-stack');
 const header = document.querySelector('.header');
 const vtitle = document.querySelector('.mk-vtitle');
-// Left side, three candidates (?side=): sponsor = the Meta ad's sponsor line (default),
-// status = an Ads Manager on-toggle like the home page's, none = nothing (cards get the room)
-const SIDES = ['sponsor', 'status', 'none'];
-const SIDE = SIDES.includes(new URLSearchParams(location.search).get('side')) ? new URLSearchParams(location.search).get('side') : 'sponsor';
-document.body.classList.add(`side-${SIDE}`);
-if (SIDE === 'sponsor') vtitle.innerHTML = '<span class="mk-sp__avatar"></span><span class="mk-sp__text"><span class="mk-sp__handle">@[brand]</span><span class="mk-sp__tag">Sponsored</span></span>';
-if (SIDE === 'status') vtitle.innerHTML = '<span class="mk-st__toggle"></span><span class="mk-st__text"><span class="mk-st__label">Active</span><span class="mk-st__sub mono"></span></span>';
+// Left side: the Meta ad's sponsor line (profile circle, @handle, Sponsored)
+vtitle.innerHTML = '<span class="mk-sp__avatar"></span><span class="mk-sp__text"><span class="mk-sp__handle">@[brand]</span><span class="mk-sp__tag">Sponsored</span></span>';
 const projEl = document.querySelector('.mk-foot__proj');
 const footEl = document.querySelector('.mk-foot');
 const countEl = document.querySelector('.mk-foot__count');
@@ -68,7 +63,7 @@ function layout() {
   const gap = phone ? 8 : 24;
   const top = header.offsetHeight;
   const avail = innerHeight - top;
-  const gutter = phone ? 16 : SIDE === 'none' ? 48 : 112; // room for the vertical brand name (kept on the right too, so the row stays centred)
+  const gutter = phone ? 16 : 112; // room for the vertical brand name (kept on the right too, so the row stays centred)
   // cards may shrink so the set gap stays wide: sliver + gap above and below the row
   const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16;
   const wByW = (vw - 2 * gutter - 2 * gap) / 3;
@@ -135,8 +130,7 @@ function setActive(i) {
   if (i === active) return;
   active = i;
   const p = PROJECTS[i];
-  if (SIDE === 'sponsor') scramble(vtitle.querySelector('.mk-sp__handle'), '@[brand]', 300);
-  if (SIDE === 'status') scramble(vtitle.querySelector('.mk-st__sub'), `Client ${pad(i + 1)} · ${p.cycles.length} cycles`, 300);
+  scramble(vtitle.querySelector('.mk-sp__handle'), '@[brand]', 300);
   projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand">[Brand]</b>`;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
