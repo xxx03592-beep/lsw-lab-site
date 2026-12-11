@@ -650,7 +650,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* Project chip (h2) and cycle label (h3) are headings for the outline but keep their small label look */
 h2.lf-chip { margin: 0; font-weight: inherit; }
 .lf-cycle__h { margin: 0; font: inherit; letter-spacing: inherit; line-height: inherit; }
-.lf-cycle img, .lf-cycle video { width: 100%; height: auto; display: block; background: #b9b3c6; }
+/* Same 9:16 frame for every card so rows line up; contain keeps the whole photo (wider ones sit centred) */
+.lf-cycle img, .lf-cycle video { width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain; display: block; }
 .lf-cycle__body { display: flex; flex-direction: column; gap: 6px; }
 .lf-cycle__num { margin: 0; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
 .lf-cycle__angle { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dim); }
