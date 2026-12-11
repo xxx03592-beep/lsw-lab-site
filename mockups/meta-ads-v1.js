@@ -19,6 +19,27 @@ const root = document.body;
 const stack = document.querySelector('.mk-stack');
 const header = document.querySelector('.header');
 const vtitle = document.querySelector('.mk-vtitle');
+// Left side, two candidates: default = "before → best" CTR as big type; ?side=chart = a small line chart
+const SIDE = new URLSearchParams(location.search).get('side') === 'chart' ? 'chart' : 'numbers';
+const spark = document.querySelector('.mk-spark');
+const ALL = PROJECTS.flatMap((p) => [p.avg, ...p.cycles.map((c) => c[1])]);
+const LO = Math.min(...ALL) * 0.8, HI = Math.max(...ALL) * 1.08; // one scale for every brand, so heights compare
+document.body.classList.add(`side-${SIDE}`);
+function drawSpark(p) {
+  const W = 72, H = 220, y = (v) => H - ((v - LO) / (HI - LO)) * H;
+  const pts = p.cycles.map((c, k) => [(k / (p.cycles.length - 1)) * W, y(c[1])]);
+  const best = Math.max(...p.cycles.map((c) => c[1]));
+  spark.innerHTML = `
+    <svg viewBox="-6 -10 ${W + 12} ${H + 20}" width="${W + 12}" height="${H + 20}" aria-hidden="true">
+      <line class="mk-spark__avg" x1="-6" x2="${W + 6}" y1="${y(p.avg)}" y2="${y(p.avg)}"/>
+      <polyline class="mk-spark__line" pathLength="1" points="${pts.map((q) => q.join(',')).join(' ')}"/>
+      ${pts.map((q, k) => `<circle class="mk-spark__dot${p.cycles[k][1] === best ? ' is-best' : ''}" cx="${q[0]}" cy="${q[1]}" r="4"/>`).join('')}
+    </svg>
+    <p class="mk-spark__best">[${best}%]</p>
+    <p class="mk-spark__note"><span>Best link CTR</span><span>vs&nbsp;[${p.avg}%] before</span></p>`;
+  requestAnimationFrame(() => spark.classList.add('is-drawn'));
+  spark.classList.remove('is-drawn');
+}
 const projEl = document.querySelector('.mk-foot__proj');
 const footEl = document.querySelector('.mk-foot');
 const countEl = document.querySelector('.mk-foot__count');
@@ -128,7 +149,8 @@ function setActive(i) {
   if (i === active) return;
   active = i;
   const p = PROJECTS[i];
-  scramble(vtitle, p.name.toUpperCase());
+  if (SIDE === 'chart') drawSpark(p);
+  else scramble(vtitle, `[${p.avg}%] → [${Math.max(...p.cycles.map((c) => c[1]))}%]`);
   projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand">[Brand]</b>`;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;

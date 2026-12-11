@@ -51,6 +51,21 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-bar { position: relative; width: 120px; height: 1px; background: var(--line); }
 .mk-bar i { position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--white); transition: width .4s ease; }
 
+/* Left side candidates (?side=chart switches): numbers = "before → best" CTR as vertical type */
+.side-numbers .mk-vtitle { font-size: clamp(28px, 3.2vw, 48px); letter-spacing: 0; }
+.mk-spark { display: none; }
+.side-chart .mk-vtitle { display: none; }
+.side-chart .mk-spark { display: block; position: absolute; z-index: 20; top: 50%; left: max(12px, calc((var(--row-left) - 96px) / 2)); width: 96px; transform: translateY(-50%); color: var(--ink-55); }
+.mk-spark svg { display: block; overflow: visible; }
+.mk-spark__avg { stroke: var(--ink-55); stroke-width: 1; stroke-dasharray: 3 3; }
+.mk-spark__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mk-spark.is-drawn .mk-spark__line { stroke-dashoffset: 0; transition: stroke-dashoffset .7s cubic-bezier(.2, .7, .2, 1); }
+.mk-spark__dot { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.mk-spark__dot.is-best { fill: var(--ink); }
+.mk-spark__best { margin: 16px 0 0; font-size: 24px; white-space: nowrap; line-height: 1; letter-spacing: -0.02em; color: var(--ink); max-width: none; }
+.mk-spark__note { margin: 8px 0 0; max-width: none; }
+.mk-spark__note span { display: block; }
+
 @media (max-width: 760px) {
   .mk { --gap: 8px; }
   .mk-cycle__media { border-radius: 12px; }
@@ -62,6 +77,10 @@ html:has(.mk) { scroll-behavior: auto; }
   /* Phone: brand name above the row (JS sets --row-top) */
   .mk-vtitle { top: var(--row-top); left: 20px; width: auto; margin: 0; transform: translateY(calc(-100% - 16px)); text-align: left; font-size: 32px; }
   .mk-foot { flex-direction: column; gap: 12px; }
+  .side-numbers .mk-vtitle { font-size: 28px; }
+  .side-chart .mk-spark { left: 20px; top: var(--row-top); width: auto; transform: translateY(calc(-100% - 16px)); display: flex; align-items: flex-end; gap: 16px; }
+  .mk-spark svg { width: auto; height: 96px; }
+  .mk-spark__best { margin: 0; }
   .mk-foot__left { flex-direction: column; gap: 4px; }
   .mk-progress { right: auto; left: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); } /* Lookbook on phones (above the quote bar) */
 }
