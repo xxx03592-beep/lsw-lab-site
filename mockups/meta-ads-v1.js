@@ -69,6 +69,9 @@ function layout() {
   const h = w * 16 / 9;
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
   L = { top, avail, h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
+  // Two cards of one column move together, so the space between them stays this (minus their stretch);
+  // cap the stretch so it never eats more than this space less 8px: images never touch
+  L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
   const mid = top + avail / 2;
   const rowW = 3 * w + 2 * gap;
   root.style.setProperty('--card-w', `${w}px`);
@@ -150,7 +153,7 @@ function frame() {
       const d = ri - pos[k];
       if (Math.abs(d) > 1.5) { c.style.visibility = 'hidden'; return; }
       c.style.visibility = '';
-      const lag = Math.min(Math.abs(target - pos[k]) * 0.12, 0.06); // stretch: at most 6% taller
+      const lag = Math.min(Math.abs(target - pos[k]) * 0.12, 0.06, L.maxLag); // stretch: at most 6% taller, never into the next card
       const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
       c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
       c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
