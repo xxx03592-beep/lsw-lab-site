@@ -9,7 +9,7 @@ const PROJECTS = [
 ];
 const N = PROJECTS.length;
 const FOLLOW = [0.09, 0.08, 0.07]; // spring pull per card: left first, right last
-const DAMP = 0.7;                   // < 1 lets each card overshoot a little and spring back (the recoil)
+const DAMP = 0.68;                  // < 1 lets each card overshoot a little and spring back (the recoil)
 const PEEK = 25;                    // px of the brand above / below left in view
 const SET_GAP = 96;                 // space between this brand's cards and the next brand's, so sets read apart
 const NEIGHBOUR = 0.88;             // scale of the brands above and below
