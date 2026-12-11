@@ -27,6 +27,7 @@ const data = projects.map((p) => {
     avg: avgText.includes('[') ? null : num(avgText),
     // brand = first item of the project's meta line ("YAR · [Category] · …"); "[Brand]" until it is filled in
     brand: (p.querySelector('.lf-results__meta .lf-label')?.textContent.split('·')[0] || '').trim() || '[Brand]',
+    logo: p.dataset.logo, // square profile picture, white background
     cycles: [...p.querySelectorAll('.lf-cycle')].map((c) => ({
       media: c.querySelector('picture, video'),
       ctr: c.querySelector('.lf-cycle__num')?.textContent.trim() || '',
@@ -43,7 +44,7 @@ const stage = document.createElement('div');
 stage.className = 'mk-stage';
 stage.setAttribute('aria-hidden', 'true'); // a visual copy of #results, which screen readers read instead
 stage.innerHTML = `
-  <p class="mk-vtitle"><span class="mk-sp__avatar"></span><span class="mk-sp__text"><span class="mk-sp__handle"></span><span class="mk-sp__tag">Sponsored</span></span></p>
+  <p class="mk-vtitle"><span class="mk-sp__avatar">${data.map((p) => (p.logo ? `<img src="${p.logo}" alt="" width="288" height="288">` : '<img alt="">')).join('')}</span><span class="mk-sp__text"><span class="mk-sp__handle"></span><span class="mk-sp__tag">Sponsored</span></span></p>
   <div class="mk-stack"></div>
   <div class="mk-foot mono"><span class="mk-foot__proj"></span></div>
   <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total">${pad(N)}</span></div>
@@ -68,6 +69,7 @@ document.body.append(stage, spacer);
 const header = document.querySelector('.header');
 const stack = stage.querySelector('.mk-stack');
 const handleEl = stage.querySelector('.mk-sp__handle');
+const logoEls = stage.querySelectorAll('.mk-sp__avatar img');
 const projEl = stage.querySelector('.mk-foot__proj');
 const footEl = stage.querySelector('.mk-foot');
 const countEl = stage.querySelector('.mk-foot__count');
@@ -179,6 +181,7 @@ let active = -1;
 function setActive(i) {
   if (i === active) return;
   active = i;
+  logoEls.forEach((el, k) => el.classList.toggle('is-shown', k === i));
   scramble(handleEl, `@${data[i].brand}`, 300);
   projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand"></b>`;
   projEl.lastChild.textContent = data[i].brand;
