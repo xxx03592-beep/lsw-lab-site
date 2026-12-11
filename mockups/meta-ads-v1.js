@@ -8,8 +8,8 @@ const PROJECTS = [
   { name: 'Slippers', avg: 1.3, cycles: [['p3-cycle-01', 1.4], ['p3-cycle-02', 2.1], ['p3-cycle-03', 1.9, 'video']] },
 ];
 const N = PROJECTS.length;
-const FOLLOW = [0.1, 0.085, 0.07]; // spring pull per card: left first, right last
-const DAMP = 0.72;                  // < 1 lets each card overshoot a little and spring back (the recoil)
+const FOLLOW = [0.09, 0.08, 0.07]; // spring pull per card: left first, right last
+const DAMP = 0.7;                   // < 1 lets each card overshoot a little and spring back (the recoil)
 const PEEK = 25;                    // px of the brand above / below left in view
 const SET_GAP = 96;                 // space between this brand's cards and the next brand's, so sets read apart
 const NEIGHBOUR = 0.88;             // scale of the brands above and below
@@ -134,7 +134,8 @@ function setActive(i) {
 
 // Each card keeps its own lagging position; the gap between where it is and where it should be
 // stretches it along the scroll and squeezes it across
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Mockup: motion always on so it can be judged (this PC reports reduced motion). The real page must honour prefers-reduced-motion.
+const reduce = false;
 const pos = [0, 1, 2].map(() => scrollY / innerHeight);
 const vel = [0, 0, 0];
 function frame() {
