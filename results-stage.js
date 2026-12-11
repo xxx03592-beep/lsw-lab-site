@@ -10,7 +10,7 @@ const projects = [...section.querySelectorAll('.lf-project')];
 const N = projects.length;
 if (!N) return;
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = window.LF_MOTION_OFF === true; // the menu's Motion off button (motion.js)
 const FOLLOW = [0.25, 0.22, 0.19]; // spring pull per card: left first, right last
 const DAMP = 0.55;                  // < 1 lets each card overshoot a little and spring back
 const PEEK = 25;                    // px of the project above / below left in view

@@ -47,7 +47,7 @@ META_COLUMNS.forEach((column, col) => {
 // columns go opposite ways) or dragged. Hovering a tile shows its name bottom-left;
 // clicking it glides it to the column's centre and opens it. Touch can drag them.
 const colsEl = document.getElementById('lb-cols');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = window.LF_MOTION_OFF === true;
 const AUTO = reduceMotion ? 0 : 10; // px/s slow drift per column when idle (alternate columns opposite ways)
 const WHEEL_GAIN = 2.5;             // px/s added per unit of wheel delta
 const MAX_SPEED = 4000;             // px/s

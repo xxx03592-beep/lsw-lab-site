@@ -71,7 +71,7 @@ if (typeof META_COLUMNS !== 'undefined') {
   const setCount = (key, text) => document.querySelectorAll(`[data-count="${key}"]`).forEach((el) => (el.textContent = text));
   setCount('lookbook', `${LOOKBOOK_SETS.length} lookbooks`);
 }
-if (blinds.length && matchMedia('(hover: none)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (blinds.length && matchMedia('(hover: none)').matches && !window.LF_MOTION_OFF) {
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     io.unobserve(e.target);

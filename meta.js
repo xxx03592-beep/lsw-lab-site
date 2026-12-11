@@ -23,7 +23,7 @@ const indexEl = document.getElementById('mc-index');
 const countEl = document.getElementById('mc-count');
 const fillEl = document.getElementById('mc-fill');
 const bottomEl = stage.querySelector('.mc-bottom');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = window.LF_MOTION_OFF === true;
 const pad = (n) => String(n).padStart(2, '0');
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 

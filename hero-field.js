@@ -8,7 +8,7 @@
   const field = hero && hero.querySelector('.lf-hero__field');
   if (!field || typeof LOOKBOOK_SETS === 'undefined' || typeof META_COLUMNS === 'undefined') return;
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = window.LF_MOTION_OFF === true; // the menu's Motion off button (motion.js)
   const touch = matchMedia('(hover: none)');
 
   // Every image appears once. Meta: round-robin across the folders so every product shows up.
@@ -238,7 +238,7 @@
     last = now;
     if (!dragging) target += DRIFT * dt;
     render(dt);
-    if (touch.matches && !reduced.matches) {
+    if (touch.matches && !reduced) {
       const t = (now - start) / 1000 * 0.35;
       const w = hero.clientWidth, h = hero.clientHeight;
       px = w / 2 + Math.sin(t) * w * 0.36; py = h / 2 + Math.sin(2 * t) * h * 0.32;
@@ -249,7 +249,7 @@
   function startLoop() { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(loop); } }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; startLoop(); }).observe(hero);
 
-  [touch, reduced].forEach((q) => q.addEventListener('change', () => { px = py = null; }));
+  [touch].forEach((q) => q.addEventListener('change', () => { px = py = null; }));
   const resize = () => { setHeaderH(); if (!fitColumns()) measure(); };
   addEventListener('resize', resize);
   window.addEventListener('load', resize);

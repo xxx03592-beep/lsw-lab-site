@@ -75,6 +75,5 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-progress { right: auto; left: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); } /* where the Lookbook has it on phones */
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mk-foot.is-shown, .mk-bar i { transition: none; }
-}
+/* Motion off (motion.js button) */
+[data-motion-off] .mk-foot.is-shown, [data-motion-off] .mk-bar i { transition: none; }

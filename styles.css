@@ -308,10 +308,9 @@ blockquote { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spac
 /* Reveal on scroll */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
 .reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; }
-  .marquee-track, .live, .ticker-track { animation: none; }
-}
+/* Motion off (motion.js button) */
+[data-motion-off] .reveal { opacity: 1; transform: none; }
+[data-motion-off] .marquee-track, [data-motion-off] .live, [data-motion-off] .ticker-track { animation: none; }
 
 /* Tablet */
 @media (max-width: 1024px) {
@@ -409,6 +408,11 @@ section[id] { scroll-margin-top: 72px; } /* menu links land below the sticky hea
 .mono, .footer-bottom { font-weight: 400; }
 .btn, .mono-link { font-weight: 500; }
 @media (max-width: 760px) { .nav a { font-size: 13px; } } /* the opened phone menu keeps its larger rows */
+
+/* "Motion off" / "Motion on" button (added to the menu by motion.js): far right of the header, a row in the phone menu */
+.motion-toggle { grid-area: 1 / 5; justify-self: end; pointer-events: auto; padding: 0 12px; border: 0; background: none; color: var(--white); cursor: pointer; text-underline-offset: 3px; }
+.motion-toggle:hover, .motion-toggle:focus-visible { text-decoration: underline; }
+@media (max-width: 900px) { .motion-toggle { padding: 16px 0; text-align: left; font-size: 13px; } }
 
 /* Line breaks, every page (house rule, see CLAUDE.md "텍스트 줄바꿈"). These are defaults: any text
    added later gets them without extra work.
@@ -628,7 +632,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .zoom-view.is-moving img { transition: left .5s cubic-bezier(.2, .75, .2, 1), top .5s cubic-bezier(.2, .75, .2, 1), width .5s cubic-bezier(.2, .75, .2, 1), height .5s cubic-bezier(.2, .75, .2, 1), border-radius .5s ease, transform .5s cubic-bezier(.2, .75, .2, 1); }
 .zoom-view.is-zoomed { cursor: grab; }
 .zoom-view.is-dragging { cursor: grabbing; }
-@media (prefers-reduced-motion: reduce) { .zoom-view::before, .zoom-view.is-moving img { transition: none; } }
+/* Motion off (motion.js button) */ [data-motion-off] .zoom-view::before, [data-motion-off] .zoom-view.is-moving img { transition: none; }
 
 /* ===== Leeframes patch ===== */
 
@@ -784,7 +788,7 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 .final-cta { padding-top: 0; } /* the band below takes the place of the section's top rule */
 .final-cta .q-band { overflow: hidden; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .q-band .ticker-group { font-size: 10px; }
-@media (prefers-reduced-motion: reduce) { .q-band .ticker-track { animation: marquee 35s linear infinite; } } /* keeps running with reduced motion on (owner's choice) */
+/* Motion off (motion.js button) */ [data-motion-off] .q-band .ticker-track { animation: marquee 35s linear infinite; } /* keeps running with motion off too (owner's choice) */
 
 /* Success pop-up after sending */
 .q-done { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(440px, calc(100vw - 32px)); padding: 36px 32px 28px; border: 0; border-radius: 16px; background: #f4f2f7; color: var(--white); text-align: center; box-shadow: 0 24px 70px rgba(16, 18, 20, .25); }
@@ -796,7 +800,7 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
 .q-done-text { margin-top: 12px; font-size: 16px; line-height: 1.45; color: rgba(16, 18, 20, .7); }
 .q-done-close { margin-top: 26px; width: 100%; height: 50px; border: 0; border-radius: 10px; background: var(--white); color: var(--blue); font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
 .q-done-close:hover { background: #2a2d31; }
-@media (prefers-reduced-motion: reduce) { .q-done[open] { animation: none; } }
+/* Motion off (motion.js button) */ [data-motion-off] .q-done[open] { animation: none; }
 
 @media (max-width: 760px) {
   .q-row { grid-template-columns: 1fr; align-content: center; gap: 10px; height: auto; padding: 16px 0 20px; }
@@ -997,7 +1001,5 @@ fieldset.q-row > .q-chips { flex: 1; min-width: 0; } /* the row's 4px gap separa
   cursor: pointer;
 }
 
-/* 움직임 줄이기 설정 존중 */
-@media (prefers-reduced-motion: reduce) {
-  .lf-dots button::before { transition: none !important; }
-}
+/* Motion off (motion.js button) */
+[data-motion-off] .lf-dots button::before { transition: none !important; }

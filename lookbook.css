@@ -169,6 +169,6 @@
   .lb-page .lightbox .lb-frame.has-media, .lb-page .lightbox .lb-media { height: calc(100dvh - 72px - 56px - 16px); }
   .lb-page .lightbox .lb-frame.has-media { margin-top: 80px; }
 }
-@media (prefers-reduced-motion: reduce) { .lb-page .lightbox .lb-media, .lb-page .lightbox #lb-name, .lb-page .lightbox #lb-count { transition: none; } }
+/* Motion off (motion.js button) */ [data-motion-off] .lb-page .lightbox .lb-media, [data-motion-off] .lb-page .lightbox #lb-name, [data-motion-off] .lb-page .lightbox #lb-count { transition: none; }
 
 .lb-page .lightbox img.lb-media { cursor: zoom-in; } /* a click opens the zoom view */

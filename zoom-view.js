@@ -3,7 +3,7 @@
 // page gradient. Wheel or pinch zooms around the pointer (1x to 6x); when zoomed, drag to move.
 // A click that doesn't drag, or Esc, sends it back to where it came from.
 window.ZoomView = (() => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = window.LF_MOTION_OFF === true;
   const MAX = 6;
   const view = Object.assign(document.createElement('div'), { className: 'zoom-view', hidden: true });
   view.setAttribute('role', 'dialog');
