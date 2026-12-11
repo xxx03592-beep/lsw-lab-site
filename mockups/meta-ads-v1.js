@@ -79,7 +79,7 @@ function layout() {
   // cards may shrink so the set gap stays wide: sliver + gap above and below the row
   const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16;
   const wByW = (vw - 2 * gutter - 2 * gap) / 3;
-  const w = Math.floor(Math.min(wByH, wByW));
+  const w = Math.floor(Math.min(wByH * 1.2, wByW)); // cards 20% bigger than the height allows; the screen width still caps them
   const h = w * 16 / 9;
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
   L = { top, avail, h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
