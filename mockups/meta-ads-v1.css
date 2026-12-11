@@ -41,6 +41,10 @@ html:has(.mk) { scroll-behavior: auto; }
 /* Under the row, in the gap before the next brand: project line on the left, counter on the right */
 .mk-foot { position: absolute; left: var(--row-left); width: var(--row-w); top: var(--row-bottom); z-index: 20; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 16px; color: var(--ink-55); }
 .mk-foot__left { display: flex; gap: 16px; flex-wrap: wrap; }
+/* Progress like the Lookbook's (meta.css .mc-progress): current, hairline with a filled part, total */
+.mk-progress { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.mk-bar { position: relative; width: 120px; height: 1px; background: var(--line); }
+.mk-bar i { position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--white); transition: width .4s ease; }
 
 @media (max-width: 760px) {
   .mk { --gap: 8px; }
@@ -52,6 +56,7 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-cycle__num { font-size: 20px; }
   /* Phone: brand name above the row (JS sets --row-top) */
   .mk-vtitle { top: var(--row-top); left: 20px; width: auto; margin: 0; transform: translateY(calc(-100% - 16px)); text-align: left; font-size: 32px; }
+  .mk-foot { flex-direction: column; gap: 12px; }
   .mk-foot__left { flex-direction: column; gap: 4px; }
   .mk-rail { display: none; } /* too narrow beside three cards; the 01 / 03 counter stays */
 }

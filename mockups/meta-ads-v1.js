@@ -24,6 +24,8 @@ const rail = document.querySelector('.mk-rail');
 const projEl = document.querySelector('.mk-foot__proj');
 const avgEl = document.querySelector('.mk-foot__avg');
 const countEl = document.querySelector('.mk-foot__count');
+const fillEl = document.querySelector('.mk-bar i');
+document.querySelector('.mk-total').textContent = pad(N);
 
 // Rows: one per brand, three cycle cards each; everything about a cycle sits on its photo
 const rows = PROJECTS.map((p, pi) => {
@@ -68,14 +70,15 @@ const groups = PROJECTS.map((p, pi) => {
 let L = { top: 0, avail: 0, h: 0, rowGap: 0 };
 const spacer = document.querySelector('.mk-spacer');
 function layout() {
-  const phone = innerWidth <= 760;
+  const vw = document.documentElement.clientWidth; // without the scrollbar, like the stage the cards centre in
+  const phone = vw <= 760;
   const gap = phone ? 8 : 24;
   const top = header.offsetHeight;
   const avail = innerHeight - top;
   const gutter = phone ? 16 : 112; // room for the vertical brand name and the rail
   // cards may shrink so the set gap stays wide: sliver + gap above and below the row
   const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16;
-  const wByW = (innerWidth - 2 * gutter - 2 * gap) / 3;
+  const wByW = (vw - 2 * gutter - 2 * gap) / 3;
   const w = Math.floor(Math.min(wByH, wByW));
   const h = w * 16 / 9;
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
@@ -85,7 +88,7 @@ function layout() {
   root.style.setProperty('--card-w', `${w}px`);
   root.style.setProperty('--row-top', `${mid - h / 2}px`);
   root.style.setProperty('--row-bottom', `${mid + h / 2}px`);
-  root.style.setProperty('--row-left', `${(innerWidth - rowW) / 2}px`);
+  root.style.setProperty('--row-left', `${(vw - rowW) / 2}px`);
   root.style.setProperty('--row-w', `${rowW}px`);
   rows.forEach((r) => { r.row.style.top = `${mid}px`; });
   spacer.style.height = `${N * innerHeight}px`;
@@ -137,7 +140,8 @@ function setActive(i) {
   scramble(vtitle, p.name.toUpperCase());
   scramble(projEl, `Client project ${pad(i + 1)} · [Brand]`, 300);
   avgEl.textContent = `Before Leeframes [${p.avg}%] link CTR`;
-  countEl.textContent = `${pad(i + 1)} / ${pad(N)}`;
+  countEl.textContent = pad(i + 1);
+  fillEl.style.width = `${((i + 1) / N) * 100}%`;
   groups.forEach((g, k) => g.classList.toggle('is-on', k === i));
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => (k === i ? v.play().catch(() => {}) : v.pause())));
   countRow(rows[i]);
