@@ -1,0 +1,57 @@
+/* Mockup: Meta Ads results as a pinned vertical stack (counterpart of the Lookbook's horizontal lens) */
+.mk { --ink: #101214; --ink-55: #4a4850; margin: 0; color: var(--ink); overflow-x: hidden; }
+html:has(.mk) { scroll-behavior: auto; }
+
+.mk-top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 20px clamp(20px, 3vw, 40px); }
+.mk-logo { font-size: 26px; letter-spacing: -0.04em; color: var(--ink); text-decoration: none; }
+.mk-top__tag { color: var(--ink-55); }
+
+/* The stage stays put; scrolling the page only moves the cards */
+.mk-stage { position: fixed; inset: 0; overflow: hidden; }
+.mk-spacer { height: 100vh; } /* real height set by JS: one screen per creative */
+
+.mk-stack { position: absolute; inset: 0; }
+.mk-card {
+  position: absolute; left: 50%; top: 50%;
+  width: min(30vw, 36vh); aspect-ratio: 9 / 16;
+  margin: 0; border-radius: 22px; overflow: hidden; background: var(--ink);
+  transform-origin: 50% 50%; will-change: transform;
+  box-shadow: 0 30px 60px rgba(16, 18, 20, 0.18);
+}
+.mk-card img, .mk-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mk-card__tag { position: absolute; left: 14px; top: 14px; padding: 5px 8px; background: rgba(16, 18, 20, 0.72); color: #fff; border-radius: 6px; }
+
+/* Left: vertical scramble title, read bottom to top like the reference */
+.mk-vtitle {
+  position: absolute; left: clamp(16px, 3vw, 44px); top: 50%;
+  transform: translateY(-50%) rotate(-90deg); transform-origin: 50% 50%;
+  width: 70vh; margin-left: -35vh; text-align: center;
+  font-size: clamp(34px, 4.6vw, 64px); letter-spacing: 0.02em; white-space: nowrap; color: var(--ink);
+}
+
+/* Right of the card: the CTR of the creative in front */
+.mk-readout { position: absolute; left: calc(50% + min(15vw, 18vh) + clamp(24px, 3vw, 48px)); top: 50%; transform: translateY(-50%); }
+.mk-readout__label, .mk-readout__vs { color: var(--ink-55); margin: 0; }
+.mk-readout__num { margin: 8px 0 10px; font-size: clamp(48px, 6vw, 96px); line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+
+/* Far right: progress rail that is also a chart, one tick per creative, length = its CTR */
+.mk-rail { position: absolute; right: clamp(16px, 3vw, 44px); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.mk-rail li { display: flex; align-items: center; gap: 8px; }
+.mk-rail button { display: block; height: 4px; padding: 0; border: 0; background: rgba(16, 18, 20, 0.22); cursor: pointer; transition: background 0.3s, height 0.3s; }
+.mk-rail button::after { content: ""; display: block; height: 18px; margin-top: -7px; } /* bigger hit area */
+.mk-rail li.is-on button { background: var(--ink); height: 6px; }
+.mk-rail li.is-gap { margin-top: 10px; } /* space between projects */
+.mk-rail span { font-family: var(--mono); font-size: 10px; color: var(--ink-55); opacity: 0; transition: opacity 0.3s; }
+.mk-rail li.is-on span { opacity: 1; }
+
+.mk-foot { position: absolute; left: clamp(20px, 3vw, 40px); right: clamp(20px, 3vw, 40px); bottom: 20px; display: flex; justify-content: space-between; color: var(--ink-55); }
+
+@media (max-width: 760px) {
+  .mk-card { width: min(50vw, 28vh); border-radius: 16px; }
+  .mk-vtitle, .mk-readout, .mk-foot { z-index: 20; }
+  .mk-vtitle { left: auto; right: auto; top: auto; bottom: 54px; transform: none; width: auto; margin: 0; left: 20px; text-align: left; font-size: 30px; }
+  .mk-readout { left: 20px; top: 86px; transform: none; display: flex; align-items: baseline; gap: 10px; }
+  .mk-readout__num { margin: 0; font-size: 40px; }
+  .mk-readout__label { display: none; }
+  .mk-rail { right: 12px; gap: 8px; }
+}

@@ -34,6 +34,7 @@
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터 (LOOKBOOK_SETS의 coverAlt·desc는 tools/build-lookbook.mjs가 씀)
 - tools/: 사이트에 배포되지 않는 도구(.assetsignore). build-lookbook.mjs
+- mockups/: 디자인 시안(배포 안 됨, .assetsignore). 로컬에서 http://localhost:5173/mockups/파일.html로 봄. meta-ads-v1: Meta Ads 결과를 세로로 쌓은 카드 스택(레퍼런스 exp.fiddle.digital, 룩북 탭의 세로판)
 - serve.ps1: 로컬 미리보기 서버 (port 5173)
 
 ## 작업 규칙
