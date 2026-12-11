@@ -20,7 +20,7 @@ const stack = document.querySelector('.mk-stack');
 const header = document.querySelector('.header');
 const vtitle = document.querySelector('.mk-vtitle');
 const projEl = document.querySelector('.mk-foot__proj');
-const avgEl = document.querySelector('.mk-foot__avg');
+const footEl = document.querySelector('.mk-foot');
 const countEl = document.querySelector('.mk-foot__count');
 const fillEl = document.querySelector('.mk-bar i');
 document.querySelector('.mk-total').textContent = pad(N);
@@ -127,8 +127,7 @@ function setActive(i) {
   active = i;
   const p = PROJECTS[i];
   scramble(vtitle, p.name.toUpperCase());
-  scramble(projEl, `Client project ${pad(i + 1)} · [Brand]`, 300);
-  avgEl.textContent = `Before Leeframes [${p.avg}%] link CTR`;
+  projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand">[Brand]</b>`;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => (k === i ? v.play().catch(() => {}) : v.pause())));
@@ -161,6 +160,8 @@ function frame() {
     });
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
+  // project line only once every card has stopped
+  footEl.classList.toggle('is-shown', pos.every((p, k) => Math.abs(target - p) < 0.002 && Math.abs(vel[k]) < 0.001));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
