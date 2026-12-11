@@ -10,7 +10,7 @@ const PROJECTS = [
 const WEEKS = ['Wk 1–2', 'Wk 3–4', 'Wk 5–6'];
 const N = PROJECTS.length;
 const FOLLOW = [0.16, 0.12, 0.085]; // how fast each card of a row catches up: left first, right last
-const PEEK = 28;                    // px of the brand above / below left in view
+const PEEK = 25;                    // px of the brand above / below left in view
 const SET_GAP = 96;                 // space between this brand's cards and the next brand's, so sets read apart
 const NEIGHBOUR = 0.88;             // scale of the brands above and below
 const pad = (n) => String(n).padStart(2, '0');
@@ -148,6 +148,7 @@ function frame() {
       const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
       c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
       c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
+      c.style.setProperty('--text', String(Math.max(0, 1 - Math.abs(d) * 2))); // labels fade out halfway to the neighbour spot
     });
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));

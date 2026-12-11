@@ -18,6 +18,7 @@ html:has(.mk) { scroll-behavior: auto; }
 /* Everything about the cycle sits on its photo, so the photo can take the full height */
 .mk-cycle__top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 8px; padding: 16px 16px 40px; color: #fff; background: linear-gradient(to bottom, rgba(16, 18, 20, 0.55), rgba(16, 18, 20, 0)); }
 .mk-cycle__top b { font-weight: 400; }
+.mk-cycle__top, .mk-cycle__over { opacity: var(--text, 1); } /* hidden on the brands peeking above and below */
 .mk-cycle__over { position: absolute; left: 0; right: 0; bottom: 0; padding: 64px 16px 16px; color: #fff; background: linear-gradient(to top, rgba(16, 18, 20, 0.82), rgba(16, 18, 20, 0)); }
 .mk-cycle__over .mono, .mk-cycle__top .mono { color: rgba(255, 255, 255, 0.82); }
 .mk-cycle__num { margin: 4px 0 0; font-size: clamp(36px, 3.4vw, 56px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

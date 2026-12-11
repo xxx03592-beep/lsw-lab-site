@@ -34,7 +34,7 @@
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터 (LOOKBOOK_SETS의 coverAlt·desc는 tools/build-lookbook.mjs가 씀)
 - tools/: 사이트에 배포되지 않는 도구(.assetsignore). build-lookbook.mjs
-- mockups/: 디자인 시안(배포 안 됨, .assetsignore). 로컬에서 http://localhost:5173/mockups/파일.html로 봄. meta-ads-v1: Meta Ads 결과 시안. 스크롤 한 칸 = 브랜드 하나, 그 브랜드의 사이클 3장이 가로로 나란히(사이클·CTR·평균 대비는 사진 위, Angle 문구는 넣지 말 것). 카드 크기는 JS가 화면에 맞춰 계산, 세트 사이 간격 96px(SET_GAP, 세트 안 간격 24px보다 넓게), 위아래 브랜드는 88% 크기로 28px만 보임. 프로젝트 줄은 카드 아래 가로, 진행 표시(01 ── 03)는 룩북과 같은 자리·크기(meta.css .mc-bottom/.mc-progress: 데스크톱 오른쪽 아래 gutter·28px, 모바일 왼쪽 아래 84px). 휠 한 칸·스와이프 한 번에 브랜드 하나씩, 즉시 점프해서 카드가 늦게 따라오며 늘어나는 게 모션. 세 카드가 각자 다른 속도로 따라와 휘었다 맞춰짐, 왼쪽 세로 브랜드명 스크램블(오른쪽 CTR 눈금 레일은 사용자 요청으로 삭제, 레퍼런스 exp.fiddle.digital)
+- mockups/: 디자인 시안(배포 안 됨, .assetsignore). 로컬에서 http://localhost:5173/mockups/파일.html로 봄. meta-ads-v1: Meta Ads 결과 시안. 스크롤 한 칸 = 브랜드 하나, 그 브랜드의 사이클 3장이 가로로 나란히(사이클·CTR·평균 대비는 사진 위, Angle 문구는 넣지 말 것). 카드 크기는 JS가 화면에 맞춰 계산, 세트 사이 간격 96px(SET_GAP, 세트 안 간격 24px보다 넓게), 위아래 브랜드는 88% 크기로 25px만 보이고 사진 위 글자는 숨김. 프로젝트 줄은 카드 아래 가로, 진행 표시(01 ── 03)는 룩북과 같은 자리·크기(meta.css .mc-bottom/.mc-progress: 데스크톱 오른쪽 아래 gutter·28px, 모바일 왼쪽 아래 84px). 휠 한 칸·스와이프 한 번에 브랜드 하나씩, 즉시 점프해서 카드가 늦게 따라오며 늘어나는 게 모션. 세 카드가 각자 다른 속도로 따라와 휘었다 맞춰짐, 왼쪽 세로 브랜드명 스크램블(오른쪽 CTR 눈금 레일은 사용자 요청으로 삭제, 레퍼런스 exp.fiddle.digital)
 - serve.ps1: 로컬 미리보기 서버 (port 5173)
 
 ## 작업 규칙
