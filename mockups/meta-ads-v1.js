@@ -150,7 +150,7 @@ function frame() {
       const d = ri - pos[k];
       if (Math.abs(d) > 1.5) { c.style.visibility = 'hidden'; return; }
       c.style.visibility = '';
-      const lag = Math.min(Math.abs(target - pos[k]) * 0.35, 0.18);
+      const lag = Math.min(Math.abs(target - pos[k]) * 0.12, 0.06); // stretch: at most 6% taller
       const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
       c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
       c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
