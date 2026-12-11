@@ -1,55 +1,57 @@
 /* Mockup: Meta Ads results, one brand per screen with its three cycles side by side.
-   Pinned stage; scrolling moves brand rows up, and the three cards of a row trail at different speeds. */
-.mk { --ink: #101214; --ink-55: #4a4850; --card-w: min(19vw, 28vh); color: var(--ink); overflow-x: hidden; }
+   Card size comes from JS (--card-w): the row fills the screen under the header, leaving a 28px
+   sliver of the brand above and below. */
+.mk { --ink: #101214; --ink-55: #4a4850; --card-w: 300px; --gap: 24px; color: var(--ink); overflow-x: hidden; }
 html:has(.mk) { scroll-behavior: auto; }
 
 .mk-stage { position: fixed; inset: 0; overflow: hidden; }
 .mk-spacer { height: 100vh; } /* real height set by JS: one screen per brand */
 
-/* One brand = one row of three cycle cards */
+/* One brand = one row of three cycle cards; top is set by JS to the middle of the space under the header */
 .mk-stack { position: absolute; inset: 0; }
-.mk-row { position: absolute; left: 50%; top: 50%; display: flex; gap: 24px; transform: translate(-50%, -50%); }
-.mk-cycle { width: var(--card-w); margin: 0; will-change: transform; transform-origin: 50% 50%; }
+.mk-row { position: absolute; left: 50%; top: 50%; display: flex; gap: var(--gap); transform: translate(-50%, -50%); }
+.mk-cycle { width: var(--card-w); margin: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
 .mk-cycle__media { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: var(--ink); box-shadow: 0 8px 24px rgba(16, 18, 20, 0.12); }
 .mk-cycle__media img, .mk-cycle__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* CTR sits on the photo, so the picture and its result are read together */
-.mk-cycle__over { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 16px 16px; color: #fff; background: linear-gradient(to top, rgba(16, 18, 20, 0.78), rgba(16, 18, 20, 0)); }
-.mk-cycle__over .mono { color: rgba(255, 255, 255, 0.8); }
-.mk-cycle__num { margin: 4px 0 0; font-size: clamp(32px, 3.2vw, 48px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.mk-cycle__meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; color: var(--ink-55); }
-.mk-cycle__angle { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-55); }
 .mk-cycle.is-best .mk-cycle__media { outline: 2px solid var(--ink); outline-offset: 4px; }
-.mk-cycle.is-best .mk-cycle__meta b { color: var(--ink); font-weight: 400; }
 
-/* Left: brand name, vertical, scrambles when the row changes */
-.mk-vtitle {
-  position: absolute; left: clamp(16px, 3vw, 44px); top: 50%; z-index: 20;
-  width: 70vh; margin: 0 0 0 -35vh; text-align: center;
-  transform: translateY(-50%) rotate(-90deg);
-  font-size: clamp(36px, 4.4vw, 64px); letter-spacing: 0.02em; white-space: nowrap; color: var(--ink);
-}
+/* Everything about the cycle sits on its photo, so the photo can take the full height */
+.mk-cycle__top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 8px; padding: 16px 16px 40px; color: #fff; background: linear-gradient(to bottom, rgba(16, 18, 20, 0.55), rgba(16, 18, 20, 0)); }
+.mk-cycle__top b { font-weight: 400; }
+.mk-cycle__over { position: absolute; left: 0; right: 0; bottom: 0; padding: 64px 16px 16px; color: #fff; background: linear-gradient(to top, rgba(16, 18, 20, 0.82), rgba(16, 18, 20, 0)); }
+.mk-cycle__over .mono, .mk-cycle__top .mono { color: rgba(255, 255, 255, 0.82); }
+.mk-cycle__num { margin: 4px 0 0; font-size: clamp(36px, 3.4vw, 56px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mk-cycle__vs { margin-top: 8px; }
+.mk-cycle__angle { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, 0.82); max-width: none; }
 
-/* Right: progress rail that is also the chart. Three groups (brands) of three ticks (cycles);
-   tick length = that cycle's CTR, the hairline = the account average before Leeframes */
-.mk-rail { position: absolute; right: clamp(16px, 3vw, 44px); top: 50%; z-index: 20; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+/* Left gutter: brand name, vertical, with the project line beside it */
+.mk-side { position: absolute; left: clamp(12px, 2vw, 32px); top: 50%; z-index: 20; display: flex; align-items: center; gap: 12px; transform: translateY(-50%); }
+.mk-vtitle, .mk-side__meta { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; white-space: nowrap; }
+.mk-vtitle { font-size: clamp(36px, 4vw, 60px); letter-spacing: 0.02em; color: var(--ink); }
+.mk-side__meta { display: flex; gap: 16px; color: var(--ink-55); }
+
+/* Right gutter: progress rail that is also the chart (tick = a cycle's CTR, hairline = average before) */
+.mk-right { position: absolute; right: clamp(12px, 2vw, 32px); top: 50%; z-index: 20; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 20px; }
+.mk-rail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
 .mk-rail__group { position: relative; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; cursor: pointer; background: none; border: 0; padding: 4px 0; }
 .mk-rail__tick { display: block; height: 4px; background: rgba(16, 18, 20, 0.2); transition: background-color 0.3s; }
 .mk-rail__avg { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-55); }
 .mk-rail__group.is-on .mk-rail__tick { background: var(--ink); }
-
-.mk-foot { position: absolute; left: clamp(20px, 3vw, 40px); right: clamp(20px, 3vw, 40px); bottom: 20px; z-index: 20; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; color: var(--ink-55); }
-.mk-foot__left { display: flex; flex-direction: column; gap: 4px; }
+.mk-foot__count { margin: 0; color: var(--ink-55); }
 
 @media (max-width: 760px) {
-  .mk { --card-w: 28vw; }
-  .mk-row { gap: 8px; }
+  .mk { --gap: 8px; }
   .mk-cycle__media { border-radius: 12px; }
-  .mk-cycle__over { padding: 32px 8px 8px; }
-  .mk-cycle__over .mono { display: none; }
-  .mk-cycle__num { font-size: 20px; }
-  .mk-cycle__meta, .mk-cycle__angle { display: none; }
   .mk-cycle.is-best .mk-cycle__media { outline-offset: 2px; }
-  .mk-vtitle { top: 96px; left: 20px; width: auto; margin: 0; transform: none; text-align: left; font-size: 32px; }
+  .mk-cycle__top { padding: 8px 8px 24px; }
+  .mk-cycle__top b, .mk-wk, .mk-cycle__over .mono, .mk-cycle__vs, .mk-cycle__angle { display: none; }
+  .mk-cycle__over { padding: 32px 8px 8px; }
+  .mk-cycle__num { font-size: 20px; }
+  /* Phone: brand name above the row, project line and counter under it (JS sets --row-top / --row-bottom) */
+  .mk-side { left: 20px; right: 20px; top: var(--row-top); transform: translateY(calc(-100% - 16px)); display: block; }
+  .mk-vtitle, .mk-side__meta { writing-mode: horizontal-tb; transform: none; }
+  .mk-vtitle { font-size: 32px; }
+  .mk-side__meta { flex-direction: column; gap: 4px; margin-top: 8px; }
+  .mk-right { right: 20px; top: var(--row-bottom); transform: translateY(16px); }
   .mk-rail { display: none; } /* too narrow beside three cards; the 01 / 03 counter stays */
-  .mk-foot { bottom: 16px; }
 }

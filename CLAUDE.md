@@ -34,7 +34,7 @@
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터 (LOOKBOOK_SETS의 coverAlt·desc는 tools/build-lookbook.mjs가 씀)
 - tools/: 사이트에 배포되지 않는 도구(.assetsignore). build-lookbook.mjs
-- mockups/: 디자인 시안(배포 안 됨, .assetsignore). 로컬에서 http://localhost:5173/mockups/파일.html로 봄. meta-ads-v1: Meta Ads 결과 시안. 스크롤 한 칸 = 브랜드 하나, 그 브랜드의 사이클 3장이 가로로 나란히(사진 위에 CTR). 세 카드가 각자 다른 속도로 따라와 휘었다 맞춰짐, 왼쪽 세로 브랜드명 스크램블, 오른쪽 레일 = 사이클별 CTR 눈금 + 이전 평균선(레퍼런스 exp.fiddle.digital)
+- mockups/: 디자인 시안(배포 안 됨, .assetsignore). 로컬에서 http://localhost:5173/mockups/파일.html로 봄. meta-ads-v1: Meta Ads 결과 시안. 스크롤 한 칸 = 브랜드 하나, 그 브랜드의 사이클 3장이 가로로 나란히(사이클·CTR·평균 대비·앵글 모두 사진 위). 카드 크기는 JS가 화면 높이에 맞춰 계산하고 위아래 브랜드는 28px만 보임(PEEK). 휠 한 칸·스와이프 한 번에 브랜드 하나씩 넘어감. 세 카드가 각자 다른 속도로 따라와 휘었다 맞춰짐, 왼쪽 세로 브랜드명 스크램블, 오른쪽 레일 = 사이클별 CTR 눈금 + 이전 평균선(레퍼런스 exp.fiddle.digital)
 - serve.ps1: 로컬 미리보기 서버 (port 5173)
 
 ## 작업 규칙

@@ -1,6 +1,7 @@
 // Mockup: Meta Ads results, one brand per screen with its three cycles side by side.
-// Page scroll moves between brands. Each card of a row trails the scroll at its own speed (left first),
-// so a moving row bends and stretches, then settles and snaps. Values are the live page's [ ] placeholders.
+// One wheel tick, swipe or arrow key moves one brand. Each card of a row trails at its own speed (left first),
+// so a moving row bends and stretches, then settles. The rows above and below show a 28px sliver.
+// Values are the live page's [ ] placeholders.
 const PROJECTS = [
   { name: 'Necklace', avg: 1.3, cycles: [['p1-cycle-01', 1.4], ['p1-cycle-02', 2.1], ['p1-cycle-03', 1.9]] },
   { name: 'Rings',    avg: 1.3, cycles: [['p2-cycle-01', 1.4], ['p2-cycle-02', 2.1], ['p2-cycle-03', 1.9, 'video']] },
@@ -11,33 +12,41 @@ const WEEKS = ['Wk 1–2', 'Wk 3–4', 'Wk 5–6'];
 const N = PROJECTS.length;
 const MAXCTR = Math.max(...PROJECTS.flatMap((p) => p.cycles.map((c) => c[1]))) * 1.1;
 const FOLLOW = [0.16, 0.12, 0.085]; // how fast each card of a row catches up: left first, right last
+const PEEK = 28;                    // px of the brand above / below left in view
 const pad = (n) => String(n).padStart(2, '0');
 
+const root = document.body;
 const stack = document.querySelector('.mk-stack');
+const header = document.querySelector('.header');
 const vtitle = document.querySelector('.mk-vtitle');
 const rail = document.querySelector('.mk-rail');
 const projEl = document.querySelector('.mk-foot__proj');
 const avgEl = document.querySelector('.mk-foot__avg');
 const countEl = document.querySelector('.mk-foot__count');
 
-// Rows: one per brand, three cycle cards each
+// Rows: one per brand, three cycle cards each; everything about a cycle sits on its photo
 const rows = PROJECTS.map((p, pi) => {
   const row = document.createElement('div');
   row.className = 'mk-row';
   const best = p.cycles.reduce((b, c, k) => (c[1] > p.cycles[b][1] ? k : b), 0);
-  row.innerHTML = p.cycles.map(([file, ctr, kind], ci) => `
+  row.innerHTML = p.cycles.map(([file, ctr, kind], ci) => {
+    const d = ctr - p.avg;
+    return `
     <figure class="mk-cycle${ci === best ? ' is-best' : ''}">
       <div class="mk-cycle__media">
         ${kind === 'video'
           ? `<video src="/images/results/${file}.mp4" muted loop playsinline preload="metadata" aria-label="${p.name}, cycle ${ci + 1} video ad"></video>`
-          : `<img src="/images/results/${file}-600.webp" alt="${p.name}, cycle ${ci + 1} ad creative" ${pi ? 'loading="lazy"' : ''}>`}
-        <div class="mk-cycle__over"><p class="mono">Link CTR</p><p class="mk-cycle__num" data-v="${ctr}">[0.0%]</p></div>
+          : `<img src="/images/results/${file}-1200.webp" alt="${p.name}, cycle ${ci + 1} ad creative" ${pi ? 'loading="lazy"' : ''}>`}
+        <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}<span class="mk-wk">&nbsp;· ${WEEKS[ci]}</span></span>${ci === best ? '<b>Highest</b>' : ''}</div>
+        <figcaption class="mk-cycle__over">
+          <p class="mono">Link CTR</p>
+          <p class="mk-cycle__num" data-v="${ctr}">[0.0%]</p>
+          <p class="mono mk-cycle__vs">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p vs avg</p>
+          <p class="mk-cycle__angle">Angle: ${ANGLES[ci]}</p>
+        </figcaption>
       </div>
-      <figcaption>
-        <p class="mk-cycle__meta mono"><span>Cycle ${pad(ci + 1)}&nbsp;· ${WEEKS[ci]}</span><b>${ci === best ? 'Highest' : `${ctr - p.avg >= 0 ? '+' : '−'}${Math.abs(ctr - p.avg).toFixed(1)}%p`}</b></p>
-        <p class="mk-cycle__angle">Angle: ${ANGLES[ci]}</p>
-      </figcaption>
-    </figure>`).join('');
+    </figure>`;
+  }).join('');
   stack.append(row);
   return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], counted: false };
 });
@@ -54,12 +63,33 @@ const groups = PROJECTS.map((p, pi) => {
   return li.firstElementChild;
 });
 
-// One screen of scrolling per brand
+// Layout: the card height fills the space under the header minus the two slivers and gaps,
+// unless the width runs out first (three cards plus side gutters)
+let L = { top: 0, avail: 0, h: 0, rowGap: 0 };
 const spacer = document.querySelector('.mk-spacer');
-const size = () => { spacer.style.height = `${N * innerHeight}px`; };
-size();
-addEventListener('resize', size);
-const go = (i) => scrollTo({ top: i * innerHeight, behavior: 'smooth' });
+function layout() {
+  const phone = innerWidth <= 760;
+  const gap = phone ? 8 : 24;
+  const top = header.offsetHeight;
+  const avail = innerHeight - top;
+  const gutter = phone ? 16 : 168; // room for the brand name + project line (about 140px) and the rail
+  const wByH = (avail - 2 * (PEEK + gap)) * 9 / 16;
+  const wByW = (innerWidth - 2 * gutter - 2 * gap) / 3;
+  const w = Math.floor(Math.min(wByH, wByW));
+  const h = w * 16 / 9;
+  // next row's near edge sits exactly PEEK px inside the screen
+  L = { top, avail, h, rowGap: avail / 2 + h / 2 - PEEK };
+  root.style.setProperty('--card-w', `${w}px`);
+  const mid = top + avail / 2;
+  rows.forEach((r) => { r.row.style.top = `${mid}px`; });
+  root.style.setProperty('--row-top', `${mid - h / 2}px`);
+  root.style.setProperty('--row-bottom', `${mid + h / 2}px`);
+  spacer.style.height = `${N * innerHeight}px`;
+}
+layout();
+addEventListener('resize', layout);
+
+const go = (i) => scrollTo({ top: Math.max(0, Math.min(N - 1, i)) * innerHeight, behavior: 'smooth' });
 
 // Text scramble, same feel as the Lookbook title
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
@@ -108,23 +138,21 @@ function setActive(i) {
   countRow(rows[i]);
 }
 
-// The sticky part: every card keeps its own lagging position; the gap between where it is and
-// where it should be stretches it along the scroll and squeezes it across
+// Each card keeps its own lagging position; the gap between where it is and where it should be
+// stretches it along the scroll and squeezes it across
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pos = [0, 1, 2].map(() => scrollY / innerHeight);
 function frame() {
   const target = scrollY / innerHeight;
-  const rowGap = Math.max(rows[0].row.offsetHeight + innerHeight * 0.12, innerHeight * 0.62); // on phones the next brand stays below the footer
   pos.forEach((p, k) => { pos[k] = reduce ? target : p + (target - p) * FOLLOW[k]; });
   rows.forEach((r, ri) => {
     r.cards.forEach((c, k) => {
       const d = ri - pos[k];
-      if (Math.abs(d) > 1.6) { c.style.visibility = 'hidden'; return; }
+      if (Math.abs(d) > 1.5) { c.style.visibility = 'hidden'; return; }
       c.style.visibility = '';
       const lag = Math.min(Math.abs(target - pos[k]) * 0.35, 0.18);
-      const s = 1 - Math.min(Math.abs(d), 1) * 0.12;
-      c.style.transform = `translateY(${d * rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
-      c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.5);
+      c.style.transform = `translateY(${d * L.rowGap}px) scale(${1 - lag * 0.4}, ${1 + lag})`;
+      c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
     });
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
@@ -132,17 +160,42 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-// Settle on the nearest brand when scrolling stops
+// One gesture = one brand. Wheel, trackpad and touch all page instead of scrolling freely;
+// a short lock swallows the rest of a trackpad flick so it does not skip two brands
+let lockUntil = 0;
+const page = (dir) => {
+  const now = performance.now();
+  if (now < lockUntil) return;
+  lockUntil = now + 700;
+  go(Math.round(scrollY / innerHeight) + dir);
+};
+addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (Math.abs(e.deltaY) < 2) return;
+  page(Math.sign(e.deltaY));
+}, { passive: false });
+
+let touchY = null;
+addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', (e) => { if (touchY !== null) e.preventDefault(); }, { passive: false });
+addEventListener('touchend', (e) => {
+  if (touchY === null) return;
+  const dy = touchY - e.changedTouches[0].clientY;
+  touchY = null;
+  if (Math.abs(dy) > 24) page(Math.sign(dy));
+});
+
+addEventListener('keydown', (e) => {
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); page(1); }
+  if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); page(-1); }
+});
+
+// Scrollbar drags still land on a brand
 let snapT;
 addEventListener('scroll', () => {
   clearTimeout(snapT);
   snapT = setTimeout(() => {
     const i = Math.round(scrollY / innerHeight);
     if (Math.abs(scrollY - i * innerHeight) > 2) go(i);
-  }, 140);
+  }, 160);
 }, { passive: true });
-
-addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(Math.min(N - 1, active + 1)); }
-  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(Math.max(0, active - 1)); }
-});

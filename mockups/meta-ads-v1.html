@@ -25,12 +25,14 @@
 <span id="clock" hidden></span>
 
 <main class="mk-stage" aria-label="Client results: one brand per screen, its three cycles side by side">
-  <p class="mk-vtitle mono" aria-hidden="true"></p>
+  <div class="mk-side" aria-hidden="true">
+    <p class="mk-vtitle mono"></p>
+    <p class="mk-side__meta mono"><span class="mk-foot__proj"></span><span class="mk-foot__avg"></span></p>
+  </div>
   <div class="mk-stack"></div>
-  <ol class="mk-rail" aria-label="Link CTR of every cycle"></ol>
-  <div class="mk-foot mono">
-    <span class="mk-foot__left"><span class="mk-foot__proj"></span><span class="mk-foot__avg"></span></span>
-    <span class="mk-foot__count"></span>
+  <div class="mk-right">
+    <ol class="mk-rail" aria-label="Link CTR of every cycle"></ol>
+    <p class="mk-foot__count mono"></p>
   </div>
 </main>
 <div class="mk-spacer"></div>
