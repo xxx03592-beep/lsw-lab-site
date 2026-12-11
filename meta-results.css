@@ -1,0 +1,80 @@
+/* Meta Ads page: the Results stage built by results-stage.js (designed in mockups/meta-ads-v1).
+   Card size comes from JS (--card-w and the --row-* positions): one project per screen, a 25px sliver
+   of the projects above and below. Without JavaScript none of this applies and #results shows as is. */
+.mk { --ink: #101214; --ink-55: #4a4850; --card-w: 300px; --gap: 24px; color: var(--ink); overflow-x: hidden; }
+html:has(.mk) { scroll-behavior: auto; }
+
+/* The original section stays for search engines and screen readers, visually hidden; the stage replaces it */
+.mk #results { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mk .footer { display: none; }
+
+.mk-stage { position: fixed; inset: 0; overflow: hidden; }
+.mk-spacer { height: 100vh; } /* real height set by JS: one screen per project */
+
+/* One project = one row of three cycle cards, centred by JS in the space under the header */
+.mk-stack { position: absolute; inset: 0; }
+.mk-row { position: absolute; left: 50%; top: 50%; display: flex; gap: var(--gap); transform: translate(-50%, -50%); }
+.mk-cycle { width: var(--card-w); margin: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
+.mk-cycle__media { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: var(--ink); box-shadow: 0 8px 24px rgba(16, 18, 20, 0.12); }
+.mk-cycle__media picture { display: block; height: 100%; }
+.mk-cycle__media img, .mk-cycle__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mk-cycle.is-best .mk-cycle__media { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* Everything about the cycle sits on its photo, so the photo can take the full height */
+.mk-cycle__top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 8px; padding: 16px 16px 40px; color: #fff; background: linear-gradient(to bottom, rgba(16, 18, 20, 0.55), rgba(16, 18, 20, 0)); }
+.mk-cycle__top b { font-weight: 400; }
+.mk-cycle__over { position: absolute; left: 0; right: 0; bottom: 0; padding: 64px 16px 16px; color: #fff; background: linear-gradient(to top, rgba(16, 18, 20, 0.82), rgba(16, 18, 20, 0)); }
+.mk-cycle__top, .mk-cycle__over { opacity: var(--text, 1); } /* hidden on the projects peeking above and below */
+.mk-cycle__over .mono, .mk-cycle__top .mono { color: rgba(255, 255, 255, 0.82); }
+.mk-cycle__over p { margin: 0; }
+.mk-cycle__over .mk-cycle__num { margin-top: 4px; font-size: clamp(36px, 3.4vw, 56px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mk-cycle__over .mk-cycle__vs { margin-top: 8px; }
+
+/* Lens on the projects peeking above and below (a CSS stand-in for the Lookbook's WebGL lens, top and bottom rims):
+   their cards split into colour fringes, and a glass band along each edge blurs more toward the screen edge */
+.mk-defs { position: absolute; width: 0; height: 0; }
+.mk-cycle.is-lens .mk-cycle__media { filter: url(#mk-chroma); }
+.mk-lens { position: absolute; left: 0; right: 0; z-index: 10; height: calc((var(--peek) + 40px) / 2); pointer-events: none; backdrop-filter: blur(5px) saturate(1.15); -webkit-backdrop-filter: blur(5px) saturate(1.15); }
+.mk-lens--top { top: var(--top); mask-image: linear-gradient(to bottom, #000 20%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); }
+.mk-lens--bottom { bottom: 0; mask-image: linear-gradient(to top, #000 20%, transparent); -webkit-mask-image: linear-gradient(to top, #000 20%, transparent); }
+
+/* Left: the Meta ad sponsor line (profile circle, @handle, Sponsored), vertical along the cards */
+.mk-vtitle {
+  position: absolute; left: clamp(16px, 3vw, 44px); top: 50%; z-index: 20;
+  width: 70vh; max-width: none; margin: 0 0 0 -35vh;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  transform: translateY(-50%) rotate(-90deg); white-space: nowrap; color: var(--ink);
+}
+.mk-sp__avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); } /* the brand's profile picture goes here */
+.mk-sp__text { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+.mk-sp__handle { font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.01em; }
+.mk-sp__tag { font-size: 15px; color: var(--ink-55); }
+
+/* Under the row: the project line, shown once the cards have stopped */
+.mk-foot { position: absolute; left: var(--row-left); width: var(--row-w); top: var(--row-bottom); z-index: 20; margin-top: 16px; color: var(--ink-55); opacity: 0; }
+.mk-foot.is-shown { opacity: 1; transition: opacity .25s ease; } /* fades in once the cards stop, gone at once when they move */
+.mk-foot__brand { font-weight: 400; color: var(--ink); }
+
+/* Progress, same corner and size as the Lookbook's (meta.css .mc-bottom / .mc-progress) */
+.mk-progress { position: absolute; right: var(--gutter); bottom: 28px; z-index: 20; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink); }
+.mk-bar { position: relative; width: 120px; height: 1px; background: var(--line); }
+.mk-bar i { position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--white); transition: width .4s ease; }
+
+@media (max-width: 760px) {
+  .mk { --gap: 8px; }
+  .mk-cycle__media { border-radius: 12px; }
+  .mk-cycle.is-best .mk-cycle__media { outline-offset: 2px; }
+  .mk-cycle__top { padding: 8px 8px 24px; }
+  .mk-cycle__top b, .mk-cycle__over .mono, .mk-cycle__vs { display: none; }
+  .mk-cycle__over { padding: 32px 8px 8px; }
+  .mk-cycle__over .mk-cycle__num { font-size: 20px; }
+  /* Phone: the sponsor line sits above the row (JS sets --row-top) */
+  .mk-vtitle { top: var(--row-top); left: 20px; width: auto; margin: 0; justify-content: flex-start; gap: 12px; transform: translateY(calc(-100% - 16px)); }
+  .mk-sp__avatar { width: 36px; height: 36px; }
+  .mk-sp__handle { font-size: 24px; }
+  .mk-progress { right: auto; left: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); } /* where the Lookbook has it on phones */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-foot.is-shown, .mk-bar i { transition: none; }
+}

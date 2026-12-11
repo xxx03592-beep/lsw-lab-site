@@ -1,0 +1,259 @@
+// Meta Ads page: the Results section as a pinned stage, one client project per screen with its
+// three cycles side by side (designed in mockups/meta-ads-v1). The HTML in #results stays the source:
+// this script reads it (media, CTR, highest cycle, account average) and builds the stage from it,
+// while #results itself stays in the page, visually hidden, for search engines and screen readers.
+// One wheel tick, swipe or arrow key moves one project. Each card follows on its own spring (left first),
+// so a moving row stretches a little, overshoots and settles. The projects above and below show a sliver.
+(() => {
+const section = document.getElementById('results');
+const projects = [...section.querySelectorAll('.lf-project')];
+const N = projects.length;
+if (!N) return;
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOLLOW = [0.25, 0.22, 0.19]; // spring pull per card: left first, right last
+const DAMP = 0.55;                  // < 1 lets each card overshoot a little and spring back
+const PEEK = 25;                    // px of the project above / below left in view
+const SET_GAP = 96;                 // space between one project's cards and the next one's
+const NEIGHBOUR = 0.88;             // scale of the projects above and below
+const pad = (n) => String(n).padStart(2, '0');
+const num = (text) => parseFloat(String(text).replace(/[^0-9.]/g, '')) || 0;
+
+// Read the markup
+const data = projects.map((p) => {
+  const avgText = p.querySelector('.lf-results__foot strong')?.textContent || '';
+  return {
+    avg: num(avgText),
+    cycles: [...p.querySelectorAll('.lf-cycle')].map((c) => ({
+      media: c.querySelector('picture, video'),
+      ctr: c.querySelector('.lf-cycle__num')?.textContent.trim() || '',
+      best: c.classList.contains('lf-cycle--top'),
+    })),
+  };
+});
+
+// The originals are hidden while the stage runs: stop their videos from playing out of sight
+section.querySelectorAll('video').forEach((v) => { v.removeAttribute('autoplay'); v.preload = 'none'; v.pause(); });
+document.body.classList.add('mk');
+
+const stage = document.createElement('div');
+stage.className = 'mk-stage';
+stage.setAttribute('aria-hidden', 'true'); // a visual copy of #results, which screen readers read instead
+stage.innerHTML = `
+  <p class="mk-vtitle"><span class="mk-sp__avatar"></span><span class="mk-sp__text"><span class="mk-sp__handle">@[brand]</span><span class="mk-sp__tag">Sponsored</span></span></p>
+  <div class="mk-stack"></div>
+  <div class="mk-foot mono"><span class="mk-foot__proj"></span></div>
+  <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total">${pad(N)}</span></div>
+  <div class="mk-lens mk-lens--top"></div>
+  <div class="mk-lens mk-lens--bottom"></div>
+  <svg class="mk-defs" width="0" height="0" focusable="false">
+    <filter id="mk-chroma" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+      <feOffset in="r" dy="-2" result="r2"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+      <feOffset in="b" dy="2" result="b2"/>
+      <feComposite in="r2" in2="g" operator="arithmetic" k2="1" k3="1" result="rg"/>
+      <feComposite in="rg" in2="b2" operator="arithmetic" k2="1" k3="1" result="rgb"/>
+      <feGaussianBlur in="rgb" stdDeviation="0.75"/>
+    </filter>
+  </svg>`;
+const spacer = document.createElement('div');
+spacer.className = 'mk-spacer';
+document.body.append(stage, spacer);
+
+const header = document.querySelector('.header');
+const stack = stage.querySelector('.mk-stack');
+const handleEl = stage.querySelector('.mk-sp__handle');
+const projEl = stage.querySelector('.mk-foot__proj');
+const footEl = stage.querySelector('.mk-foot');
+const countEl = stage.querySelector('.mk-foot__count');
+const fillEl = stage.querySelector('.mk-bar i');
+
+// Rows: one per project, three cycle cards each; everything about a cycle sits on its photo
+const rows = data.map((p, pi) => {
+  const row = document.createElement('div');
+  row.className = 'mk-row';
+  p.cycles.forEach((c, ci) => {
+    const fig = document.createElement('figure');
+    fig.className = `mk-cycle${c.best ? ' is-best' : ''}`;
+    const d = num(c.ctr) - p.avg;
+    fig.innerHTML = `
+      <div class="mk-cycle__media">
+        <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}</span>${c.best ? '<b>Highest</b>' : ''}</div>
+        <div class="mk-cycle__over">
+          <p class="mono">Link CTR</p>
+          <p class="mk-cycle__num">${c.ctr}</p>
+          <p class="mono mk-cycle__vs">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p vs avg</p>
+        </div>
+      </div>`;
+    if (c.media) {
+      const m = c.media.cloneNode(true);
+      if (m.tagName === 'VIDEO') { m.removeAttribute('autoplay'); m.muted = true; m.preload = pi ? 'none' : 'metadata'; }
+      else if (!pi) m.querySelector('img')?.removeAttribute('loading'); // first screen loads at once
+      fig.firstElementChild.prepend(m);
+    }
+    row.append(fig);
+  });
+  stack.append(row);
+  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], counted: false };
+});
+
+// Layout: the cards fill the space under the header, less the slivers and set gaps,
+// unless the width runs out first (three cards plus side gutters)
+let L = { h: 0, rowGap: 0, maxLag: 0 };
+function layout() {
+  const root = document.body.style;
+  const vw = document.documentElement.clientWidth; // without the scrollbar, like the stage
+  const phone = vw <= 760;
+  const gap = phone ? 8 : 24;
+  const top = header.offsetHeight;
+  const avail = innerHeight - top;
+  const gutter = phone ? 16 : 112; // room for the vertical sponsor line (kept on the right too, so the row stays centred)
+  const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16 * 1.2;
+  const wByW = (vw - 2 * gutter - 2 * gap) / 3;
+  // never so tall that a project touches the next one at rest (24px between sets at least)
+  const wByGap = (avail - 2 * PEEK - 48) * 9 / 16;
+  const w = Math.floor(Math.min(wByH, wByW, wByGap));
+  const h = w * 16 / 9;
+  // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
+  L = { h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
+  // cards of one column move together, so cap the stretch to the space between them, less 8px
+  L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
+  const mid = top + avail / 2;
+  const rowW = 3 * w + 2 * gap;
+  root.setProperty('--card-w', `${w}px`);
+  root.setProperty('--top', `${top}px`);
+  root.setProperty('--peek', `${PEEK}px`);
+  root.setProperty('--row-top', `${mid - h / 2}px`);
+  root.setProperty('--row-bottom', `${mid + h / 2}px`);
+  root.setProperty('--row-left', `${(vw - rowW) / 2}px`);
+  root.setProperty('--row-w', `${rowW}px`);
+  rows.forEach((r) => { r.row.style.top = `${mid}px`; });
+  spacer.style.height = `${N * innerHeight}px`;
+}
+layout();
+addEventListener('resize', layout);
+
+// Jump straight there: the cards trailing behind is the motion, a smooth scroll would hide it
+const go = (i) => scrollTo({ top: Math.max(0, Math.min(N - 1, i)) * innerHeight, behavior: 'instant' });
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
+const runs = new Map();
+function scramble(el, text, ms) {
+  if (reduce) { el.textContent = text; return; }
+  const id = (runs.get(el) || 0) + 1;
+  runs.set(el, id);
+  const t0 = performance.now();
+  const step = (now) => {
+    if (runs.get(el) !== id) return;
+    const p = Math.min((now - t0) / ms, 1);
+    const shown = Math.floor(p * text.length);
+    el.textContent = text.split('').map((c, k) => (k < shown || c === ' ' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// CTR counts up the first time its project arrives, left card first; the text keeps its [ ] and %
+function countRow(r) {
+  if (r.counted || reduce) return;
+  r.counted = true;
+  r.nums.forEach((el, k) => {
+    const text = el.textContent;
+    const to = num(text);
+    const t0 = performance.now() + k * 140;
+    const step = (now) => {
+      const p = Math.min(Math.max((now - t0) / 800, 0), 1);
+      el.textContent = text.replace(/[0-9.]+/, (to * (1 - Math.pow(1 - p, 3))).toFixed(1));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+let active = -1;
+function setActive(i) {
+  if (i === active) return;
+  active = i;
+  scramble(handleEl, '@[brand]', 300);
+  projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand">[Brand]</b>`;
+  countEl.textContent = pad(i + 1);
+  fillEl.style.width = `${((i + 1) / N) * 100}%`;
+  rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => {
+    if (k === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+  }));
+  countRow(rows[i]);
+}
+
+const pos = [0, 1, 2].map(() => scrollY / innerHeight);
+const vel = [0, 0, 0];
+function frame() {
+  const target = scrollY / innerHeight;
+  pos.forEach((p, k) => {
+    if (reduce) { pos[k] = target; vel[k] = 0; return; }
+    vel[k] = (vel[k] + (target - p) * FOLLOW[k]) * DAMP;
+    pos[k] = p + vel[k];
+  });
+  rows.forEach((r, ri) => {
+    r.cards.forEach((c, k) => {
+      const d = ri - pos[k];
+      if (Math.abs(d) > 1.5) { c.style.visibility = 'hidden'; return; }
+      c.style.visibility = '';
+      const lag = Math.min(Math.abs(target - pos[k]) * 0.12, 0.06, L.maxLag); // stretch: at most 6% taller, never into the next card
+      const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
+      c.style.transform = `translateY(${d * L.rowGap}px) scale(${s * (1 - lag * 0.4)}, ${s * (1 + lag)})`;
+      c.style.opacity = String(1 - Math.min(Math.abs(d), 1) * 0.45);
+      c.classList.toggle('is-lens', Math.abs(d) > 0.5);
+      c.style.setProperty('--text', String(Math.max(0, 1 - Math.abs(d) * 2))); // labels fade out on the neighbours
+    });
+  });
+  setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
+  // project line only once every card has stopped
+  footEl.classList.toggle('is-shown', pos.every((p, k) => Math.abs(target - p) < 0.002 && Math.abs(vel[k]) < 0.001));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// One gesture = one project. A short lock swallows the rest of a trackpad flick so it does not skip two
+let lockUntil = 0;
+const menuOpen = () => document.body.classList.contains('nav-open');
+const page = (dir) => {
+  const now = performance.now();
+  if (now < lockUntil) return;
+  lockUntil = now + 700;
+  go(Math.round(scrollY / innerHeight) + dir);
+};
+addEventListener('wheel', (e) => {
+  if (menuOpen()) return;
+  e.preventDefault();
+  if (Math.abs(e.deltaY) < 2) return;
+  page(Math.sign(e.deltaY));
+}, { passive: false });
+
+let touchY = null;
+addEventListener('touchstart', (e) => { touchY = menuOpen() ? null : e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', (e) => { if (touchY !== null) e.preventDefault(); }, { passive: false });
+addEventListener('touchend', (e) => {
+  if (touchY === null) return;
+  const dy = touchY - e.changedTouches[0].clientY;
+  touchY = null;
+  if (Math.abs(dy) > 24) page(Math.sign(dy));
+});
+
+addEventListener('keydown', (e) => {
+  if (menuOpen() || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); page(1); }
+  if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); page(-1); }
+});
+
+// Scrollbar drags still land on a project
+let snapT;
+addEventListener('scroll', () => {
+  clearTimeout(snapT);
+  snapT = setTimeout(() => {
+    const i = Math.round(scrollY / innerHeight);
+    if (Math.abs(scrollY - i * innerHeight) > 2) go(i);
+  }, 160);
+}, { passive: true });
+})();
