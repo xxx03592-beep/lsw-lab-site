@@ -244,19 +244,31 @@
   </div>
 </div>
 
-<!-- Receipts: figures as supplied on 29 Oct 2026 (fixed numbers; update them here when new ones come in) -->
+<!-- Receipts: fixed figures as supplied (update them here when new ones come in; never animate or invent them) -->
 <section class="section line" id="receipts">
   <div class="container">
     <h2 class="eyebrow mono">Exhibit A: the&nbsp;receipts</h2>
-    <div class="cockpit card">
-      <div class="cockpit-head mono"><span>As of October&nbsp;2026</span></div>
-      <p class="mono small">Spend on ads we&nbsp;made</p>
-      <p class="counter">$112,946</p>
-      <div class="cockpit-row">
-        <div><p class="mono small">Brands</p><p class="counter-sm">4</p></div>
-        <div><p class="mono small">Creatives</p><p class="counter-sm">748</p></div>
-        <div><p class="mono small">Purchases</p><p class="counter-sm">6,864</p></div>
-        <div><p class="mono small">Link CTR</p><p class="counter-sm">2.84%</p><p class="mono small ctr-note">About 1.7× the e-commerce industry median (1.64%)</p></div>
+    <!-- Styled like one Ads Manager campaign row: every Leeframes creative as one campaign -->
+    <div class="adrow">
+      <table class="adrow__table">
+        <thead class="mono">
+          <tr><th scope="col"><span class="sr-only">Status</span></th><th scope="col">Campaign</th><th scope="col">Brands</th><th scope="col">Ads</th><th scope="col">Purchases</th><th scope="col">Avg. link&nbsp;CTR</th><th scope="col">Amount spent</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="adrow__status"><span class="adrow__toggle" aria-hidden="true"></span><span class="sr-only">On</span></td>
+            <th scope="row" class="adrow__name">All Leeframes creatives<span class="mono adrow__sub">Active, to Oct&nbsp;2026</span></th>
+            <td data-label="Brands">6</td>
+            <td data-label="Ads">700+</td>
+            <td data-label="Purchases">6,800+</td>
+            <td data-label="Avg. link CTR">2.31%<span class="mono adrow__sub">E-com median&nbsp;1.64%</span></td>
+            <td data-label="Amount spent">$112,000+</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="adrow__foot">
+        <a class="mono-link" href="/meta-ad-creatives">See every&nbsp;cycle</a>
+        <a class="btn btn-sm adrow__add" href="#quote">+ Add your&nbsp;brand</a>
       </div>
     </div>
   </div>

@@ -24,7 +24,7 @@
 - images/: 각 사진 옆에 이름-300/-600/-1200.webp·.avif와 이름.webp·.avif(원본 크기), 이름.jpg(메타데이터 없는 대체 파일)가 있음. 파일당 250KB 이하. images/og/: SNS 공유 이미지(1200×630)
 - images-original/: 최적화 전 원본 백업(이 컴퓨터에만 있음, .gitignore·.assetsignore로 제외. git 기록에도 원본이 남아 있음)
 - zoom-view.js: Lookbook·Meta Ads 공용 확대 보기 (크게 보기에서 사진을 한 번 더 누르면 열림, 휠/핀치 확대·드래그 이동). 스타일은 styles.css 끝
-- 숫자 박스(#receipts, "Exhibit A: the receipts"): 메인 페이지 검정 티커 바로 아래. 2026년 10월 29일에 받은 값(광고비 $112,946, Brands 4, Creatives 748, Purchases 6,864, Link CTR 2.84%)을 고정 숫자로 보여줌. 예전처럼 저절로 늘어나는 숫자는 넣지 말 것(실제 값이 아님). 새 값을 받으면 index.html에서 숫자와 As of 날짜를 고칠 것. 스타일은 styles.css의 .cockpit/.counter
+- 숫자 박스(#receipts, "Exhibit A: the receipts"): 메인 페이지 검정 티커 바로 아래. Meta 광고 관리자 캠페인 한 줄 모양(table.adrow__table, 켜진 토글 + "All Leeframes creatives" / Active, to Oct 2026). 사용자가 준 고정 숫자: Brands 6, Ads 700+, Purchases 6,800+, Avg. link CTR 2.31%(E-com median 1.64%), Amount spent $112,000+. 아래에 See every cycle(/meta-ad-creatives)·+ Add your brand(#quote). 저절로 늘어나는 숫자는 넣지 말 것(실제 값이 아님). 새 값을 받으면 index.html에서 숫자를 고칠 것. 모바일(≤760px)은 머리줄을 숨기고 라벨·값 2열. 스타일은 styles.css의 .adrow
 - 후기(#testimonials): 메인 페이지 Why와 Plans 사이. 지금 1개(Brightbeed Co., Ltd. CEO Seung-hun Jeon, Meta Ads). 회사 심볼은 images/clients/brightbeed-mark.webp·.jpg(40px 동그라미). 스타일은 styles.css의 .lf-testi
 - styles.css: 메인 스타일
 - lookbook.css: lookbook 페이지 스타일
