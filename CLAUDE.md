@@ -8,7 +8,7 @@
 
 ## 주요 파일
 - index.html: 메인 페이지
-- lookbook.html: Lookbook 페이지 (meta.js / meta.css 사용, three.js 렌즈 갤러리). 맨 위에 검색엔진용 목록 .lb-static(h1 "AI lookbooks for DTC fashion brands" + 프로젝트 18개 article마다 h2·대표 이미지·한 줄 설명)이 .sr-only로 숨어 있고, JS가 꺼지면 lookbook-noscript.css(<noscript> 안 <link>, CSP 때문에 인라인 style 불가)가 갤러리를 치우고 목록을 보여줌. 이 목록과 CollectionPage JSON-LD의 hasPart는 tools/build-lookbook.mjs가 site-data.js(각 프로젝트의 coverAlt·desc)에서 만듦: LOOKBOOK_SETS를 고치면 `node tools/build-lookbook.mjs` 실행(목록은 손으로 고치지 말 것). 화면 아래 프로젝트 이름(#mc-title)은 h2
+- lookbook.html: Lookbook 페이지 (meta.js / meta.css 사용, three.js 렌즈 갤러리). 맨 위에 검색엔진용 목록 .lb-static(h1 "AI lookbooks for DTC fashion and lifestyle brands" + 프로젝트 18개 article마다 h2·대표 이미지·한 줄 설명)이 .sr-only로 숨어 있고, JS가 꺼지면 lookbook-noscript.css(<noscript> 안 <link>, CSP 때문에 인라인 style 불가)가 갤러리를 치우고 목록을 보여줌. 이 목록과 CollectionPage JSON-LD의 hasPart는 tools/build-lookbook.mjs가 site-data.js(각 프로젝트의 coverAlt·desc)에서 만듦: LOOKBOOK_SETS를 고치면 `node tools/build-lookbook.mjs` 실행(목록은 손으로 고치지 말 것). 화면 아래 프로젝트 이름(#mc-title)은 h2
 - 404.html: 없는 주소에 404 상태로 나가는 페이지(wrangler.jsonc assets.not_found_handling "404-page", 로컬은 serve.ps1). noindex, sitemap에 넣지 않음. 어느 깊이의 주소에서도 열리므로 CSS·JS·링크는 /로 시작하는 절대 경로
 - meta-ad-creatives.html: Meta Ads 페이지. 광고 썸네일 대신 Results 섹션(사이클 3개 카드, 스타일은 styles.css의 .lf-results/.lf-cycle)만 보여줌. 스크립트는 meta-page.js(모바일 메뉴·시계). 프로젝트 3개, 사진은 images/results/p1~p3-cycle-01~03.jpg. 실제 브랜드·수치·사진을 받기 전까지 사례 3개(article.lf-project)는 hidden 속성으로 화면에서 숨김(값은 [ ] 자리표시 그대로, 절대 지어내지 말 것). 값을 받으면 채우고 hidden을 지울 것
 - 견적 폼 완료 창의 "Got it, thank you!"는 제목이 아니라 div.q-done-title(모양은 CSS로 h2와 같게)

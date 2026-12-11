@@ -104,7 +104,7 @@ const IMG_ALT = {
 "images/lookbook/6a-rock-festa/01.jpg": "6A \"Rock Festa\" lookbook — seated legs and hands with festival wristbands and silver rings",
 "images/lookbook/6a-rock-festa/02.jpg": "6A \"Rock Festa\" lookbook — hand with festival wristbands and silver rings pressing a vending machine button",
 "images/lookbook/6a-rock-festa/03.jpg": "6A \"Rock Festa\" lookbook — woman in sunglasses with festival wristbands holding a cup in a taxi at night",
-"images/lookbook/6a-us-local-shoot/01.jpg": "6A \"US Local Shoot\" lookbook — collage of nine city shots of silver jewellery, street style and posters",
+"images/lookbook/6a-us-local-shoot/01.jpg": "6A \"US Local Shoot\" lookbook — collage of nine city shots of silver jewelry, street style and posters",
 "images/lookbook/6a-us-local-shoot/02.jpg": "6A \"US Local Shoot\" lookbook — close-up of open silver rings with ball ends on a hand",
 "images/lookbook/6a-us-local-shoot/03.jpg": "6A \"US Local Shoot\" lookbook — woman in white sunglasses and pearl necklace sitting on a hotel bed",
 "images/lookbook/6a-us-local-shoot/04.jpg": "6A \"US Local Shoot\" lookbook — silver cross and ring pendant sparkling against a black background",
