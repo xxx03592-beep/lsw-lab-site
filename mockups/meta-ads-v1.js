@@ -9,7 +9,6 @@ const PROJECTS = [
 ];
 const WEEKS = ['Wk 1–2', 'Wk 3–4', 'Wk 5–6'];
 const N = PROJECTS.length;
-const MAXCTR = Math.max(...PROJECTS.flatMap((p) => p.cycles.map((c) => c[1]))) * 1.1;
 const FOLLOW = [0.16, 0.12, 0.085]; // how fast each card of a row catches up: left first, right last
 const PEEK = 28;                    // px of the brand above / below left in view
 const SET_GAP = 96;                 // space between this brand's cards and the next brand's, so sets read apart
@@ -20,7 +19,6 @@ const root = document.body;
 const stack = document.querySelector('.mk-stack');
 const header = document.querySelector('.header');
 const vtitle = document.querySelector('.mk-vtitle');
-const rail = document.querySelector('.mk-rail');
 const projEl = document.querySelector('.mk-foot__proj');
 const avgEl = document.querySelector('.mk-foot__avg');
 const countEl = document.querySelector('.mk-foot__count');
@@ -53,18 +51,6 @@ const rows = PROJECTS.map((p, pi) => {
   return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], counted: false };
 });
 
-// Rail: a group per brand, a tick per cycle, plus the account-average hairline
-const groups = PROJECTS.map((p, pi) => {
-  const li = document.createElement('li');
-  const w = (v) => Math.round((v / MAXCTR) * 64);
-  li.innerHTML = `<button class="mk-rail__group" type="button" aria-label="${p.name}: cycles ${p.cycles.map((c) => `[${c[1]}%]`).join(', ')} vs [${p.avg}%] before">` +
-    p.cycles.map((c) => `<span class="mk-rail__tick" style="width:${w(c[1])}px"></span>`).join('') +
-    `<span class="mk-rail__avg" style="right:${w(p.avg)}px"></span></button>`;
-  li.querySelector('button').addEventListener('click', () => go(pi));
-  rail.append(li);
-  return li.firstElementChild;
-});
-
 // Layout: the card height fills the space under the header minus the two slivers and gaps,
 // unless the width runs out first (three cards plus side gutters)
 let L = { top: 0, avail: 0, h: 0, rowGap: 0 };
@@ -75,7 +61,7 @@ function layout() {
   const gap = phone ? 8 : 24;
   const top = header.offsetHeight;
   const avail = innerHeight - top;
-  const gutter = phone ? 16 : 112; // room for the vertical brand name and the rail
+  const gutter = phone ? 16 : 112; // room for the vertical brand name (kept on the right too, so the row stays centred)
   // cards may shrink so the set gap stays wide: sliver + gap above and below the row
   const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16;
   const wByW = (vw - 2 * gutter - 2 * gap) / 3;
@@ -142,7 +128,6 @@ function setActive(i) {
   avgEl.textContent = `Before Leeframes [${p.avg}%] link CTR`;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
-  groups.forEach((g, k) => g.classList.toggle('is-on', k === i));
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => (k === i ? v.play().catch(() => {}) : v.pause())));
   countRow(rows[i]);
 }

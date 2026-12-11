@@ -31,12 +31,6 @@ html:has(.mk) { scroll-behavior: auto; }
   font-size: clamp(36px, 4.4vw, 64px); letter-spacing: 0.02em; white-space: nowrap; color: var(--ink);
 }
 
-/* Right: progress rail that is also the chart (tick = a cycle's CTR, hairline = average before) */
-.mk-rail { position: absolute; right: clamp(16px, 3vw, 44px); top: 50%; z-index: 20; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
-.mk-rail__group { position: relative; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; cursor: pointer; background: none; border: 0; padding: 4px 0; }
-.mk-rail__tick { display: block; height: 4px; background: rgba(16, 18, 20, 0.2); transition: background-color 0.3s; }
-.mk-rail__avg { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-55); }
-.mk-rail__group.is-on .mk-rail__tick { background: var(--ink); }
 
 /* Under the row, in the gap before the next brand: project line on the left, counter on the right */
 .mk-foot { position: absolute; left: var(--row-left); width: var(--row-w); top: var(--row-bottom); z-index: 20; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 16px; color: var(--ink-55); }
@@ -59,5 +53,4 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-foot { flex-direction: column; gap: 12px; }
   .mk-foot__left { flex-direction: column; gap: 4px; }
   .mk-progress { right: auto; left: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); } /* Lookbook on phones (above the quote bar) */
-  .mk-rail { display: none; } /* too narrow beside three cards; the 01 / 03 counter stays */
 }
