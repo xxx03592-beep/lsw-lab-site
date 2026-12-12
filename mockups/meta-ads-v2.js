@@ -139,9 +139,9 @@ function layout() {
   const wByGap = (avail - 2 * PEEK - 48) * 9 / 16;
   let w = Math.floor(Math.min(wByH, wByW, wByGap));
   let h = w * 16 / 9;
-  if (take === 3) { // One strip: 20% larger, each side as far as the screen allows (the photo crops a little when one side runs out first)
-    w = Math.floor(Math.min(w * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3));
-    h = Math.floor(Math.min(h * 1.2, avail - 2 * PEEK - 48));
+  if (take === 3) { // One strip: 20% larger, each side as far as the screen allows (the photo crops a little when one side runs out first), then 5% back
+    w = Math.floor(Math.min(w * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3) * 0.95);
+    h = Math.floor(Math.min(h * 1.2, avail - 2 * PEEK - 48) * 0.95);
   }
   gap -= Math.round(w * over);
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
