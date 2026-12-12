@@ -585,22 +585,11 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-blind:focus-visible .lf-blind__count, .lf-blind.is-open .lf-blind__count { opacity: 1; transition-delay: .35s; }
 @media (max-width: 760px) {
   .lf-blind { padding: 24px; }
-  .lf-blind__count { left: 24px; bottom: 52px; z-index: 1; } /* above the reordered bands */
-  /* Phones: full-width bands stacked top to bottom, sliding in from the left */
-  .lf-blind > .lf-blind__photos { flex-direction: column; }
-  .lf-blind__strip { order: var(--i); min-height: 0; transform: translateX(-101%); box-shadow: 0 -2px 0 #101214; }
-  /* A dark photo goes last, behind the white link text (3rd and 6th swap places) */
-  .lf-blind__strip:nth-child(3) { --i: 5; }
-  .lf-blind__strip:nth-child(6) { --i: 2; }
-  /* Each photo's crop height, so the product is inside its band: Meta Ads card, then Lookbook card */
-  .lf-blind:first-child .lf-blind__strip:nth-child(2) img { object-position: 50% 40%; }
-  .lf-blind:first-child .lf-blind__strip:nth-child(3) img { object-position: 50% 32%; }
-  .lf-blind:first-child .lf-blind__strip:nth-child(4) img { object-position: 50% 22%; }
-  .lf-blind:last-child .lf-blind__strip:nth-child(2) img { object-position: 50% 55%; }
-  .lf-blind:last-child .lf-blind__strip:nth-child(3) img { object-position: 50% 36%; }
-  .lf-blind:last-child .lf-blind__strip:nth-child(4) img { object-position: 50% 22%; }
-  .lf-blind:last-child .lf-blind__strip:nth-child(5) img { object-position: 50% 28%; }
-  .lf-blind:last-child .lf-blind__strip:nth-child(6) img { object-position: 50% 66%; }
+  .lf-blind__count { left: 24px; bottom: 52px; }
+  /* Phones: four strips instead of six, so each photo is wide enough to read */
+  .lf-blind__strip:nth-child(4), .lf-blind__strip:nth-child(6) { display: none; }
+  .lf-blind__strip:nth-child(5) { --i: 3; }
+  .lf-blind:first-child .lf-blind__strip:nth-child(2) img { object-position: 36% 50%; } /* keeps the necklace pendant in the strip */
 }
 
 
