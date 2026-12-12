@@ -97,6 +97,9 @@ html:has(.mk) { scroll-behavior: auto; }
 @media (max-width: 760px) and (max-height: 740px) {
   .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: var(--row-left); margin-top: 13px; padding: 0; } /* short screen: on the project line, since the strip reaches its usual place */
 }
+@media (max-width: 460px) and (max-height: 740px) {
+  .mk-progress { left: var(--row-left); right: auto; margin-top: 40px; } /* small phones: no room beside the project line, so under it */
+}
 
 /* Motion off (motion.js button) */
 [data-motion-off] .mk-foot.is-shown, [data-motion-off] .mk-bar i, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }
