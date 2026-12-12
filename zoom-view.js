@@ -9,8 +9,7 @@ window.ZoomView = (() => {
   view.setAttribute('role', 'dialog');
   view.setAttribute('aria-modal', 'true');
   view.tabIndex = -1;
-  const photo = Object.assign(document.createElement('img'), { alt: '', draggable: false });
-  let img = photo; // what is showing: the photo, or a copy of the video that was clicked
+  let img = document.createElement('img'); // what is showing: a new element each time, so the last photo never shows while the next one loads
   view.append(img);
   document.body.append(view);
 
@@ -49,6 +48,13 @@ window.ZoomView = (() => {
     apply();
   }
 
+  function frameOf(video) {
+    if (video.readyState < 2) return video.poster;
+    const c = Object.assign(document.createElement('canvas'), { width: video.videoWidth, height: video.videoHeight });
+    c.getContext('2d').drawImage(video, 0, 0);
+    return c.toDataURL('image/jpeg', 0.9);
+  }
+
   function open(source, rect, opts = {}) {
     clearTimeout(timer);
     getRect = opts.getRect || (() => rect);
@@ -56,24 +62,29 @@ window.ZoomView = (() => {
     isOpen = true;
     s = 1; tx = 0; ty = 0;
     const video = source.tagName === 'VIDEO';
-    img = video ? source.cloneNode() : photo;
-    view.replaceChildren(img);
-    img.style.transform = '';
+    const el = img = video ? source.cloneNode() : Object.assign(document.createElement('img'), { alt: source.alt || '', draggable: false, decoding: 'sync' });
     if (video) {
+      img.poster = frameOf(source); // the frame on screen now, not the video's first one
       img.muted = true;
       img.currentTime = source.currentTime; // carries on from where it was
       img.play().catch(() => {});
     } else {
-      img.src = source.dataset.full || source.currentSrc || source.src; // full-size copy when the page shows a smaller one
-      img.alt = source.alt || '';
+      img.src = source.currentSrc || source.src; // the copy already on the page, so it shows at once
+      const full = source.dataset.full && new URL(source.dataset.full, document.baseURI).href;
+      if (full && full !== img.src) { // then the full-size copy, once it is ready to paint
+        const big = new Image();
+        big.src = full;
+        big.decode().then(() => { el.src = full; }, () => {});
+      }
     }
+    view.replaceChildren(img);
     view.hidden = false;
     view.classList.remove('is-open', 'is-zoomed');
     view.classList.add('is-moving');
     place(rect);
     void view.offsetWidth; // start the growth from the photo's own place
     view.classList.add('is-open');
-    const go = () => { base = fit(); place(base); };
+    const go = () => { if (!isOpen || img !== el) return; base = fit(); place(base); };
     if (video || (img.complete && img.naturalWidth)) go(); else img.addEventListener('load', go, { once: true });
     timer = setTimeout(() => view.classList.remove('is-moving'), reduce ? 0 : 500);
     view.focus({ preventScroll: true });
@@ -88,7 +99,7 @@ window.ZoomView = (() => {
     view.classList.remove('is-open', 'is-zoomed');
     place(getRect ? getRect() : base);
     const done = onClose;
-    timer = setTimeout(() => { view.hidden = true; view.classList.remove('is-moving'); if (img !== photo) img.pause(); }, instant || reduce ? 0 : 500);
+    timer = setTimeout(() => { view.hidden = true; view.classList.remove('is-moving'); if (img.tagName === 'VIDEO') img.pause(); }, instant || reduce ? 0 : 500);
     if (done) done();
   }
 

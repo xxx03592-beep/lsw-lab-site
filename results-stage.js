@@ -65,6 +65,7 @@ spacer.className = 'mk-spacer';
 document.body.append(stage, spacer);
 
 const header = document.querySelector('.header');
+const quote = document.querySelector('.ma-cta');
 const stack = stage.querySelector('.mk-stack');
 const handleEl = stage.querySelector('.mk-sp__handle');
 const logoEls = stage.querySelectorAll('.mk-sp__avatar img');
@@ -280,18 +281,21 @@ function layout() {
   let h = Math.floor(Math.min(base * 16 / 9 * 1.2, avail - 2 * PEEK - 48) * 0.95);
   swipe = phone && innerHeight > vw;
   document.body.classList.toggle('mk-swipe', swipe);
+  const LINE = 61, floor = (quote ? quote.offsetTop : innerHeight - 62) - 12;
   if (swipe) {
-    // 104px above and below the photo: sponsor line on top; progress and the quote button underneath
-    h = Math.floor(Math.min(avail - 208, vw * 0.74 * 16 / 9));
-    w = Math.floor(Math.min(vw * 0.74, h * 0.62)); // short screens crop the photo a little
+    // above the photo the sponsor line (61px with its gap), under it the progress (32px), then room for the quote button
+    h = Math.floor(Math.min(floor - 92 - LINE - 32, vw * 0.8 * 16 / 9));
+    w = Math.floor(Math.min(vw * 0.8, h * 0.62)); // short screens crop the photo a little
   }
+  // the photo sits in the middle of the space under the header; on phones sponsor line, photo and progress are centred as one,
+  // between the logo and the sliver below, and stay clear of the quote button
+  const mid = Math.round(swipe ? Math.min((top - 20 + innerHeight - PEEK + LINE - 32) / 2, floor - 32 - h / 2) : top + avail / 2);
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
-  L = { w, h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
+  L = { w, h, rowGap: innerHeight - PEEK - mid + (NEIGHBOUR * h) / 2 };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
   L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
   // whole pixels, with an even height: a half pixel lets the card's background show as a line along the photo's edge
   h -= h % 2;
-  const mid = Math.round(top + avail / 2);
   const rowW = swipe ? vw - 2 * EDGE : 3 * w;
   root.setProperty('--card-w', `${w}px`);
   root.setProperty('--card-h', `${h}px`);
