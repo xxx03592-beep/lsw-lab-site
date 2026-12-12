@@ -688,7 +688,9 @@ h2.lf-chip { margin: 0; font-weight: inherit; }
 /* ===== Why Leeframes: the director on the left, a client's words on the right ===== */
 .lf-why2__left { display: flex; flex-direction: column; gap: 16px; }
 .lf-why2__row { display: flex; gap: 20px; align-items: flex-start; margin-top: 12px; }
-.lf-why2__photo { flex: none; width: 120px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+.lf-why2__row picture { flex: none; }
+@media (max-width: 600px) { .lf-why2__row { flex-direction: column; } } /* no room for the text beside the photo */
+.lf-why2__photo { display: block; width: 120px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
 .lf-why2__bio { margin: 0; max-width: 600px; font-size: 17px; line-height: 1.6; color: rgba(16, 18, 20, .85); }
 .lf-sec__inner.lf-why2 { gap: 16px; }
 .lf-testi { margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(16, 18, 20, .15); }
