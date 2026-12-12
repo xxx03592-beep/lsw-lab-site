@@ -30,7 +30,7 @@
 - styles.css: 메인 스타일
 - lookbook.css: lookbook 페이지 스타일
 - meta.css: meta-ad-creatives 전용 스타일
-- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 3:2 가로 틀. 사진은 images/faq/black-bag-before(제품 사진)·black-bag-after(완성 이미지), 3:2 사진을 쓸 것, 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
+- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 3:2 가로 틀. 60% 이상 보이면 막대가 오른쪽→왼쪽→가운데로 한 번 움직이고(styles.css lf-ba-sweep, 3초), 화면을 벗어났다 다시 오면 또 움직임, 방문자가 직접 움직이면 그 뒤로는 멈춤. 사진은 images/faq/black-bag-before(제품 사진)·black-bag-after(완성 이미지), 3:2 사진을 쓸 것, 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
 - lookbook.js: 예전 Meta Ads 썸네일 페이지 스크립트(지금은 어느 페이지도 쓰지 않음)
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터 (LOOKBOOK_SETS의 coverAlt·desc는 tools/build-lookbook.mjs가 씀)

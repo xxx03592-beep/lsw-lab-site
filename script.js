@@ -97,7 +97,15 @@ faqItems.forEach((d) => d.addEventListener('toggle', () => {
 const ba = document.getElementById('lf-ba');
 if (ba) {
   const range = ba.querySelector('.lf-ba__range');
+  // sweeps each time the image scrolls into view, until the visitor moves the handle themselves
+  const sweep = new IntersectionObserver(([e]) => {
+    if (e.intersectionRatio >= 0.6) ba.classList.add('is-sweeping');
+    else if (!e.isIntersecting) ba.classList.remove('is-sweeping');
+  }, { threshold: [0, 0.6] });
+  sweep.observe(ba);
   const set = (pct) => {
+    sweep.disconnect();
+    ba.classList.remove('is-sweeping');
     pct = Math.min(100, Math.max(0, pct));
     ba.style.setProperty('--pos', pct + '%');
     range.value = Math.round(pct);
