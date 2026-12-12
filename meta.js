@@ -568,6 +568,7 @@ let colW = 0;          // width every photo of the open project shares, px
 let detailH = 0;       // height of the space a photo is centred in
 let photoH = [];       // each photo's height in the column
 let photoPos = [];     // dPos that centres each photo
+let photoSlack = [];   // how far a photo taller than the space may rest either side of its centre (0 = it fits)
 let detailOpen = false;
 let detailAd = null;
 let columnReady = false; // the column's photos are showing: the grown GL card fades out under them
@@ -581,8 +582,10 @@ detail.setAttribute('aria-modal', 'true');
 const dView = el('div', 'mcd-view', { tabIndex: -1 });
 const dList = el('div', 'mcd-list');
 const dCount = el('p', 'mcd-count mono');
+const dClose = el('button', 'mcd-close mono', { type: 'button', textContent: 'Close' }); // phones: the photos leave little background to tap
+dClose.addEventListener('click', () => closeDetail());
 dView.append(dList);
-detail.append(dView, dCount);
+detail.append(dView, dCount, dClose);
 
 // Zoom: a second tap on a photo opens it alone in the shared zoom view (zoom-view.js), where
 // wheel/pinch zooms and a drag moves it; a tap or Esc sends it back into the column
@@ -601,7 +604,7 @@ function openFull(n) {
   if (!src || !window.ZoomView) return;
   fullAt = n;
   dVel = 0;
-  dTarget = photoPos[n]; // settle the column on this photo underneath
+  dTarget = clamp(dPos, dTop(n), photoPos[n] + photoSlack[n]); // settle the column on this photo underneath
   ZoomView.open(src, pictureRect(src), { getRect: () => pictureRect(dList.children[fullAt] || src) });
 }
 if (!gl) detail.classList.add('no-gl');
@@ -613,11 +616,13 @@ function detailSize() {
   const headerBottom = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--announce-h')) || 0) + (mobile ? 72 : 66);
   colTop = headerBottom + (mobile ? 12 : 16);
   detailH = innerHeight - colTop - (mobile ? 76 : 16); // phones: the count's strip stays clear (meta.css --mcd-fade)
-  // One width for the whole project: as wide as its tallest-shaped photo can be and still fit the screen.
+  // One width for the whole project. Phones: nearly the full screen width, and a photo taller than the screen scrolls.
+  // Larger screens: as wide as its tallest-shaped photo can be and still fit.
   // Heights follow from each photo's own proportions, so nothing is stretched or cropped
   const shapes = detailAd.images.map((src) => { const [w, h] = IMG_SIZES[src] || [3, 4]; return w / h; });
-  colW = Math.floor(Math.min(detailH * Math.min(...shapes), innerWidth * (mobile ? 0.72 : 0.6))); // narrow screens: keep room for the previews
+  colW = Math.floor(mobile ? innerWidth * 0.936 : Math.min(detailH * Math.min(...shapes), innerWidth * 0.6));
   photoH = shapes.map((a) => Math.round(colW / a));
+  photoSlack = photoH.map((h) => Math.max(0, (h - detailH) / 2));
   let top = -photoH[0] / 2;
   photoPos = photoH.map((h) => { const at = top + h / 2; top += h + GAP; return at; });
 }
@@ -633,14 +638,16 @@ function sizeColumn() {
 let dPos = 0, dVel = 0, dTarget = null, dDragging = false;
 const dLast = () => photoPos.length - 1;
 const dIndex = () => photoPos.reduce((best, at, n) => (Math.abs(at - dPos) < Math.abs(photoPos[best] - dPos) ? n : best), 0);
+const dTop = (n) => photoPos[n] - photoSlack[n]; // photo n from its top edge (centred when it fits)
+const dEndPos = () => photoPos[dLast()] + photoSlack[dLast()];
+const dRest = () => { const n = dIndex(); return clamp(dPos, dTop(n), photoPos[n] + photoSlack[n]); };
 function stepColumn(dt) {
   if (!dDragging) {
-    const max = photoPos[dLast()];
-    if (dTarget === null && (dPos < 0 || dPos > max)) dTarget = photoPos[dIndex()];
+    if (dTarget === null && (dPos < dTop(0) || dPos > dEndPos())) dTarget = dRest();
     if (dTarget === null) {
       dPos += dVel * dt;
       dVel *= Math.exp(-FRICTION * dt);
-      if (Math.abs(dVel) < SETTLE_SPEED) dTarget = photoPos[dIndex()];
+      if (Math.abs(dVel) < SETTLE_SPEED) dTarget = dRest();
     } else {
       // Slightly under-damped spring: overshoots a touch, then settles
       const w = 13, zeta = 0.62;
@@ -652,7 +659,7 @@ function stepColumn(dt) {
   dList.style.transform = `translate3d(0, ${(-dPos).toFixed(1)}px, 0)`;
   if (detailAd) dCount.textContent = `${pad(dIndex() + 1)} / ${pad(detailAd.images.length)}`;
 }
-function resetColumn() { dPos = 0; dVel = 0; dTarget = null; }
+function resetColumn() { dPos = dTop(0); dVel = 0; dTarget = null; }
 
 detail.addEventListener('wheel', (e) => {
   e.preventDefault();
@@ -682,8 +689,8 @@ dView.addEventListener('pointermove', (e) => {
   dLastT = now;
   dMoved = Math.max(dMoved, Math.abs(e.clientY - dStartY));
   let p = dStartPos + (dStartY - e.clientY);
-  const max = photoPos[dLast()];
-  if (p < 0) p *= 0.35; else if (p > max) p = max + (p - max) * 0.35; // rubber band past the ends
+  const min = dTop(0), max = dEndPos();
+  if (p < min) p = min + (p - min) * 0.35; else if (p > max) p = max + (p - max) * 0.35; // rubber band past the ends
   dPos = p;
 });
 const dEnd = (e) => {
@@ -719,7 +726,7 @@ function detailTarget(k) {
   const n = cards.length;
   let j = (((k - openK) % n) + n) % n;
   if (j > n / 2) j -= n;
-  if (j === 0) return { x: 0, y: openCY, w: colW, h: photoH[0], a: columnReady ? 0 : 1 };
+  if (j === 0) return { x: 0, y: openCY - photoSlack[0], w: colW, h: photoH[0], a: columnReady ? 0 : 1 };
   const pw = cardW * PREVIEW, ph = cardH * PREVIEW;
   const gap = innerWidth < 760 ? 14 : 36;
   const x = Math.sign(j) * (colW / 2 + gap + pw / 2 + (Math.abs(j) - 1) * (pw + 10));
@@ -822,7 +829,7 @@ document.addEventListener('keydown', (e) => {
   if (fullOpen()) return; // the zoom view handles its own keys
   if (e.key === 'Escape') closeDetail();
   const down = ['ArrowDown', 'PageDown', ' '].includes(e.key), up = ['ArrowUp', 'PageUp'].includes(e.key);
-  if (down || up) { e.preventDefault(); dTarget = photoPos[clamp(dIndex() + (down ? 1 : -1), 0, dLast())]; dVel = 0; }
+  if (down || up) { e.preventDefault(); dTarget = dTop(clamp(dIndex() + (down ? 1 : -1), 0, dLast())); dVel = 0; }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') switchDetail((openK + (e.key === 'ArrowRight' ? 1 : -1) + cards.length) % cards.length);
 });
 addEventListener('resize', () => {
@@ -832,7 +839,7 @@ addEventListener('resize', () => {
   sizeColumn();
   const r = stage.getBoundingClientRect();
   openCY = r.top + r.height / 2 - (colTop + detailH / 2);
-  dPos = photoPos[at];
+  dPos = dTop(at);
   dTarget = null;
 });
 

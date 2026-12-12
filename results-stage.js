@@ -3,7 +3,7 @@
 // this script reads it (media, CTR, highest cycle, account average) and builds the stage from it,
 // while #results itself stays in the page, visually hidden, for search engines and screen readers.
 // One wheel tick, swipe or arrow key moves one project. Each card follows on its own spring (left first),
-// so a moving row stretches a little, overshoots and settles. The projects above and below show a sliver.
+// so a moving row stretches a little, overshoots and settles. The next project shows a sliver below; the one above fades out.
 // Upright phones (body.mk-swipe): one cycle at a time, swiped sideways, with the next one showing at the right edge.
 (() => {
 const section = document.getElementById('results');
@@ -49,7 +49,6 @@ stage.innerHTML = `
   <div class="mk-stack"></div>
   <div class="mk-foot mono"><span class="mk-foot__proj"></span></div>
   <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total">${pad(N)}</span></div>
-  <div class="mk-lens mk-lens--top"></div>
   <div class="mk-lens mk-lens--bottom"></div>
   <svg class="mk-defs" width="0" height="0" focusable="false">
     <filter id="mk-chroma" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
@@ -147,7 +146,9 @@ function layout() {
   L = { w, h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
   L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
-  const mid = top + avail / 2;
+  // whole pixels, with an even height: a half pixel lets the card's background show as a line along the photo's edge
+  h -= h % 2;
+  const mid = Math.round(top + avail / 2);
   const rowW = swipe ? vw - 2 * EDGE : 3 * w;
   root.setProperty('--card-w', `${w}px`);
   root.setProperty('--card-h', `${h}px`);
@@ -157,7 +158,7 @@ function layout() {
   root.setProperty('--row-bottom', `${mid + h / 2}px`);
   root.setProperty('--row-left', `${(vw - rowW) / 2}px`);
   root.setProperty('--row-w', `${rowW}px`);
-  rows.forEach((r) => { r.row.style.top = `${mid}px`; placeRow(r); });
+  rows.forEach((r) => { r.row.style.top = `${mid}px`; r.row.style.left = swipe ? '' : `${Math.floor((vw - rowW) / 2)}px`; placeRow(r); });
   spacer.style.height = `${N * innerHeight}px`;
 }
 layout();
@@ -258,11 +259,11 @@ function frame() {
   rows.forEach((r, ri) => {
     r.cards.forEach((c, k) => {
       const d = ri - pos[k];
-      if (Math.abs(d) > 1.5) { apply(c, '', '', true, '', false); return; }
+      if (d > 1.5 || d < -0.9) { apply(c, '', '', true, '', false); return; }
       const lag = Math.min(Math.abs(target - pos[k]) * 0.12, 0.06, L.maxLag); // stretch: at most 6% taller, never into the next card
       const s = 1 - Math.min(Math.abs(d), 1) * (1 - NEIGHBOUR);
       const tf = `translateY(${(d * L.rowGap).toFixed(2)}px) scale(${(s * (1 - lag * 0.4)).toFixed(4)}, ${(s * (1 + lag)).toFixed(4)})`;
-      const op = (1 - Math.min(Math.abs(d), 1) * 0.45).toFixed(3);
+      const op = (d < 0 ? Math.max(0, 1 + d / 0.9) : 1 - Math.min(d, 1) * 0.45).toFixed(3); // gone by the time it is above
       const text = Math.max(0, 1 - Math.abs(d) * 2).toFixed(2);
       apply(c, tf, op, false, text, Math.abs(d) > 0.5);
     });

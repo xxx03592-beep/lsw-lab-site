@@ -13,11 +13,11 @@ html:has(.mk) { scroll-behavior: auto; }
 
 /* One project = one strip of three joined photos, centred by JS in the space under the header */
 .mk-stack { position: absolute; inset: 0; }
-.mk-row { position: absolute; left: 50%; top: 50%; display: flex; transform: translate(-50%, -50%); }
+.mk-row { position: absolute; top: 50%; display: flex; transform: translateY(-50%); } /* left and top from JS */
 .mk-cycle { width: var(--card-w); margin: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
 .mk-cycle:first-child { transform-origin: 150% 50%; } /* outer photos shrink toward the strip's centre, so the neighbours stay joined too */
 .mk-cycle:last-child { transform-origin: -50% 50%; }
-.mk-cycle__media { --round: 16px; position: relative; height: var(--card-h); overflow: hidden; background: var(--ink); }
+.mk-cycle__media { --round: 16px; position: relative; height: var(--card-h); overflow: hidden; background: #b9b3c0; } /* light, like the page: a dark one shows as a thin line along the photo's edge */
 .mk-cycle:first-child .mk-cycle__media { border-radius: var(--round) 0 0 var(--round); }
 .mk-cycle:last-child .mk-cycle__media { border-radius: 0 var(--round) var(--round) 0; }
 .mk-cycle__media::after { content: ""; position: absolute; inset: 0; background: rgba(16, 18, 20, .72); transition: opacity .15s ease-out; pointer-events: none; } /* photos still to come stay dark */
@@ -40,7 +40,7 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-cycle.is-in .mk-seg::after { transform: none; }
 
 /* Everything about the cycle sits on its photo, so the photo can take the full height */
-.mk-cycle__top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 8px; padding: 28px 16px 40px; color: #fff; background: linear-gradient(to bottom, rgba(16, 18, 20, 0.55), rgba(16, 18, 20, 0)); }
+.mk-cycle__top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 8px; padding: 28px 16px 40px; color: #fff; text-shadow: 0 0 2px rgba(16, 18, 20, .45), 0 0 10px rgba(16, 18, 20, .7); } /* no dark band across the top of the photo: the words carry their own shadow */
 .mk-cycle__top b { font-weight: 400; }
 .mk-cycle__over { position: absolute; left: 0; right: 0; bottom: 0; padding: 64px 16px 16px; color: #fff; background: linear-gradient(to top, rgba(16, 18, 20, 0.82), rgba(16, 18, 20, 0)); }
 .mk-cycle__top, .mk-cycle__over { opacity: var(--text, 1); } /* hidden on the projects peeking above and below */
@@ -60,7 +60,6 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-cycle.is-lens .mk-cycle__media > picture,
 .mk-cycle.is-lens .mk-cycle__media > video { filter: url(#mk-chroma); }
 .mk-lens { position: absolute; left: 0; right: 0; z-index: 10; height: calc((var(--peek) + 40px) / 2); pointer-events: none; backdrop-filter: blur(5px) saturate(1.15); -webkit-backdrop-filter: blur(5px) saturate(1.15); }
-.mk-lens--top { top: var(--top); mask-image: linear-gradient(to bottom, #000 20%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); }
 .mk-lens--bottom { bottom: 0; mask-image: linear-gradient(to top, #000 20%, transparent); -webkit-mask-image: linear-gradient(to top, #000 20%, transparent); }
 
 /* Left: the Meta ad sponsor line (profile circle, @handle, Sponsored), vertical along the cards */
