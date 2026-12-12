@@ -26,7 +26,7 @@
 - images-original/: 최적화 전 원본 백업(이 컴퓨터에만 있음, .gitignore·.assetsignore로 제외. git 기록에도 원본이 남아 있음)
 - zoom-view.js: Lookbook·Meta Ads 공용 확대 보기 (크게 보기에서 사진을 한 번 더 누르면 열림, 휠/핀치 확대·드래그 이동). 스타일은 styles.css 끝
 - 숫자 박스(#receipts, "Exhibit A: the receipts"): 메인 페이지 검정 티커 바로 아래. Meta 광고 관리자 캠페인 한 줄 모양(table.adrow__table, 켜진 토글 + "All Leeframes creatives" / Active, to Oct 2026). 사용자가 준 고정 숫자: Brands 6, Ads 700+, Purchases 6,800+, Avg. link CTR 2.19%(E-com median 1.64%), Amount spent $112,000+. 박스가 60% 이상 보이면 숫자 5개가 Brands부터 0.25초 간격으로 차례로 나타남(script.js가 .is-seen을 붙임, 한 번만). 아래에 See every cycle(/meta-ad-creatives)·+ Add your brand(#quote). 저절로 늘어나는 숫자는 넣지 말 것(실제 값이 아님). 새 값을 받으면 index.html에서 숫자를 고칠 것. 모바일(≤760px)은 머리줄을 숨기고 라벨·값 2열. 스타일은 styles.css의 .adrow
-- 후기(#testimonials): 메인 페이지 Why와 Plans 사이. 지금 1개(Brightbeed Co., Ltd. CEO Seung-hun Jeon, Meta Ads). 회사 심볼은 images/clients/brightbeed-mark.webp·.jpg(40px 동그라미). 스타일은 styles.css의 .lf-testi
+- 후기(#testimonials): 메인 페이지 Why Leeframes(#why) 구역의 오른쪽 절반(왼쪽은 디렉터 소개와 Instagram 링크, 1000px 미만은 아래로). 승원 사진(4:5)을 받으면 .lf-why2__row의 주석 자리에 img.lf-why2__photo를 넣으면 소개글 왼쪽에 120px로 나옴. 후기 문구는 사용자가 준 짧은 버전. 지금 1개(Brightbeed Co., Ltd. CEO Seung-hun Jeon, Meta Ads). 회사 심볼은 images/clients/brightbeed-mark.webp·.jpg(40px 동그라미). 스타일은 styles.css의 .lf-testi
 - styles.css: 메인 스타일
 - lookbook.css: lookbook 페이지 스타일
 - meta.css: meta-ad-creatives 전용 스타일
