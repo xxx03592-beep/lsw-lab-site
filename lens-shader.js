@@ -21,6 +21,7 @@ uniform float uCalm; // half the centre card's width, in screen-width units
 uniform float uBend; // -1 pulls the picture in (gallery), 0 leaves it flat, +1 pushes it out so it curves away from the viewer
 uniform float uRimMode; // 0: lens along the whole screen edge, 1: top and bottom edges only
 uniform float uBand;    // depth of the glass band from the edge, in screen-height units
+uniform vec2 uClear;    // left and right end (0..1 across) of a zone the side lens leaves alone: the photo in front on the phone Meta Ads page. Unset (0, 0) = no such zone
 uniform vec3 uBgL, uBgC, uBgR; // page background: left band, base, right band (--bg-l / --bg-base / --bg-r)
 varying vec2 vUv;
 
@@ -59,7 +60,9 @@ void main() {
   float inside = rimDistance(p, halfSize);
   float rimInside = mix(inside, 0.5 - abs(p.y), uRimMode);
   float band = uBand;
-  float mask = 1.0 - smoothstep(0.0, band, rimInside);
+  float beside = max(smoothstep(0.0, 1.0, (uClear.x - vUv.x) / max(uClear.x, 0.001)), smoothstep(0.0, 1.0, (vUv.x - uClear.y) / max(1.0 - uClear.y, 0.001)));
+  float lensAt = uClear.y > 0.0 ? mix(beside, 1.0, uRimMode) : 1.0;
+  float mask = (1.0 - smoothstep(0.0, band, rimInside)) * lensAt;
 
   // Direction from the rim toward the middle (gradient of the smooth rim distance)
   vec2 e = vec2(0.002, 0.0);
@@ -91,7 +94,7 @@ void main() {
   // edge fade toward the background colour behind them, as in the reference.
   float a = base.a;
   float edgeX = min(vUv.x, 1.0 - vUv.x);
-  float tint = (1.0 - smoothstep(0.02, 0.26, edgeX)) * 0.6 * (1.0 - uRimMode);
+  float tint = (1.0 - smoothstep(0.02, 0.26, edgeX)) * 0.6 * (1.0 - uRimMode) * lensAt;
   vec3 col = mix(scene, pageBg(vUv.x) * a, tint);
   // Top and bottom rims (uRimMode 1): the picture lets the page behind show through instead, which is the same colour bleed
   float bleed = mask * 0.3 * uRimMode;

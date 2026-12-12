@@ -70,6 +70,12 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-gl .mk-cycle:not(.is-flat) :is(.mk-cycle__media, .mk-cycle__over) { background: none; }
 .mk-gl .mk-cycle:not(.is-flat) .mk-cycle__media > :is(picture, video), .mk-gl .mk-cycle:not(.is-flat) .mk-cycle__media::after { visibility: hidden; }
 
+/* Phones: the cycles waiting beside the one in front go through the Lookbook's lens (results-stage.js side), so their words and shadow,
+   which would stay straight over a bent photo, wait until the cycle comes to the front */
+.mk-swipe.mk-gl .mk-row.is-turning :is(.mk-seg, .mk-cycle__top, .mk-cycle__over) { transition: opacity .25s ease; }
+.mk-swipe.mk-gl .mk-cycle.is-waiting :is(.mk-seg, .mk-cycle__top, .mk-cycle__over) { opacity: 0; }
+.mk-swipe.mk-gl .mk-cycle.is-waiting .mk-cycle__media { box-shadow: none !important; }
+
 /* Left: the Meta ad sponsor line (profile circle, @handle, Sponsored), vertical along the cards */
 .mk-vtitle {
   position: absolute; left: clamp(16px, 3vw, 44px); top: 50%; z-index: 20;

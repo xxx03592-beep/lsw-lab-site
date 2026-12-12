@@ -139,6 +139,7 @@ void main() {
   gl_FragColor = vec4(c, edge * uAlpha);
 }`;
 let energy = 0; // 0..1, how strong the lens is right now
+let side = 0;   // phones, 0..1: the lens along the left and right edges, as in the Lookbook, over the cycles waiting beside the one in front
 const gl = initGL();
 function initGL() {
   if (reduce || !window.THREE || typeof LENS_FRAG === 'undefined') return null;
@@ -157,7 +158,7 @@ function initGL() {
     vertexShader: LENS_VERT, fragmentShader: LENS_FRAG, depthTest: false,
     uniforms: {
       tScene: { value: target.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uEnergy: { value: 0 },
-      uCalm: { value: 0.12 }, uBend: { value: 0 }, uRimMode: { value: 1 }, uBand: { value: 0 },
+      uCalm: { value: 0.12 }, uBend: { value: 0 }, uRimMode: { value: 1 }, uBand: { value: 0 }, uClear: { value: new THREE.Vector2() },
       uBgL: { value: new THREE.Color() }, uBgC: { value: new THREE.Color() }, uBgR: { value: new THREE.Color() },
     },
   });
@@ -183,7 +184,7 @@ function initGL() {
     scene.add(mesh);
     const video = card.querySelector('video');
     const img = video ? Object.assign(new Image(), { src: video.poster }) : card.querySelector('img');
-    const ph = { ri, k, card, mesh, box: card.firstElementChild, over: card.querySelector('.mk-cycle__over'), video, dark: 1, still: null, film: null };
+    const ph = { ri, k, card, mesh, box: card.firstElementChild, over: card.querySelector('.mk-cycle__over'), video, dark: 1, words: 1, still: null, film: null };
     const ready = () => { // also when srcset swaps in a larger copy
       ph.still?.dispose();
       ph.still = newTexture(img);
@@ -203,19 +204,22 @@ function sizeGL() {
   gl.renderer.setSize(w, h, false);
   gl.target.setSize(Math.round(w * gl.dpr), Math.round(h * gl.dpr));
   gl.lens.uniforms.uRes.value.set(w, h);
-  gl.lens.uniforms.uCalm.value = (L.w / 2 + 4) / w;
+  const css = getComputedStyle(document.documentElement);
+  [['uBgL', '--bg-l'], ['uBgC', '--bg-base'], ['uBgR', '--bg-r']].forEach(([u, v]) => gl.lens.uniforms[u].value.setStyle(css.getPropertyValue(v).trim()));
   Object.assign(gl.camera, { right: w, top: h });
   gl.camera.updateProjectionMatrix();
 }
-function drawGL(front, flat) {
+function drawGL(front, flat, turning) {
   const { renderer, lens, photos, h } = gl;
   photos.forEach((ph) => {
     const { card, mesh, video } = ph;
     const c = last.get(card) || { hidden: true };
-    const plain = flat && ph.ri === front;
+    const waiting = swipe && ph.k !== rows[ph.ri].x;
+    const plain = flat && !turning && !waiting && ph.ri === front;
     card.classList.toggle('is-flat', plain);
     const dark = card.classList.contains('is-in') ? 0 : swipe ? 0.35 : 0.72; // photos still to come (meta-results.css ::after)
     ph.dark = plain || c.hidden ? dark : ph.dark + (dark - ph.dark) * 0.3;
+    ph.words += ((waiting ? 0 : 1) - ph.words) * 0.2; // with the words on the card (meta-results.css .is-waiting)
     mesh.visible = !plain && !c.hidden;
     if (!mesh.visible) return;
     const b = ph.box.getBoundingClientRect();
@@ -238,12 +242,22 @@ function drawGL(front, flat) {
     const slide = Math.max(-1, Math.min(1, ph.ri - pos[ph.k]));
     u.uSlide.value = slide;
     u.uDark.value = ph.dark * (1 - 0.75 * Math.abs(slide)); // lighter away from the middle, so the sliver's colours show through the lens
-    u.uShade.value.set(ph.over.offsetHeight / ph.box.offsetHeight, +c.text);
+    u.uShade.value.set(ph.over.offsetHeight / ph.box.offsetHeight, +c.text * ph.words);
     u.uAlpha.value = +c.op;
   });
   const rest = (L.peek + 10) / h; // at rest only the sliver below is under the lens
-  lens.uniforms.uBand.value = rest + (0.34 - rest) * energy;
-  lens.uniforms.uBend.value = -0.75 * energy;
+  const mix = (a, b) => a + (b - a) * side;
+  lens.uniforms.uBand.value = mix(rest + (0.34 - rest) * energy, 0.34);
+  lens.uniforms.uBend.value = mix(-0.75 * energy, -0.35); // these photos are taller than the Lookbook's: its -1 would push them into the sponsor line and the progress
+  lens.uniforms.uCalm.value = mix((L.w / 2 + 4) / gl.w, 0.12);
+  lens.uniforms.uRimMode.value = 1 - side;
+  if (swipe) {
+    // the zone without lens is the place of the cycle in front: at the left margin, and at the right one for the last cycle
+    const step = L.w + CARD_GAP, end = gl.w - EDGE - L.w;
+    const x = rowLeft(rows[front]), last2 = EDGE - step, last = end - 2 * step;
+    const from = EDGE + (end - EDGE) * Math.max(0, Math.min(1, (last2 - x) / (last2 - last)));
+    lens.uniforms.uClear.value.set(from / gl.w, (from + L.w) / gl.w);
+  } else lens.uniforms.uClear.value.set(0, 0);
   lens.uniforms.uEnergy.value = Math.max(energy, 0.4);
   lens.uniforms.uTime.value = performance.now() / 1000;
   renderer.setRenderTarget(gl.target);
@@ -263,8 +277,11 @@ const CTA_W = 104;                   // computers: width of the quote button bes
 // Phone: where the row sits with its cycle r.x in front (the last one ends at the right margin)
 function placeRow(r, drag = 0) {
   const room = 3 * L.w + 2 * CARD_GAP - (document.documentElement.clientWidth - 2 * EDGE);
-  r.row.style.setProperty('--x', `${EDGE - Math.min(r.x * (L.w + CARD_GAP), Math.max(0, room)) + drag}px`);
+  r.rest = EDGE - Math.min(r.x * (L.w + CARD_GAP), Math.max(0, room));
+  r.row.style.setProperty('--x', `${r.rest + drag}px`);
+  r.cards.forEach((c, k) => c.classList.toggle('is-waiting', swipe && k !== r.x));
 }
+const rowLeft = (r) => r.row.getBoundingClientRect().left; // where it is right now, also halfway through a swipe
 function layout() {
   const root = document.body.style;
   const vw = document.documentElement.clientWidth; // without the scrollbar, like the stage
@@ -428,7 +445,13 @@ function frame() {
     const raw = Math.pow(Math.min(Math.max(...vel.map(Math.abs)) / 0.18, 1), 0.75);
     energy += (raw - energy) * (raw > energy ? 0.35 : 0.15);
     if (settled && energy < 0.01) energy = 0;
-    drawGL(active, settled && !energy);
+    const still = settled && !energy;
+    const turning = swipe && Math.abs(rowLeft(rows[active]) - rows[active].rest) > 0.5;
+    // the side lens leaves at once when the projects move, and comes up again when they stop
+    side = !swipe ? 0 : still ? Math.min(1, side + 0.07) : side * 0.6;
+    drawGL(active, still, turning);
+    const fading = swipe && gl.photos.some((ph) => ph.ri === active && Math.abs(ph.words - (ph.k === rows[active].x ? 1 : 0)) > 0.01);
+    if (turning || fading || (swipe && side < 1)) { requestAnimationFrame(frame); return; }
   }
   if (settled && !energy) { running = false; return; }
   requestAnimationFrame(frame);
@@ -455,6 +478,7 @@ const turn = (dir) => {
   r.row.classList.add('is-turning');
   placeRow(r);
   playRow(r);
+  kick();
 };
 // A click on a photo or video opens it in the zoom view the Lookbook uses (zoom-view.js: wheel/pinch zooms, drag moves,
 // a click or Esc sends it back); on phones a tap on the cycle waiting at the edge brings it to the front first
@@ -498,6 +522,7 @@ addEventListener('touchmove', (e) => {
   const end = (dx > 0 && r.x === 0) || (dx < 0 && r.x === r.cards.length - 1);
   r.row.classList.remove('is-turning');
   placeRow(r, end ? dx * 0.3 : dx); // follows the finger, with some resistance past the first and last
+  kick();
 }, { passive: false });
 const touchDone = (e) => {
   if (touchY === null) return;
