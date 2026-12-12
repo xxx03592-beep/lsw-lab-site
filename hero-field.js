@@ -112,7 +112,7 @@
     return true;
   }
   // Cell = the field width split into cols; tile = the largest 9:16 box in a cell, times GROW
-  // (a bit bigger than its cell, so at rest, scale 0.8, the rows sit close; a fully grown tile overlaps its neighbours a little)
+  // (a bit bigger than its cell, so at rest, scale 0.88 (also in styles.css .lf-hero__tile), the rows sit close; a fully grown tile overlaps its neighbours a little)
   const GROW = 1.08;
   let tb = { left: 0, right: 0, top: 0, bottom: 0 };
   function measure() {
@@ -158,7 +158,7 @@
       t.k = k;
       const s = t.el.style;
       if (k === 0) { s.transform = s.opacity = s.zIndex = ''; return; }
-      s.transform = `scale(${(0.8 + k * 0.2).toFixed(3)})`;
+      s.transform = `scale(${(0.88 + k * 0.12).toFixed(3)})`;
       s.opacity = (0.32 + k * 0.68).toFixed(3);
       s.zIndex = String(1 + Math.round(k * 100));
     });

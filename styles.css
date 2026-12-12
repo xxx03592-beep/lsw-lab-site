@@ -453,7 +453,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-hero__row { flex: 1 1 0; min-height: 0; display: flex; gap: 6px; width: max-content; will-change: transform; }
 .lf-hero__cell { position: relative; flex: 0 0 var(--cell-w, 100px); }
 /* 9:16, centred on its cell and a little bigger than it (GROW in hero-field.js; scale 1 = the biggest a tile gets) */
-.lf-hero__tile { position: absolute; left: calc(50% - var(--tile-w, 100%) / 2); top: calc(50% - var(--tile-h, 100%) / 2); width: var(--tile-w, 100%); height: var(--tile-h, 100%); transform: scale(0.8); opacity: 0.32;
+.lf-hero__tile { position: absolute; left: calc(50% - var(--tile-w, 100%) / 2); top: calc(50% - var(--tile-h, 100%) / 2); width: var(--tile-w, 100%); height: var(--tile-h, 100%); transform: scale(0.88); opacity: 0.32;
   transition: transform .18s ease-out, opacity .18s ease-out; will-change: transform, opacity; }
 .lf-hero__tile picture, .lf-blind__strip picture { display: contents; } /* <picture> wrappers add no box: the img sizes as before */
 .lf-hero__tile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
