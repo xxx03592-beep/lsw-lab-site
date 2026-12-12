@@ -39,7 +39,11 @@ body:not([data-take="1"]) :is(.mk-out, .mk-in) { display: none; }
 
 /* ---- Take 3, One strip: three frames of one story, joined, with Stories-style bars filling in order ---- */
 .mk-seg { display: none; }
-[data-take="3"] .mk-cycle__media { border-radius: 0; outline: 0 !important; box-shadow: none; }
+@media (min-width: 761px) {
+  [data-take="3"] .mk-foot { margin-top: 5px; } /* fits the 24px left above the next project */
+  [data-take="3"] .mk-progress { bottom: 16px; } /* clear of the larger strip */
+}
+[data-take="3"] .mk-cycle__media { aspect-ratio: auto; height: var(--card-h); border-radius: 0; outline: 0 !important; box-shadow: none; }
 [data-take="3"] .mk-cycle:first-child .mk-cycle__media { border-radius: 16px 0 0 16px; }
 [data-take="3"] .mk-cycle:last-child .mk-cycle__media { border-radius: 0 16px 16px 0; }
 [data-take="3"] .mk-seg { display: block; position: absolute; z-index: 2; top: 12px; left: 4px; right: 4px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; opacity: var(--text, 1); }

@@ -137,8 +137,12 @@ function layout() {
   const wByW = (vw - 2 * gutter - 2 * gap) / (3 - 2 * over);
   // never so tall that a project touches the next one at rest (24px between sets at least)
   const wByGap = (avail - 2 * PEEK - 48) * 9 / 16;
-  const w = Math.floor(Math.min(wByH, wByW, wByGap));
-  const h = w * 16 / 9;
+  let w = Math.floor(Math.min(wByH, wByW, wByGap));
+  let h = w * 16 / 9;
+  if (take === 3) { // One strip: 20% larger, each side as far as the screen allows (the photo crops a little when one side runs out first)
+    w = Math.floor(Math.min(w * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3));
+    h = Math.floor(Math.min(h * 1.2, avail - 2 * PEEK - 48));
+  }
   gap -= Math.round(w * over);
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
   L = { h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
@@ -147,6 +151,7 @@ function layout() {
   const mid = top + avail / 2;
   const rowW = 3 * w + 2 * gap;
   root.setProperty('--card-w', `${w}px`);
+  root.setProperty('--card-h', `${h}px`);
   root.setProperty('--gap', `${gap}px`);
   root.setProperty('--top', `${top}px`);
   root.setProperty('--peek', `${PEEK}px`);
