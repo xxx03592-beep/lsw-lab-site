@@ -669,9 +669,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* [3] FAQ before / after */
 
 /* ===== What it costs: one comparison table inside viewfinder corner marks ===== */
-/* The only white section. Its top and bottom edges are softened over 5px, with no line at either end */
-#pricing { --fade: 5px; border-top: 0;
-  background: linear-gradient(rgba(255, 255, 255, 0), #fff var(--fade), #fff calc(100% - var(--fade)), rgba(255, 255, 255, 0)); }
+/* The only white section. Plain edges: no fade and no line at either end */
+#pricing { border-top: 0; background: #fff; }
 #pricing + .lf-sec { border-top: 0; }
 .lf-cost { --c: linear-gradient(var(--ink-55), var(--ink-55)); padding: 32px;
   background: var(--c) 0 0 / 18px 1px, var(--c) 0 0 / 1px 18px, var(--c) 100% 0 / 18px 1px, var(--c) 100% 0 / 1px 18px,
