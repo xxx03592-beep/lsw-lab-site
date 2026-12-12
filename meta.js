@@ -14,9 +14,10 @@ if (!embedded) {
 }
 
 // Cards from site-data.js: one per project; its images open in the viewer.
-// The row loops, so it starts at Identity (centre on load) with its site-data.js neighbours, F.F and Mood, either side
-const first = LOOKBOOK_SETS.findIndex((set) => set.title === 'Identity');
-const ADS = [...LOOKBOOK_SETS.slice(first), ...LOOKBOOK_SETS.slice(0, first)].map((set) => ({ cat: set.brand.toLowerCase(), label: set.brand, title: set.title, count: set.images.length, images: set.images, cover: set.cover }));
+// First screen: US Local Shoot, Identity (centre), Rebranding, cobalt. The row loops, so the last card sits left of the first;
+// the rest keep their site-data.js order
+const PLACE = { Identity: -3, Rebranding: -2, cobalt: -1, 'US Local Shoot': 1 };
+const ADS = [...LOOKBOOK_SETS].sort((a, b) => (PLACE[a.title] || 0) - (PLACE[b.title] || 0)).map((set) => ({ cat: set.brand.toLowerCase(), label: set.brand, title: set.title, count: set.images.length, images: set.images, cover: set.cover }));
 
 const track = document.getElementById('mc-track');
 const titleEl = document.getElementById('mc-title');
