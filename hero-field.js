@@ -88,10 +88,11 @@
     });
   }
 
-  // The hero fills the screen under the nav (styles.css: 100svh - --header-h); the black ticker starts below the fold
-  const header = document.querySelector('.header');
-  function setHeaderH() {
+  // The hero fills the screen between the nav and the black ticker, which ends 10px above the fold (styles.css .lf-hero)
+  const header = document.querySelector('.header'), ticker = document.querySelector('.ticker');
+  function setBarHeights() {
     document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
+    document.documentElement.style.setProperty('--ticker-h', (ticker ? ticker.offsetHeight : 0) + 'px');
   }
 
   let width = 1;
@@ -250,11 +251,11 @@
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; startLoop(); }).observe(hero);
 
   [touch].forEach((q) => q.addEventListener('change', () => { px = py = null; }));
-  const resize = () => { setHeaderH(); if (!fitColumns()) measure(); };
+  const resize = () => { setBarHeights(); if (!fitColumns()) measure(); };
   addEventListener('resize', resize);
   window.addEventListener('load', resize);
   if (document.fonts) document.fonts.ready.then(measure); // the text box depends on the web font
-  setHeaderH();
+  setBarHeights();
   fitColumns();
   startLoop();
 })();
