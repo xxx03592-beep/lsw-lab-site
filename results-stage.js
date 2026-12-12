@@ -4,8 +4,7 @@
 // while #results itself stays in the page, visually hidden, for search engines and screen readers.
 // One wheel tick, swipe or arrow key moves one project. Each card follows on its own spring (left first),
 // so a moving row stretches a little, overshoots and settles. The next project shows a sliver below; the one above fades out.
-// Upright phones (body.mk-swipe): one cycle at a time, swiped sideways, with the next one showing at the right edge;
-// no sliver of the next project below, the quote button is there instead.
+// Upright phones (body.mk-swipe): one cycle at a time, swiped sideways, with the next one showing at the right edge.
 (() => {
 const section = document.getElementById('results');
 const projects = [...section.querySelectorAll('.lf-project')];
@@ -66,7 +65,6 @@ spacer.className = 'mk-spacer';
 document.body.append(stage, spacer);
 
 const header = document.querySelector('.header');
-const quote = document.querySelector('.ma-cta');
 const stack = stage.querySelector('.mk-stack');
 const handleEl = stage.querySelector('.mk-sp__handle');
 const logoEls = stage.querySelectorAll('.mk-sp__avatar img');
@@ -158,7 +156,7 @@ function initGL() {
     vertexShader: LENS_VERT, fragmentShader: LENS_FRAG, depthTest: false,
     uniforms: {
       tScene: { value: target.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uEnergy: { value: 0 },
-      uCalm: { value: 0.12 }, uBend: { value: 0 }, uRimMode: { value: 1 }, uBand: { value: 0 }, uClear: { value: new THREE.Vector2() },
+      uCalm: { value: 0.12 }, uBend: { value: 0 }, uRimMode: { value: 1 }, uBand: { value: 0 }, uClear: { value: new THREE.Vector2() }, uPeek: { value: 0 },
       uBgL: { value: new THREE.Color() }, uBgC: { value: new THREE.Color() }, uBgR: { value: new THREE.Color() },
     },
   });
@@ -245,12 +243,13 @@ function drawGL(front, flat, turning) {
     u.uShade.value.set(ph.over.offsetHeight / ph.box.offsetHeight, +c.text * ph.words);
     u.uAlpha.value = +c.op;
   });
-  const rest = (L.peek + 10) / h; // at rest only the sliver below is under the lens
+  const rest = (PEEK + 10) / h; // at rest only the sliver below is under the lens
   const mix = (a, b) => a + (b - a) * side;
   lens.uniforms.uBand.value = mix(rest + (0.34 - rest) * energy, 0.34);
   lens.uniforms.uBend.value = mix(-0.75 * energy, -0.35); // these photos are taller than the Lookbook's: its -1 would push them into the sponsor line and the progress
   lens.uniforms.uCalm.value = mix((L.w / 2 + 4) / gl.w, 0.12);
   lens.uniforms.uRimMode.value = 1 - side;
+  lens.uniforms.uPeek.value = rest;
   if (swipe) {
     // the zone without lens is the place of the cycle in front: at the left margin, and at the right one for the last cycle
     const step = L.w + CARD_GAP, end = gl.w - EDGE - L.w;
@@ -270,7 +269,7 @@ function drawGL(front, flat, turning) {
 
 // Layout: the strip fills the space under the header, less the slivers and set gaps,
 // unless the width runs out first (three photos plus side gutters)
-let L = { h: 0, rowGap: 0, maxLag: 0, peek: PEEK };
+let L = { h: 0, rowGap: 0, maxLag: 0 };
 let swipe = false;                   // phone layout: one cycle at a time
 const EDGE = 16, CARD_GAP = 10;      // phone: side margin, space between two cycles
 // Phone: where the row sits with its cycle r.x in front (the last one ends at the right margin)
@@ -299,18 +298,17 @@ function layout() {
   let h = Math.floor(Math.min(base * 16 / 9 * 1.2, avail - 2 * PEEK - 48) * 0.95);
   swipe = phone && innerHeight > vw;
   document.body.classList.toggle('mk-swipe', swipe);
-  const LINE = 61, floor = (quote ? quote.offsetTop : innerHeight - 62) - 12;
+  const LINE = 61, floor = innerHeight - PEEK;
   if (swipe) {
-    // above the photo the sponsor line (61px with its gap), under it the progress (32px), then room for the quote button
-    h = Math.floor(Math.min(floor - 92 - LINE - 32, vw * 0.8 * 16 / 9));
+    // above the photo the sponsor line (61px with its gap), under it the progress (32px), then 12px to the sliver of the next project
+    h = Math.floor(Math.min(floor - 12 - 92 - LINE - 32, vw * 0.8 * 16 / 9));
     w = Math.floor(Math.min(vw * 0.8, h * 0.62)); // short screens crop the photo a little
   }
   // the photo sits in the middle of the space under the header; on phones sponsor line, photo and progress are centred as one,
-  // between the logo and the quote button, but never up in the header's fade (it ends at 90px, styles.css .header::before)
+  // between the logo and the sliver below, but never up in the header's fade (it ends at 90px, styles.css .header::before)
   const mid = Math.round(swipe ? Math.max((top - 20 + floor + LINE - 32) / 2, 92 + LINE + h / 2) : top + avail / 2);
-  // the neighbour (scaled) has its near edge exactly this many px inside the screen (phones: just outside it)
-  const peek = swipe ? 0 : PEEK;
-  L = { w, h, peek, rowGap: innerHeight - peek - mid + (NEIGHBOUR * h) / 2 };
+  // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
+  L = { w, h, rowGap: innerHeight - PEEK - mid + (NEIGHBOUR * h) / 2 };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
   L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
   // whole pixels, with an even height: a half pixel lets the card's background show as a line along the photo's edge

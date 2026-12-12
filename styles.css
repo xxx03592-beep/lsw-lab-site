@@ -408,15 +408,10 @@ section[id] { scroll-margin-top: 72px; } /* menu links land below the sticky hea
 .play-step:nth-child(3) { transition-delay: .2s; }
 .play-step:nth-child(4) { transition-delay: .3s; }
 
-/* Sub-pages: "Get a quote" button, phones only: a full-width bar fixed to the bottom */
-.quote-cta { display: none; position: fixed; z-index: 40; transition: opacity .3s ease; }
-.mcd-lock .quote-cta { opacity: 0; pointer-events: none; } /* hidden while a lookbook project is open */
 .mc-page .mc-hint, .lb-page .lb-hint { bottom: 8px; }
 @media (max-width: 760px) {
-  .quote-cta { display: flex; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); text-align: center; }
-  .mc-page .mc-bottom, .lb-page .lb-bottom { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .mc-page .mc-bottom, .lb-page .lb-bottom { bottom: calc(32px + env(safe-area-inset-bottom)); }
   .mc-page .mc-hint, .lb-page .lb-hint { display: none; }
-  .lb-page .lb-section { padding-bottom: 72px; }
 }
 
 /* Type system, shared by every page: small text is KHTekaMono capitals at 0.04em tracking,

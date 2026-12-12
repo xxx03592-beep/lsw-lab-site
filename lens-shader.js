@@ -22,6 +22,7 @@ uniform float uBend; // -1 pulls the picture in (gallery), 0 leaves it flat, +1 
 uniform float uRimMode; // 0: lens along the whole screen edge, 1: top and bottom edges only
 uniform float uBand;    // depth of the glass band from the edge, in screen-height units
 uniform vec2 uClear;    // left and right end (0..1 across) of a zone the side lens leaves alone: the photo in front on the phone Meta Ads page. Unset (0, 0) = no such zone
+uniform float uPeek;    // with the side lens on: height of the band along the bottom edge where the next project peeks in (phone Meta Ads page). Unset (0) = none
 uniform vec3 uBgL, uBgC, uBgR; // page background: left band, base, right band (--bg-l / --bg-base / --bg-r)
 varying vec2 vUv;
 
@@ -70,6 +71,8 @@ void main() {
                 rimDistance(p + e.yx, halfSize) - rimDistance(p - e.yx, halfSize));
   vec2 n = length(g) > 1e-5 ? normalize(g) : vec2(0.0);
   n = mix(n, vec2(0.0, -sign(p.y)), uRimMode);
+  float low = (1.0 - smoothstep(0.0, max(uPeek, 0.0001), vUv.y)) * (1.0 - uRimMode);
+  n = mix(n, vec2(0.0, 1.0), low);
   n.x /= aspect;
 
   vec2 c = vUv - 0.5;
@@ -79,8 +82,10 @@ void main() {
   // beside it (a short ramp here showed as a vertical seam).
   float sideWeight = smoothstep(uCalm, uCalm + 0.22, abs(c.x));
   vec2 bend = uBend * c * vec2(dot(c, c), c.y * c.y + c.x * c.x * sideWeight) * distort;
+  bend *= mask;
+  mask = max(mask, low); // the sliver below gets the refraction, fringes and bleed, not the bend
   vec2 ring = n * sin(mask * 3.14159) * 0.006 * (1.0 + uEnergy); // gentle refraction along the rim
-  vec2 uvRaw = vUv + (bend + ring) * mask;
+  vec2 uvRaw = vUv + bend + ring * mask;
   // Pushing outward samples past the screen edge: show nothing there rather than smearing the edge pixels
   float onScreen = step(0.0, uvRaw.x) * step(uvRaw.x, 1.0) * step(0.0, uvRaw.y) * step(uvRaw.y, 1.0);
   vec2 uv = clamp(uvRaw, 0.001, 0.999);
@@ -97,7 +102,7 @@ void main() {
   float tint = (1.0 - smoothstep(0.02, 0.26, edgeX)) * 0.6 * (1.0 - uRimMode) * lensAt;
   vec3 col = mix(scene, pageBg(vUv.x) * a, tint);
   // Top and bottom rims (uRimMode 1): the picture lets the page behind show through instead, which is the same colour bleed
-  float bleed = mask * 0.3 * uRimMode;
+  float bleed = max(mask * uRimMode, low) * 0.3;
   col *= 1.0 - bleed;
   a *= 1.0 - bleed;
   col += (noise(gl_FragCoord.xy + uTime) - 0.5) * 0.012 * (0.4 + mask) * a;
