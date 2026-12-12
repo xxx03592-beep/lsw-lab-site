@@ -1,4 +1,4 @@
-/* Mockup v3: six ways to mark the cycle with the highest CTR, on top of the live page's own files.
+/* Mockup v3: eight ways to mark the cycle with the highest CTR, on top of the live page's own files.
    Each mark plays once the row's last CTR has finished counting (.is-on on the last card + .4s) */
 .mk { --pencil: #ff3b26; }
 
@@ -52,6 +52,21 @@
   [data-pick="4"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-diff { opacity: 1; bottom: calc(12px + (var(--card-w) - 16px) * .46); }
 }
 
+/* 7 Level: each number climbs its photo to the height of its CTR while it counts, so the highest CTR stands highest */
+[data-pick="7"] .mk-cycle__over { height: calc(var(--num) + 44px); padding: 12px 16px 0; border-top: 1px solid transparent; background: linear-gradient(to bottom, rgba(16, 18, 20, .66), rgba(16, 18, 20, .5) calc(var(--num) + 24px), transparent calc(var(--num) * 2 + 60px)); } /* dark only behind the number */
+[data-pick="7"] .is-on .mk-cycle__over { height: calc(var(--level) * 62%); border-color: rgba(255, 255, 255, .7); transition: height .7s cubic-bezier(.25, 1.2, .45, 1), border-color .2s ease; }
+[data-pick="7"] .is-on.is-best .mk-cycle__over { border-top: 4px solid #fff; }
+
+/* 8 Print: the winner becomes a photo print with a white border, laid a little askew */
+[data-pick="8"] .is-best { z-index: 1; }
+[data-pick="8"] .is-best .mk-cycle__media { --edge: 12px; --lip: 22px; transition: transform .2s ease, border-radius .2s ease, box-shadow .2s ease; }
+[data-pick="8"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best:not(.is-lens) .mk-cycle__media { transform: translateY(-6px) rotate(-2.5deg) scale(.95); border-radius: 1px; box-shadow: 0 0 0 var(--edge) #fff, 0 var(--lip) 0 var(--edge) #fff, 0 calc(var(--lip) + 10px) 34px var(--edge) rgba(16, 18, 20, .55); transition: transform .5s cubic-bezier(.3, 1.8, .5, 1) .4s, border-radius .2s ease .4s, box-shadow .25s ease .4s; }
+@media (max-width: 760px) {
+  [data-pick="7"] .mk-cycle__over { height: calc(var(--num) + 16px); padding: 8px 8px 0; }
+  [data-pick="7"] .is-on.is-best .mk-cycle__over { border-top-width: 3px; }
+  [data-pick="8"] .is-best .mk-cycle__media { --edge: 4px; --lip: 8px; }
+}
+
 [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
 
 /* Mockup switch */
@@ -61,4 +76,4 @@
 .mk-takes button:hover { background: rgba(255, 255, 255, .14); }
 .mk-takes button[aria-pressed="true"] { background: #fff; color: #101214; }
 .mk-takes button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-@media (max-width: 900px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
+@media (max-width: 1300px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
