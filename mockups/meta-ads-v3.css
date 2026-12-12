@@ -1,4 +1,4 @@
-/* Mockup v3: three ways to mark the cycle with the highest CTR, on top of the live page's own files.
+/* Mockup v3: six ways to mark the cycle with the highest CTR, on top of the live page's own files.
    Each mark plays once the row's last CTR has finished counting (.is-on on the last card + .4s) */
 .mk { --pencil: #ff3b26; }
 
@@ -30,7 +30,29 @@
   [data-pick="3"] .is-best .mk-cycle__over .mono:first-child { display: block; font-size: 10px; }
 }
 
-[data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; }
+/* 4-6 use size alone, nothing drawn on the photo */
+
+/* 4 Big number: the winning CTR grows to the width of its photo; the change moves up beside the label */
+[data-pick="4"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-cycle__num { font-size: calc((var(--card-w) - 32px) * .46); line-height: .9; letter-spacing: -.05em; transition: opacity .2s ease, font-size .55s cubic-bezier(.2, .9, .25, 1) .4s, letter-spacing .55s ease .4s; }
+[data-pick="4"] .is-best .mk-diff { position: absolute; right: 16px; bottom: calc(16px + var(--num) * .29); }
+[data-pick="4"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-diff { bottom: calc(16px + (var(--card-w) - 32px) * .414); transition: opacity .2s ease .3s, bottom .55s cubic-bezier(.2, .9, .25, 1) .4s; }
+
+/* 5 Wider: the winner takes room from the other two; the strip keeps its size */
+[data-pick="5"] .mk-cycle { transition: width .25s ease; }
+[data-pick="5"] .mk-row:has(.mk-cycle:last-child.is-on):not(:has(.is-lens)) .mk-cycle { width: calc(var(--card-w) * .8); transition: width .6s cubic-bezier(.3, 1.25, .5, 1) .4s; }
+[data-pick="5"] .mk-row:has(.mk-cycle:last-child.is-on):not(:has(.is-lens)) .is-best { width: calc(var(--card-w) * 1.4); }
+
+/* 6 Step forward: the winner comes out in front of the strip */
+[data-pick="6"] .is-best { z-index: 1; }
+[data-pick="6"] .is-best .mk-cycle__media { transition: transform .2s ease, border-radius .2s ease, box-shadow .2s ease; }
+[data-pick="6"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best:not(.is-lens) .mk-cycle__media { transform: scale(1.06); border-radius: var(--round); box-shadow: 0 10px 36px rgba(16, 18, 20, .5); transition: transform .5s cubic-bezier(.3, 1.9, .5, 1) .4s, border-radius .3s ease .4s, box-shadow .3s ease .4s; }
+@media (max-width: 760px) {
+  [data-pick="4"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-cycle__num { font-size: calc((var(--card-w) - 16px) * .46); }
+  [data-pick="4"] .is-best .mk-diff { right: auto; left: 5px; bottom: 12px; opacity: 0; }
+  [data-pick="4"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-diff { opacity: 1; bottom: calc(12px + (var(--card-w) - 16px) * .46); }
+}
+
+[data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
 
 /* Mockup switch */
 .mk-takes { position: fixed; z-index: 60; left: 50%; bottom: 10px; display: flex; gap: 2px; padding: 4px; transform: translateX(-50%); border-radius: 10px; background: #101214; white-space: nowrap; }

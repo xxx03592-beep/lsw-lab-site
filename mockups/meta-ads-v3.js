@@ -1,6 +1,6 @@
-// Mockup v3: marks the highest-CTR cycle three ways on top of the live results-stage.js.
-// Switch with the bar at the bottom, keys 1-3 or ?v=N; pressing the current one plays it again.
-const PICKS = ['Circled', 'In colour', 'Label'];
+// Mockup v3: marks the highest-CTR cycle six ways on top of the live results-stage.js.
+// Switch with the bar at the bottom, keys 1-6 or ?v=N; pressing the current one plays it again.
+const PICKS = ['Circled', 'In colour', 'Label', 'Big number', 'Wider', 'Step forward'];
 document.querySelectorAll('.mk-cycle.is-best').forEach((card) => {
   card.querySelector('.mk-ctr').insertAdjacentHTML('beforeend',
     '<svg class="mk-ring" viewBox="0 0 275 154" aria-hidden="true"><path pathLength="1" d="M196 17C142 3 70 8 32 37C-2 64 1 108 48 131C104 157 203 153 246 117C283 85 267 37 206 18C176 9 137 7 104 14"/></svg>');
