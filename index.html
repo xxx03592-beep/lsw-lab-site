@@ -69,19 +69,6 @@
               "name": "Meta ad creatives",
               "serviceType": "Meta ad creative subscription",
               "description": "Static and carousel ads for Meta (Facebook and Instagram), image only with no copy, in 1:1, 4:5 and 9:16, delivered every 2 weeks."
-            },
-            "priceSpecification": {
-              "@type": "UnitPriceSpecification",
-              "minPrice": 500,
-              "price": 500,
-              "priceCurrency": "USD",
-              "description": "Starting at $500 / 2 weeks",
-              "referenceQuantity": {
-                "@type": "QuantitativeValue",
-                "value": 2,
-                "unitCode": "WEE",
-                "unitText": "weeks"
-              }
             }
           },
           {
@@ -91,18 +78,6 @@
               "name": "AI lookbook production",
               "serviceType": "AI fashion lookbook",
               "description": "Seasonal campaigns and editorial imagery, art-directed by hand and produced with AI. No studio, lighting crew or model agency to book."
-            },
-            "priceSpecification": {
-              "@type": "UnitPriceSpecification",
-              "minPrice": 300,
-              "price": 300,
-              "priceCurrency": "USD",
-              "description": "Starting at $300 / collection",
-              "referenceQuantity": {
-                "@type": "QuantitativeValue",
-                "value": 1,
-                "unitText": "collection"
-              }
             }
           }
         ]
@@ -387,12 +362,11 @@
         <thead>
           <tr>
             <td></td>
-            <th scope="col">Meta&nbsp;Ads <span>Subscription</span></th>
-            <th scope="col">Lookbook <span>One-off</span></th>
+            <th scope="col">Meta&nbsp;Ads <span>Subscription&nbsp;· every&nbsp;2&nbsp;weeks</span></th>
+            <th scope="col">Lookbook <span><span class="nowrap">One-off&nbsp;·</span> per&nbsp;collection</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr class="lf-cost__price"><th scope="row"><span>Starting&nbsp;price</span></th><td>$500 <span>/&nbsp;2&nbsp;weeks</span></td><td>$300 <span>/&nbsp;collection</span></td></tr>
           <tr><th scope="row">You get</th><td>10+ statics and carousels per&nbsp;cycle</td><td><span class="nowrap">10–15</span> editorial&nbsp;images</td></tr>
           <tr><th scope="row">Delivery</th><td>A&nbsp;new&nbsp;batch every 2&nbsp;weeks</td><td>7–10&nbsp;business&nbsp;days</td></tr>
           <tr><th scope="row">Before production</th><td>Concepts and formats agreed at&nbsp;the&nbsp;brief</td><td>Direction board for&nbsp;your&nbsp;approval</td></tr>
@@ -489,11 +463,11 @@
         </div>
       </fieldset>
       <div class="q-row">
-        <label class="q-label" for="q-budget-range">Budget range for this project (USD)</label>
-        <!-- Slider with 6 stops (under $500, then $1k to $3k in $500 steps; list in quote-form.js); the hidden "budget" field is only filled once the visitor picks a value -->
+        <label class="q-label" for="q-budget-range">Monthly budget range&nbsp;(USD)</label>
+        <!-- Slider with 5 stops ($1k to $3k in $500 steps; list in quote-form.js); the hidden "budget" field is only filled once the visitor picks a value -->
         <div class="q-budget is-untouched" id="q-budget">
-          <input class="q-range" id="q-budget-range" type="range" min="0" max="5" step="1" value="0" aria-valuetext="Not chosen yet">
-          <div class="q-ticks" aria-hidden="true"><span>&lt;$500</span><span>$1k</span><span>$1.5k</span><span>$2k</span><span>$2.5k</span><span>$3k</span></div>
+          <input class="q-range" id="q-budget-range" type="range" min="0" max="4" step="1" value="0" aria-valuetext="Not chosen yet">
+          <div class="q-ticks" aria-hidden="true"><span>$1k</span><span>$1.5k</span><span>$2k</span><span>$2.5k</span><span>$3k</span></div>
           <input type="hidden" name="budget" id="q-budget-field" data-required="Budget">
         </div>
       </div>
