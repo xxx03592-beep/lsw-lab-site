@@ -1,4 +1,4 @@
-/* Mockup v3: thirteen ways to mark the cycle with the highest CTR, on top of the live page's own files.
+/* Mockup v3: sixteen ways to mark the cycle with the highest CTR, on top of the live page's own files.
    Each mark plays once the row's last CTR has finished counting (.is-on on the last card + .4s) */
 .mk { --pencil: #ff3b26; }
 
@@ -194,6 +194,70 @@
 }
 @media (max-width: 760px) and (max-height: 740px) {
   [data-pick="13"] .mk-progress { top: calc(var(--row-bottom) + var(--g) / 2); }
+}
+
+/* 14-16: one graph under the whole strip. .s1-.s3 wait for their own cycle's turn */
+.mk-all { display: none; position: absolute; left: 0; top: 0; width: calc(var(--pw) * 3); height: var(--g); }
+.mk-all p { margin: 0; max-width: none; }
+.mk-all .mono { color: var(--ink-55); }
+.mk-all b { font-weight: 400; }
+:is([data-pick="14"], [data-pick="15"], [data-pick="16"]) .mk-cycle { display: flex; flex-direction: column-reverse; }
+:is([data-pick="14"], [data-pick="15"], [data-pick="16"]) .mk-g > :not(.mk-all) { display: none; }
+.mk-all :is(.s1, .s2, .s3) { opacity: 0; }
+.mk-cycle.is-on .mk-all .s1, .mk-row:has(.mk-cycle:nth-child(2).is-on) .mk-all .s2, .mk-row:has(.mk-cycle:nth-child(3).is-on) .mk-all .s3 { opacity: 1; transition: opacity .2s ease; }
+
+/* 14 Uplift: how far the CTR came, from the first cycle to the highest, as one number */
+[data-pick="14"] .mk-up { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 6px; box-sizing: border-box; }
+.mk-up__seq { display: flex; margin-top: 10px !important; font-size: calc(var(--gn) * 1.15); line-height: 1; letter-spacing: -.03em; color: var(--ink-55); white-space: nowrap; }
+.mk-up__seq u { margin: 0 .35em; text-decoration: none; }
+.mk-up__seq .is-top { color: var(--ink); }
+.mk-up__big { font-size: calc(var(--g) * .95); line-height: .76; letter-spacing: -.06em; opacity: 0; transform: translateY(16px); }
+.mk-row:has(.mk-cycle:last-child.is-on) .mk-up__big { animation: mk-up .45s cubic-bezier(.2, .9, .25, 1) .3s forwards; }
+@keyframes mk-up { to { opacity: 1; transform: none; } }
+
+/* 15 Ruler: a lens-barrel scale; the needle moves to each cycle's CTR and leaves a mark */
+[data-pick="15"] .mk-ruler { display: block; }
+.mk-ruler__label { position: absolute; left: 0; top: 14px; }
+.mk-ruler__ticks { position: absolute; left: 0; right: 0; bottom: 30px; height: 30px; border-bottom: 1px solid var(--ink); }
+.mk-ruler__ticks s { position: absolute; bottom: 0; width: 1px; height: 8px; background: var(--ink); opacity: .45; text-decoration: none; }
+.mk-ruler__ticks .is-mid { height: 13px; }
+.mk-ruler__ticks .is-long { height: 22px; opacity: 1; }
+.mk-ruler__ticks span { position: absolute; top: calc(100% + 7px); left: 0; }
+.mk-ruler__mark { position: absolute; bottom: 72px; transform: translateX(-50%); font-size: var(--gn); line-height: 1; letter-spacing: -.03em; color: var(--ink-55); white-space: nowrap; text-align: center; }
+.mk-ruler__mark span { display: block; margin-bottom: 6px; letter-spacing: 0; }
+.mk-ruler__mark::after { content: ""; position: absolute; left: 50%; top: calc(100% + 6px); width: 2px; height: 36px; margin-left: -1px; background: var(--ink); opacity: .45; }
+.mk-ruler__mark.is-top { color: var(--ink); font-size: calc(var(--gn) * 1.35); }
+.mk-ruler__needle { position: absolute; left: 0; bottom: 30px; width: 0; border: 9px solid transparent; border-top: 0; border-bottom: 15px solid var(--ink); margin-left: -9px; transform: translateY(100%); transition: left .4s cubic-bezier(.3, 1.2, .5, 1); }
+.mk-cycle.is-in .mk-ruler__needle { left: var(--x1); }
+.mk-row:has(.mk-cycle:nth-child(2).is-in) .mk-ruler__needle { left: var(--x2); }
+.mk-row:has(.mk-cycle:nth-child(3).is-in) .mk-ruler__needle { left: var(--x3); }
+
+/* 16 Rows: one bar per cycle, like rows in Ads Manager, measured from 0 */
+[data-pick="16"] .mk-rows { display: flex; flex-direction: column; justify-content: space-evenly; padding-top: 8px; box-sizing: border-box; }
+.mk-rows p { display: flex; align-items: center; font-size: calc(var(--g) * .2); line-height: 1; letter-spacing: -.03em; color: var(--ink-55); }
+.mk-rows .mono { flex: none; width: 88px; letter-spacing: 0; }
+.mk-rows .mk-rows__label { width: auto; margin-left: 12px; } /* the first cycle's bar always leaves room */
+.mk-rows__bar { height: calc(var(--g) * .2); margin-right: 12px; border-radius: 3px; background: rgba(16, 18, 20, .3); width: calc((100% - 88px - var(--g) * .62) * var(--w)); transform: scaleX(0); transform-origin: 0 50%; }
+.mk-rows .is-top { color: var(--ink); }
+.mk-rows .is-top .mk-rows__bar { background: var(--ink); }
+.mk-cycle.is-on .s1 .mk-rows__bar, .mk-row:has(.mk-cycle:nth-child(2).is-on) .s2 .mk-rows__bar, .mk-row:has(.mk-cycle:nth-child(3).is-on) .s3 .mk-rows__bar { transform: none; transition: transform .4s cubic-bezier(.2, .9, .25, 1); }
+@media (max-width: 760px) {
+  .mk-up .mono { font-size: 9px; }
+  .mk-up__seq { font-size: 17px; margin-top: 6px !important; }
+  .mk-up__seq u { margin: 0 .2em; }
+  .mk-up__big { font-size: 66px; }
+  .mk-ruler__ticks { bottom: 20px; height: 18px; }
+  .mk-ruler__ticks .is-long { height: 14px; }
+  .mk-ruler__ticks .is-mid { height: 9px; }
+  .mk-ruler__ticks s { height: 5px; }
+  .mk-ruler__ticks span { font-size: 9px; }
+  .mk-ruler__mark { bottom: 46px; }
+  .mk-ruler__mark span { display: none; }
+  .mk-ruler__mark::after { top: calc(100% + 4px); height: 22px; }
+  .mk-ruler__needle { bottom: 20px; border-width: 0 6px 10px; margin-left: -6px; }
+  .mk-rows .mono { width: 66px; }
+  .mk-rows .mk-rows__label { margin-left: 6px; font-size: 9px; }
+  .mk-rows__bar { margin-right: 8px; width: calc((100% - 66px - 52px) * var(--w)); }
 }
 
 [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }

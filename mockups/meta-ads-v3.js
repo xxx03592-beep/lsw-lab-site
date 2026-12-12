@@ -1,6 +1,6 @@
-// Mockup v3: marks the highest-CTR cycle thirteen ways on top of the live results-stage.js.
+// Mockup v3: marks the highest-CTR cycle sixteen ways on top of the live results-stage.js.
 // Switch with the bar at the bottom, keys 1-9 (0 = the tenth) or ?v=N; pressing the current one plays it again.
-const PICKS = ['Circled', 'In colour', 'Label', 'Big number', 'Wider', 'Step forward', 'Level', 'Print', 'Line', 'Podium', 'Clicks', 'Growing', 'Skyline'];
+const PICKS = ['Circled', 'In colour', 'Label', 'Big number', 'Wider', 'Step forward', 'Level', 'Print', 'Line', 'Podium', 'Clicks', 'Growing', 'Skyline', 'Uplift', 'Ruler', 'Rows'];
 document.querySelectorAll('.mk-cycle.is-best').forEach((card) => {
   card.querySelector('.mk-ctr').insertAdjacentHTML('beforeend',
     '<svg class="mk-ring" viewBox="0 0 275 154" aria-hidden="true"><path pathLength="1" d="M196 17C142 3 70 8 32 37C-2 64 1 108 48 131C104 157 203 153 246 117C283 85 267 37 206 18C176 9 137 7 104 14"/></svg>');
@@ -39,6 +39,22 @@ document.querySelectorAll('.mk-row').forEach((row, i) => {
     g.insertAdjacentHTML('beforeend', `<svg class="mk-g__sky" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${100 - half(k - 1) * 100}L50 ${b}L100 ${100 - half(k + 1) * 100}"/></svg>`);
     card.prepend(g);
   });
+  // Uplift, Ruler, Rows: one graph for the whole strip, held by the first card
+  const best = Math.max(...ctrs);
+  const each = (html) => ctrs.map((v, k) => html(v, k, v === best ? ' is-top' : '')).join('');
+  const at = (v) => (v - 1) / 1.6 * 100; // the ruler runs from 1.0% to 2.6%
+  row.firstElementChild.querySelector('.mk-g').insertAdjacentHTML('beforeend', `
+    <div class="mk-all mk-up">
+      <div><p class="mono">Link CTR, cycle 01 to highest</p><p class="mk-up__seq">${each((v, k, top) => `<b class="s${k + 1}${top}">${k ? '<u>→</u>' : ''}${v.toFixed(1)}%</b>`)}</p></div>
+      <p class="mk-up__big">+${Math.round((best / ctrs[0] - 1) * 100)}%</p>
+    </div>
+    <div class="mk-all mk-ruler" style="${each((v, k) => `--x${k + 1}:${at(v)}%;`)}">
+      <p class="mono mk-ruler__label">Link CTR</p>
+      <div class="mk-ruler__ticks">${Array.from({ length: 33 }, (_, t) => `<s class="${t % 10 ? (t % 2 ? '' : 'is-mid') : 'is-long'}" style="left:${t / 32 * 100}%">${t % 10 ? '' : `<span class="mono">${(1 + t / 20).toFixed(1)}%</span>`}</s>`).join('')}</div>
+      ${each((v, k, top) => `<p class="mk-ruler__mark s${k + 1}${top}" style="left:${at(v)}%"><span class="mono">Cycle ${'0' + (k + 1)}</span>${v.toFixed(1)}%</p>`)}
+      <div class="mk-ruler__needle"></div>
+    </div>
+    <div class="mk-all mk-rows">${each((v, k, top) => `<p class="s${k + 1}${top}"><span class="mono">Cycle ${'0' + (k + 1)}</span><span class="mk-rows__bar" style="--w:${v / 2.4}"></span><b>${v.toFixed(1)}%</b>${k ? '' : '<span class="mono mk-rows__label">Link CTR</span>'}</p>`)}</div>`);
 });
 
 const bar = document.createElement('div');
@@ -51,7 +67,7 @@ function pick(n) {
   delete document.body.dataset.graph;
   void document.body.offsetWidth; // restart the mark's animation
   document.body.dataset.pick = n;
-  if (n >= 9 && n <= 12) document.body.dataset.graph = ''; // photos make room for a graph beside them
+  if (n >= 9 && n !== 13) document.body.dataset.graph = ''; // photos make room for a graph beside them
   bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === String(n)));
   history.replaceState(null, '', `${location.pathname}?v=${n}`);
 }
