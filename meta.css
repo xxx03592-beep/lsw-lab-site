@@ -60,6 +60,8 @@
   .mc-title { font-size: clamp(30px, 10vw, 44px); max-width: 100%; }
   .mc-card { border-radius: 8px; }
   .mcd-count { bottom: 24px; }
+  /* photos also fade out above the count, so a photo wider than 9:16 never runs under it */
+  .mcd-view { --mcd-fade: linear-gradient(to bottom, transparent calc(var(--mcd-top) - 22px), #000 calc(var(--mcd-top) - 2px), #000 calc(100% - 76px), transparent calc(100% - 52px)); -webkit-mask-image: var(--mcd-fade); mask-image: var(--mcd-fade); }
 }
 
 /* WebGL layer: draws the bending cards; the DOM cards stay as invisible hit areas */

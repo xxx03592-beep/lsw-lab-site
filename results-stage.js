@@ -4,6 +4,7 @@
 // while #results itself stays in the page, visually hidden, for search engines and screen readers.
 // One wheel tick, swipe or arrow key moves one project. Each card follows on its own spring (left first),
 // so a moving row stretches a little, overshoots and settles. The projects above and below show a sliver.
+// Upright phones (body.mk-swipe): one cycle at a time, swiped sideways, with the next one showing at the right edge.
 (() => {
 const section = document.getElementById('results');
 const projects = [...section.querySelectorAll('.lf-project')];
@@ -106,12 +107,19 @@ const rows = data.map((p, pi) => {
     row.append(fig);
   });
   stack.append(row);
-  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], texts: p.cycles.map((c) => c.ctr), played: false };
+  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], texts: p.cycles.map((c) => c.ctr), played: [], x: 0 }; // x = the cycle in front on phones
 });
 
 // Layout: the strip fills the space under the header, less the slivers and set gaps,
 // unless the width runs out first (three photos plus side gutters)
 let L = { h: 0, rowGap: 0, maxLag: 0 };
+let swipe = false;                   // phone layout: one cycle at a time
+const EDGE = 16, CARD_GAP = 10;      // phone: side margin, space between two cycles
+// Phone: where the row sits with its cycle r.x in front (the last one ends at the right margin)
+function placeRow(r, drag = 0) {
+  const room = 3 * L.w + 2 * CARD_GAP - (document.documentElement.clientWidth - 2 * EDGE);
+  r.row.style.setProperty('--x', `${EDGE - Math.min(r.x * (L.w + CARD_GAP), Math.max(0, room)) + drag}px`);
+}
 function layout() {
   const root = document.body.style;
   const vw = document.documentElement.clientWidth; // without the scrollbar, like the stage
@@ -126,14 +134,21 @@ function layout() {
   const base = Math.floor(Math.min(wByH, wByW, wByGap));
   // from that 9:16 size: 20% larger, each side as far as the screen allows (the photo crops a little when one
   // side runs out first), then 5% back
-  const w = Math.floor(Math.min(base * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3) * 0.95);
-  const h = Math.floor(Math.min(base * 16 / 9 * 1.2, avail - 2 * PEEK - 48) * 0.95);
+  let w = Math.floor(Math.min(base * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3) * 0.95);
+  let h = Math.floor(Math.min(base * 16 / 9 * 1.2, avail - 2 * PEEK - 48) * 0.95);
+  swipe = phone && innerHeight > vw;
+  document.body.classList.toggle('mk-swipe', swipe);
+  if (swipe) {
+    // 104px above and below the photo: sponsor line on top; project line and the quote button underneath
+    h = Math.floor(Math.min(avail - 208, vw * 0.74 * 16 / 9));
+    w = Math.floor(Math.min(vw * 0.74, h * 0.62)); // short screens crop the photo a little
+  }
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
-  L = { h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
+  L = { w, h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
   L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
   const mid = top + avail / 2;
-  const rowW = 3 * w;
+  const rowW = swipe ? vw - 2 * EDGE : 3 * w;
   root.setProperty('--card-w', `${w}px`);
   root.setProperty('--card-h', `${h}px`);
   root.setProperty('--top', `${top}px`);
@@ -142,7 +157,7 @@ function layout() {
   root.setProperty('--row-bottom', `${mid + h / 2}px`);
   root.setProperty('--row-left', `${(vw - rowW) / 2}px`);
   root.setProperty('--row-w', `${rowW}px`);
-  rows.forEach((r) => { r.row.style.top = `${mid}px`; });
+  rows.forEach((r) => { r.row.style.top = `${mid}px`; placeRow(r); });
   spacer.style.height = `${N * innerHeight}px`;
 }
 layout();
@@ -171,12 +186,13 @@ function scramble(el, text, ms) {
 // The first time a project comes to rest its cycles play in order: a photo lights up, its bar fills and its CTR
 // counts on from the one before it (the first from 0); then the next. The text keeps its [ ] and %
 const COUNT = 300, PAUSE = 130; // ms: one count, then the next photo lights up this long before its own count
+// (on phones each cycle waits until it is the one in front)
 function playRow(r) {
-  if (r.played) return;
-  r.played = true;
-  if (reduce) { r.cards.forEach((c) => c.classList.add('is-in', 'is-on')); return; }
   r.cards.forEach((card, k) => {
-    const start = k * (COUNT + PAUSE);
+    if (r.played[k] || (swipe && k !== r.x)) return;
+    r.played[k] = true;
+    if (reduce) { card.classList.add('is-in', 'is-on'); return; }
+    const start = swipe ? PAUSE : k * (COUNT + PAUSE);
     setTimeout(() => card.classList.add('is-in'), Math.max(0, start - PAUSE));
     setTimeout(() => {
       card.classList.add('is-on');
@@ -197,6 +213,7 @@ let active = -1;
 function setActive(i) {
   if (i === active) return;
   active = i;
+  document.body.classList.toggle('mk-last', i === N - 1); // phones show the quote button on the last project
   logoEls.forEach((el, k) => el.classList.toggle('is-shown', k === i));
   scramble(handleEl, `@${data[i].brand}`, 300);
   projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand"></b>`;
@@ -270,27 +287,67 @@ const page = (dir) => {
   lockUntil = now + 700;
   go(Math.round(scrollY / innerHeight) + dir);
 };
+// Phone: bring the next (1) or previous (-1) cycle of this project to the front
+const turn = (dir) => {
+  const r = rows[active];
+  if (!swipe || !r) return;
+  r.x = Math.max(0, Math.min(r.cards.length - 1, r.x + dir));
+  r.row.classList.add('is-turning');
+  placeRow(r);
+  playRow(r);
+};
+stack.addEventListener('click', (e) => { // a tap on the cycle waiting at the edge
+  const k = rows[active]?.cards.indexOf(e.target.closest('.mk-cycle'));
+  if (swipe && k >= 0) turn(Math.sign(k - rows[active].x));
+});
+
 addEventListener('wheel', (e) => {
   if (menuOpen()) return;
   e.preventDefault();
+  if (swipe && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+    if (Math.abs(e.deltaX) < 2 || performance.now() < lockUntil) return;
+    lockUntil = performance.now() + 700;
+    turn(Math.sign(e.deltaX));
+    return;
+  }
   if (Math.abs(e.deltaY) < 2) return;
   page(Math.sign(e.deltaY));
 }, { passive: false });
 
-let touchY = null;
-addEventListener('touchstart', (e) => { touchY = menuOpen() ? null : e.touches[0].clientY; }, { passive: true });
-addEventListener('touchmove', (e) => { if (touchY !== null) e.preventDefault(); }, { passive: false });
-addEventListener('touchend', (e) => {
+let touchX = 0, touchY = null, sideways = null; // sideways: decided by the first few px of the gesture
+addEventListener('touchstart', (e) => {
+  touchY = menuOpen() ? null : e.touches[0].clientY;
+  touchX = e.touches[0].clientX;
+  sideways = null;
+}, { passive: true });
+addEventListener('touchmove', (e) => {
   if (touchY === null) return;
-  const dy = touchY - e.changedTouches[0].clientY;
+  e.preventDefault();
+  const dx = e.touches[0].clientX - touchX, dy = e.touches[0].clientY - touchY;
+  if (sideways === null && Math.hypot(dx, dy) > 8) sideways = swipe && Math.abs(dx) > Math.abs(dy);
+  const r = rows[active];
+  if (!sideways || !r) return;
+  const end = (dx > 0 && r.x === 0) || (dx < 0 && r.x === r.cards.length - 1);
+  r.row.classList.remove('is-turning');
+  placeRow(r, end ? dx * 0.3 : dx); // follows the finger, with some resistance past the first and last
+}, { passive: false });
+const touchDone = (e) => {
+  if (touchY === null) return;
+  const dx = touchX - e.changedTouches[0].clientX, dy = touchY - e.changedTouches[0].clientY;
   touchY = null;
-  if (Math.abs(dy) > 24) page(Math.sign(dy));
-});
+  if (sideways) {
+    turn(e.type === 'touchend' && Math.abs(dx) > 32 ? Math.sign(dx) : 0);
+  } else if (e.type === 'touchend' && Math.abs(dy) > 24) page(Math.sign(dy));
+};
+addEventListener('touchend', touchDone);
+addEventListener('touchcancel', touchDone);
 
 addEventListener('keydown', (e) => {
   if (menuOpen() || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
   if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); page(1); }
   if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); page(-1); }
+  if (e.key === 'ArrowRight') turn(1);
+  if (e.key === 'ArrowLeft') turn(-1);
 });
 
 // Scrollbar drags still land on a project

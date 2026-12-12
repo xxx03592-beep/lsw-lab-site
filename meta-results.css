@@ -108,5 +108,29 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-progress { left: var(--row-left); right: auto; margin-top: 40px; } /* small phones: no room beside the project line, so under it */
 }
 
+/* Upright phones: one cycle at a time, the next one waiting at the right edge (results-stage.js sets --x) */
+.mk-swipe { --num: 48px; }
+.mk-swipe .mk-row { left: 0; gap: 10px; transform: translate3d(var(--x, 16px), -50%, 0); }
+.mk-swipe .mk-row.is-turning { transition: transform .45s cubic-bezier(.2, .8, .2, 1); } /* only after a swipe: not on load, nor while the finger holds it */
+.mk-swipe .mk-cycle:nth-child(n) { transform-origin: 50% 50%; }
+.mk-swipe .mk-cycle:nth-child(n) .mk-cycle__media { border-radius: 14px; }
+.mk-swipe .mk-cycle:nth-child(n) .mk-seg { left: 14px; right: 14px; }
+.mk-swipe .mk-cycle:not(.is-in) .mk-cycle__media::after { opacity: .35; } /* the waiting photo stays easy to see */
+.mk-swipe .mk-cycle__top { padding: 28px 14px 40px; }
+.mk-swipe .mk-cycle__over { padding: 64px 14px 14px; }
+.mk-swipe .mk-cycle__top b, .mk-swipe .mk-cycle__over .mono { display: block; }
+.mk-swipe .mk-diff { margin-left: 10px; font-size: 20px; }
+.mk-swipe .mk-vtitle { left: 16px; }
+.mk-swipe .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: 16px; margin-top: 16px; padding: 0; gap: 8px; } /* on the project line */
+.mk-swipe .mk-bar { width: clamp(16px, 100vw - 312px, 56px); }
+
+/* Quote button: phones only, on the last project, where the Lookbook has it (styles.css .quote-cta) */
+.ma-cta { display: none; }
+@media (max-width: 760px) {
+  .ma-cta { display: inline-flex; }
+  .mk .ma-cta { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
+  .mk-swipe.mk-last .ma-cta { opacity: 1; visibility: visible; }
+}
+
 /* Motion off (motion.js button) */
-[data-motion-off] .mk-foot.is-shown, [data-motion-off] .mk-bar i, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }
+[data-motion-off] .mk-row.mk-row, [data-motion-off] .ma-cta, [data-motion-off] .mk-foot.is-shown, [data-motion-off] .mk-bar i, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }
