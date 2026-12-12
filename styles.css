@@ -561,12 +561,9 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-blind__strip:nth-child(5) { --i: 4; }
 .lf-blind__strip:nth-child(6) { --i: 5; }
 .lf-blind__strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lf-blind__count { position: absolute; left: 32px; bottom: 60px; margin: 0; color: #fff; opacity: 0; transition: opacity .3s ease;
-  font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
 .lf-blind__num { align-self: flex-end; }
 /* margin-top: auto: when the content is shorter than min-height, the spare room goes between the number and the
-   name, so the link always sits at the foot of the card (and the photo count just above it) with no gap below */
+   name, so the link always sits at the foot of the card with no gap below */
 .lf-blind__name { margin: auto 0 0; padding-top: 8px; font-family: KHTeka, system-ui, -apple-system, sans-serif; font-weight: 400;
   font-size: clamp(64px, 7.8vw, 112px); line-height: 0.9; letter-spacing: -0.055em; }
 #services .lf-h2 { font-size: 40px; }
@@ -576,17 +573,14 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
   .lf-blind:hover .lf-blind__strip { transform: translateY(0); transition-delay: calc(var(--i) * .045s); }
   .lf-blind:hover .lf-blind__name, .lf-blind:hover .lf-blind__num, .lf-blind:hover .lf-card__go { color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
   .lf-blind:hover .lf-blind__desc, .lf-blind:hover .lf-blind__list, .lf-blind:hover .lf-blind__body { opacity: 0; }
-  .lf-blind:hover .lf-blind__count { opacity: 1; transition-delay: .35s; }
 }
 .lf-blind:focus-visible .lf-blind__strip, .lf-blind.is-open .lf-blind__strip { transform: translateY(0); transition-delay: calc(var(--i) * .045s); }
 .lf-blind:focus-visible .lf-blind__name, .lf-blind.is-open .lf-blind__name, .lf-blind:focus-visible .lf-blind__num, .lf-blind.is-open .lf-blind__num,
 .lf-blind:focus-visible .lf-card__go, .lf-blind.is-open .lf-card__go { color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
 .lf-blind:focus-visible .lf-blind__desc, .lf-blind.is-open .lf-blind__desc, .lf-blind:focus-visible .lf-blind__list, .lf-blind.is-open .lf-blind__list,
 .lf-blind:focus-visible .lf-blind__body, .lf-blind.is-open .lf-blind__body { opacity: 0; }
-.lf-blind:focus-visible .lf-blind__count, .lf-blind.is-open .lf-blind__count { opacity: 1; transition-delay: .35s; }
 @media (max-width: 760px) {
   .lf-blind { padding: 24px; }
-  .lf-blind__count { left: 24px; bottom: 52px; }
   /* Phones: four strips instead of six, so each photo is wide enough to read */
   .lf-blind__strip:nth-child(4), .lf-blind__strip:nth-child(6) { display: none; }
   .lf-blind__strip:nth-child(5) { --i: 3; }

@@ -109,13 +109,9 @@ addEventListener('scroll', () => { markScrolled(); if (!tintQueued) { tintQueued
 markScrolled();
 tint();
 
-// What we make blind cards: the Lookbook count comes from site-data.js (Meta Ads shows "3 case studies", written in index.html); on touch screens the strips rise once
+// What we make blind cards: on touch screens the strips rise once
 // when a card is 70% in view and drop again 1.5s after they are all up (a tap still follows the card's link)
 const blinds = [...document.querySelectorAll('.lf-blind')];
-if (typeof META_COLUMNS !== 'undefined') {
-  const setCount = (key, text) => document.querySelectorAll(`[data-count="${key}"]`).forEach((el) => (el.textContent = text));
-  setCount('lookbook', `${LOOKBOOK_SETS.length} lookbooks`);
-}
 if (blinds.length && matchMedia('(hover: none)').matches && !window.LF_MOTION_OFF) {
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
