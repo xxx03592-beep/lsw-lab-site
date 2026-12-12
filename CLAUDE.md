@@ -34,7 +34,7 @@
 - 메인 페이지 작은 모션(script.js "Small motions", styles.css 맨 끝, 레퍼런스 exp.fiddle.digital): 큰 제목이 렌즈 초점처럼 흐림·빨강/파랑 번짐에서 또렷해짐(.lf-focus), 작은 mono 라벨 글자 해독, 서비스 카드·가격표는 위에서 아래로, 단계·소개글·후기는 왼쪽에서 오른쪽으로 제자리에서 한 번 펼쳐짐(.lf-unroll. 스크롤할 때 칸이 늦게 따라오며 움찔거리는 모션은 사용자 요청으로 뺐으니 다시 넣지 말 것), FAQ 답이 부드럽게 펼쳐짐, 히어로 제목은 처음 열 때 색 번짐만 닫힘. 끝난 모습은 원래 디자인 그대로, Motion off면 전부 없음
 - lookbook.css: lookbook 페이지 스타일
 - meta.css: meta-ad-creatives 전용 스타일
-- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 3:2 가로 틀. 60% 이상 보이면 막대가 오른쪽→왼쪽→가운데로 한 번 움직이고(styles.css lf-ba-sweep, 3초), 화면을 벗어났다 다시 오면 또 움직임, 방문자가 직접 움직이면 그 뒤로는 멈춤. 사진은 images/faq/black-bag-before(제품 사진)·black-bag-after(완성 이미지), 3:2 사진을 쓸 것, 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
+- script.js: 메인 페이지 스크립트. FAQ 아코디언(하나 열면 나머지 닫힘)과 FAQ 맨 위 전후 비교 슬라이더(#lf-ba, 3:2 가로 틀. 60% 이상 보이면 막대가 오른쪽→왼쪽→가운데로 한 번 움직이고(styles.css lf-ba-sweep, 3초), 화면을 벗어났다 다시 오면 또 움직임, 방문자가 직접 움직이면 그 뒤로는 멈춤. Before·After 글자는 각자 자기 사진에 붙어 있어 막대가 지나가면 사진과 함께 가려짐. 사진은 images/faq/black-bag-before(제품 사진)·black-bag-after(완성 이미지), 3:2 사진을 쓸 것, 바꾸려면 index.html의 그 두 <picture>만 바꾸면 됨)
 - lookbook.js: 예전 Meta Ads 썸네일 페이지 스크립트(지금은 어느 페이지도 쓰지 않음)
 - meta.js: meta-ad-creatives 스크립트
 - site-data.js: 프로젝트/광고 데이터 (LOOKBOOK_SETS의 coverAlt·desc는 tools/build-lookbook.mjs가 씀)
