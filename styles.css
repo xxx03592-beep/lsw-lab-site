@@ -520,20 +520,14 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
   letter-spacing: -0.03em;
 }
 .lf-h3 { margin: 0; font-weight: 400; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
-.lf-h4 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: 0.01em; text-transform: uppercase; }
 .lf-text { margin: 0; max-width: var(--text-max); font-size: 15px; line-height: 1.6; color: var(--ink-70); }
 
 .lf-grid { display: grid; gap: 16px; }
 .lf-grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
 .lf-grid--3 { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
-.lf-grid--4 { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 
 .lf-card { padding: 32px; display: flex; flex-direction: column; gap: 18px; }
 .lf-card--white { background: #fff; }
-.lf-card--glass { background: var(--card-glass); border: 1px solid var(--line-soft); }
-.lf-card--dark { background: var(--ink); color: #fff; }
-.lf-card--dark .lf-label,
-.lf-card--dark .lf-text { color: var(--lav); }
 /* What we make: each card links to its page */
 .lf-card--link { position: relative; overflow: hidden; color: inherit; text-decoration: none; transition: box-shadow .45s ease; }
 .lf-card--link:hover { box-shadow: 0 22px 44px rgba(16, 18, 20, .16); } /* stays in place */
@@ -581,25 +575,19 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 @media (max-width: 760px) { .lf-blind { padding: 24px; } .lf-blind__count { left: 24px; bottom: 52px; } }
 
 
-/* Process cards on hover (they stay in place): a shadow appears, the fill turns solid (white, or a lighter charcoal for
-   the dark card) and a 3px line draws across the top from the left */
-#process .lf-card { position: relative; overflow: hidden; transition: box-shadow .45s ease; }
-#process .lf-card:hover { box-shadow: 0 22px 44px rgba(16, 18, 20, .16); }
-#process .lf-card::before { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
-#process .lf-card::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .5s ease; }
-#process .lf-card--dark::before { background: #34313b; }
-#process .lf-card--dark::after { background: #fff; }
-#process .lf-card--dark:hover { box-shadow: 0 22px 44px rgba(255, 255, 255, .7); } /* white glow behind the dark card */
-#process .lf-card:hover::before { opacity: 1; }
-#process .lf-card:hover::after { transform: scaleX(1); }
-#process .lf-card > * { position: relative; }
+/* How it works: four columns under a line each, the last (repeat) line heavier */
+.lf-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+.lf-step { padding-top: 16px; border-top: 1px solid rgba(16, 18, 20, .4); }
+.lf-step:last-child { border-top: 2px solid var(--ink); padding-top: 15px; }
+.lf-step__name { margin: 8px 0 6px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; text-transform: none; }
+@media (max-width: 1000px) { .lf-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .lf-steps { grid-template-columns: minmax(0, 1fr); } }
 
 .lf-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; font-size: 15px; }
 .lf-list--ruled { border-top: 1px solid #e4e1ea; }
 .lf-list--ruled li { padding: 12px 0; border-bottom: 1px solid #e4e1ea; }
 .lf-list--ruled li:last-child { border-bottom: 0; }
 .lf-list--plain { gap: 10px; color: var(--ink-70); flex-grow: 1; }
-.lf-card--dark .lf-list--plain { color: var(--lav); }
 
 .lf-price { margin: 0; font-weight: 400; font-size: 40px; letter-spacing: -0.03em; }
 .lf-price small { font-size: 16px; color: var(--lav); }
@@ -651,9 +639,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-testi__quote { margin: 0; }
 .lf-testi__quote p { margin: 0; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.3; letter-spacing: -0.01em; }
 .lf-testi__by { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: center; }
-.lf-testi__by picture { grid-row: 1 / 3; }
 .lf-testi__name { font-size: 15px; font-weight: 500; }
-.lf-testi__logo { display: block; width: 40px; height: 40px; border-radius: 50%; }
+.lf-testi__mark { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 14px; }
 
 /* [3] FAQ before / after */
 
@@ -703,10 +690,12 @@ h2.lf-chip { margin: 0; font-weight: inherit; }
 .lf-why2__row { display: flex; gap: 20px; align-items: flex-start; margin-top: 12px; }
 .lf-why2__photo { flex: none; width: 120px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
 .lf-why2__bio { margin: 0; max-width: 600px; font-size: 17px; line-height: 1.6; color: rgba(16, 18, 20, .85); }
-.lf-testi { padding-top: 40px; border-top: 1px solid rgba(16, 18, 20, .15); }
+.lf-sec__inner.lf-why2 { gap: 16px; }
+.lf-testi { margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(16, 18, 20, .15); }
 @media (min-width: 1000px) {
-  .lf-sec__inner.lf-why2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; }
-  .lf-testi { padding: 0 0 0 56px; border: 0; border-left: 1px solid rgba(16, 18, 20, .15); justify-content: center; }
+  .lf-sec__inner.lf-why2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 56px; }
+  .lf-why2 > .lf-label { grid-column: 1 / -1; }
+  .lf-testi { margin: 0; padding: 0 0 0 56px; border: 0; border-left: 1px solid rgba(16, 18, 20, .15); }
 }
 
 /* Why Leeframes: Instagram link under the bio */
