@@ -22,6 +22,13 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-cycle:last-child .mk-cycle__media { border-radius: 0 var(--round) var(--round) 0; }
 .mk-cycle__media::after { content: ""; position: absolute; inset: 0; background: rgba(16, 18, 20, .72); transition: opacity .15s ease-out; pointer-events: none; } /* photos still to come stay dark */
 .mk-cycle.is-in .mk-cycle__media::after { opacity: 0; }
+/* The cycle with the highest CTR steps forward, out in front of the strip, once the last CTR has counted up
+   (on phones that show one cycle at a time, once its own has). It steps back while the projects move */
+.is-best { z-index: 1; }
+.is-best .mk-cycle__media { --step: 1.06; transition: transform .2s ease, border-radius .2s ease, box-shadow .2s ease; }
+.mk-swipe .is-best .mk-cycle__media { --step: 1.03; }
+:is(.mk-row:has(.mk-cycle:last-child.is-on) .is-best, .mk-swipe .is-best.is-on):not(.is-lens) .mk-cycle__media { transform: scale(var(--step)); border-radius: var(--round); box-shadow: 0 10px 36px rgba(16, 18, 20, .5); transition: transform .5s cubic-bezier(.3, 1.9, .5, 1) .4s, border-radius .3s ease .4s, box-shadow .3s ease .4s; }
+[data-motion-off] .mk-cycle__media { transition: none !important; }
 .mk-cycle__media picture { display: block; height: 100%; }
 .mk-cycle__media img, .mk-cycle__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
