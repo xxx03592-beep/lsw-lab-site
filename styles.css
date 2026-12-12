@@ -545,7 +545,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-card--link:hover { box-shadow: 0 22px 44px rgba(16, 18, 20, .16); } /* stays in place */
 .lf-card--link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* Text link at the foot of the card (32px under the list: 16px margin + the card's 16px gap) */
-.lf-card__go { margin-top: 16px; align-self: flex-start; padding: 0; background: none; color: #101214; }
+.lf-card__go { margin-top: 16px; align-self: flex-start; padding: 0; background: none; color: #101214; text-decoration: underline; text-underline-offset: 4px; }
 /* What we make "blind cards": six photo strips sit below the card (translateY 101%) and rise left to right on hover/focus
    (.is-open on touch screens, set by script.js), falling back right to left. The service name stays on top in white */
 .lf-blind { height: auto; min-height: 520px; border-radius: 14px; gap: 16px; }
@@ -564,7 +564,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-blind__count { position: absolute; left: 32px; bottom: 60px; margin: 0; color: #fff; opacity: 0; transition: opacity .3s ease;
   font-family: KHTekaMono, KHTeka, ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
   text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
-/* margin-top: auto: when the content is shorter than min-height, the spare room goes above the
+.lf-blind__num { align-self: flex-end; }
+/* margin-top: auto: when the content is shorter than min-height, the spare room goes between the number and the
    name, so the link always sits at the foot of the card (and the photo count just above it) with no gap below */
 .lf-blind__name { margin: auto 0 0; padding-top: 8px; font-family: KHTeka, system-ui, -apple-system, sans-serif; font-weight: 400;
   font-size: clamp(64px, 7.8vw, 112px); line-height: 0.9; letter-spacing: -0.055em; }
@@ -573,12 +574,12 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* Open: hover only where hovering is real (a tap would otherwise leave it stuck open), keyboard focus, or .is-open */
 @media (hover: hover) {
   .lf-blind:hover .lf-blind__strip { transform: translateY(0); transition-delay: calc(var(--i) * .045s); }
-  .lf-blind:hover .lf-blind__name, .lf-blind:hover .lf-card__go { color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+  .lf-blind:hover .lf-blind__name, .lf-blind:hover .lf-blind__num, .lf-blind:hover .lf-card__go { color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
   .lf-blind:hover .lf-blind__desc, .lf-blind:hover .lf-blind__list, .lf-blind:hover .lf-blind__body { opacity: 0; }
   .lf-blind:hover .lf-blind__count { opacity: 1; transition-delay: .35s; }
 }
 .lf-blind:focus-visible .lf-blind__strip, .lf-blind.is-open .lf-blind__strip { transform: translateY(0); transition-delay: calc(var(--i) * .045s); }
-.lf-blind:focus-visible .lf-blind__name, .lf-blind.is-open .lf-blind__name,
+.lf-blind:focus-visible .lf-blind__name, .lf-blind.is-open .lf-blind__name, .lf-blind:focus-visible .lf-blind__num, .lf-blind.is-open .lf-blind__num,
 .lf-blind:focus-visible .lf-card__go, .lf-blind.is-open .lf-card__go { color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
 .lf-blind:focus-visible .lf-blind__desc, .lf-blind.is-open .lf-blind__desc, .lf-blind:focus-visible .lf-blind__list, .lf-blind.is-open .lf-blind__list,
 .lf-blind:focus-visible .lf-blind__body, .lf-blind.is-open .lf-blind__body { opacity: 0; }
@@ -668,8 +669,8 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* [3] FAQ before / after */
 
 /* ===== What it costs: one comparison table inside viewfinder corner marks ===== */
-/* The only white section. Its top and bottom edges are softened over 10px, with no line at either end */
-#pricing { --fade: 10px; border-top: 0;
+/* The only white section. Its top and bottom edges are softened over 5px, with no line at either end */
+#pricing { --fade: 5px; border-top: 0;
   background: linear-gradient(rgba(255, 255, 255, 0), #fff var(--fade), #fff calc(100% - var(--fade)), rgba(255, 255, 255, 0)); }
 #pricing + .lf-sec { border-top: 0; }
 .lf-cost { --c: linear-gradient(var(--ink-55), var(--ink-55)); padding: 32px;
