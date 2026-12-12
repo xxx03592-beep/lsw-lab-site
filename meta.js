@@ -616,11 +616,11 @@ function detailSize() {
   const headerBottom = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--announce-h')) || 0) + (mobile ? 72 : 66);
   colTop = headerBottom + (mobile ? 12 : 16);
   detailH = innerHeight - colTop - (mobile ? 76 : 16); // phones: the count's strip stays clear (meta.css --mcd-fade)
-  // One width for the whole project. Phones: nearly the full screen width, and a photo taller than the screen scrolls.
+  // One width for the whole project. Phones: about 80% of the screen width (room for the previews), and a photo taller than the screen scrolls.
   // Larger screens: as wide as its tallest-shaped photo can be and still fit.
   // Heights follow from each photo's own proportions, so nothing is stretched or cropped
   const shapes = detailAd.images.map((src) => { const [w, h] = IMG_SIZES[src] || [3, 4]; return w / h; });
-  colW = Math.floor(mobile ? innerWidth * 0.936 : Math.min(detailH * Math.min(...shapes), innerWidth * 0.6));
+  colW = Math.floor(mobile ? innerWidth * 0.796 : Math.min(detailH * Math.min(...shapes), innerWidth * 0.6));
   photoH = shapes.map((a) => Math.round(colW / a));
   photoSlack = photoH.map((h) => Math.max(0, (h - detailH) / 2));
   let top = -photoH[0] / 2;

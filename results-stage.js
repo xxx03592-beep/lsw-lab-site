@@ -217,8 +217,7 @@ function setActive(i) {
   document.body.classList.toggle('mk-last', i === N - 1); // phones show the quote button on the last project
   logoEls.forEach((el, k) => el.classList.toggle('is-shown', k === i));
   scramble(handleEl, `@${data[i].brand}`, 300);
-  projEl.innerHTML = `Client project ${pad(i + 1)}&nbsp;· <b class="mk-foot__brand"></b>`;
-  projEl.lastChild.textContent = data[i].brand;
+  projEl.textContent = `Client project ${pad(i + 1)}`;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => {

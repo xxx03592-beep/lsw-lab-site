@@ -79,7 +79,6 @@ html:has(.mk) { scroll-behavior: auto; }
 /* Under the row: the project line, shown once the cards have stopped */
 .mk-foot { position: absolute; left: var(--row-left); width: var(--row-w); top: var(--row-bottom); z-index: 20; margin-top: 5px; color: var(--ink-55); opacity: 0; } /* the small margin fits the space above the next project */
 .mk-foot.is-shown { opacity: 1; transition: opacity .25s ease; } /* fades in once the cards stop, gone at once when they move */
-.mk-foot__brand { font-weight: 400; color: var(--ink); }
 
 /* Progress, same corner and size as the Lookbook's (meta.css .mc-bottom / .mc-progress), 12px lower to clear the strip */
 .mk-progress { position: absolute; right: var(--gutter); bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink); }
