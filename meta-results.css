@@ -7,6 +7,11 @@ html:has(.mk) { scroll-behavior: auto; }
 /* The original section stays for search engines and screen readers, visually hidden; the stage replaces it */
 .mk #results { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mk .footer { display: none; }
+/* The same from the first paint: results-stage.js only runs once three.js has arrived, and until then the plain section showed for a moment */
+@media (scripting: enabled) {
+  #results { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .footer { display: none; }
+}
 
 .mk-stage { position: fixed; inset: 0; overflow: hidden; }
 .mk-spacer { height: 100vh; } /* real height set by JS: one screen per project */
@@ -91,7 +96,7 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-sp__tag { font-size: 15px; color: var(--ink-55); }
 
 /* Progress, same corner and size as the Lookbook's (meta.css .mc-bottom / .mc-progress), 12px lower to clear the strip */
-.mk-progress { position: absolute; right: var(--side, var(--gutter)); bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink); }
+.mk-progress { position: absolute; right: var(--gutter); bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink); }
 .mk-bar { position: relative; width: 120px; height: 1px; background: var(--line); }
 .mk-bar i { position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--white); transition: width .4s ease; }
 
@@ -129,11 +134,7 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-swipe .mk-bar { width: 56px; }
 .mk-swipe .mk-lens { display: none; } /* no project peeking below */
 
-/* Quote button, on every project. Computers: in the right margin, just above the progress, clear of the photos.
-   Upright phones: where the Lookbook has it (styles.css .quote-cta) */
-@media (min-width: 761px) {
-  .ma-cta { left: auto; right: var(--side, var(--gutter)); bottom: 52px; transform: none; box-sizing: border-box; width: 104px; padding: 12px 0; justify-content: center; text-align: center; }
-}
+/* Quote button: upright phones only, on every project, where the Lookbook has it (styles.css .quote-cta) */
 @media (max-width: 760px) {
   .mk:not(.mk-swipe) .ma-cta { visibility: hidden; }
 }
