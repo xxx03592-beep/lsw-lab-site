@@ -687,6 +687,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-cost__table .lf-cost__price th { font-size: 16px; font-weight: 500; color: var(--ink); }
 .lf-cost__price td { font-size: 40px; line-height: 1; letter-spacing: -0.03em; }
 .lf-cost__price span { font-size: 16px; letter-spacing: 0; color: var(--ink-55); white-space: nowrap; }
+.lf-cost__price th span { display: inline-block; margin: 0; padding: 6px 10px; background: var(--ink); color: #fff; line-height: 1.2; } /* white on a black box */
 /* Phones: each row's name sits on its own line above the two answers */
 @media (max-width: 760px) {
   .lf-cost { padding: 16px; }
