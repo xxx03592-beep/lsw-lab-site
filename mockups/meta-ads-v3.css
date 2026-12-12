@@ -1,0 +1,42 @@
+/* Mockup v3: three ways to mark the cycle with the highest CTR, on top of the live page's own files.
+   Each mark plays once the row's last CTR has finished counting (.is-on on the last card + .4s) */
+.mk { --pencil: #ff3b26; }
+
+/* 1 Circled: the number ringed in red grease pencil, like the chosen frame on a contact sheet */
+.mk-ring { display: none; }
+[data-pick="1"] .mk-ctr { position: relative; margin-top: calc(var(--num) * .36); }
+[data-pick="1"] .is-best .mk-diff { margin-left: calc(var(--num) * .72); }
+[data-pick="1"] .mk-ring { display: block; position: absolute; left: calc(var(--num) * -.27); top: calc(var(--num) * -.27); width: calc(var(--num) * 2.75); height: calc(var(--num) * 1.54); overflow: visible; fill: none; stroke: var(--pencil); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1.02; opacity: 0; pointer-events: none; }
+[data-pick="1"] .mk-row:has(.mk-cycle:last-child.is-on) .mk-ring { animation: mk-draw .55s cubic-bezier(.45, .05, .3, 1) .4s forwards; }
+@keyframes mk-draw { from { stroke-dashoffset: 1.02; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+
+/* 2 In colour: the other two photos turn black and white */
+[data-pick="2"] .mk-row:has(.mk-cycle:last-child.is-on) .mk-cycle:not(.is-best):not(.is-lens) :is(picture, video) { animation: mk-mute .6s ease .4s both; }
+@keyframes mk-mute { from { filter: grayscale(0) brightness(1); } to { filter: grayscale(1) brightness(.62); } }
+
+/* 3 Label: a white label rises under the winning photo and its number turns black */
+.mk-highest { display: none; }
+[data-pick="3"] .mk-cycle__top b { display: none; }
+[data-pick="3"] .is-best .mk-cycle__over { isolation: isolate; }
+[data-pick="3"] .is-best .mk-cycle__over::before { content: ""; position: absolute; z-index: -1; inset: 50px 0 0; background: #fff; transform: scaleY(0); transform-origin: 50% 100%; }
+[data-pick="3"] .is-best .mk-highest { display: inline; }
+[data-pick="3"] .is-best .mk-was { display: none; }
+[data-pick="3"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-cycle__over::before { animation: mk-rise .4s cubic-bezier(.2, .8, .2, 1) .4s both; }
+[data-pick="3"] .mk-row:has(.mk-cycle:last-child.is-on) .is-best .mk-cycle__over :is(p, span) { animation: mk-ink .2s ease .45s both; }
+@keyframes mk-rise { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes mk-ink { to { color: #101214; } }
+@media (max-width: 760px) {
+  [data-pick="3"] .is-best .mk-cycle__over::before { inset: 24px 0 0; }
+  [data-pick="3"] .is-best .mk-cycle__over .mono:first-child { display: block; font-size: 10px; }
+}
+
+[data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; }
+
+/* Mockup switch */
+.mk-takes { position: fixed; z-index: 60; left: 50%; bottom: 10px; display: flex; gap: 2px; padding: 4px; transform: translateX(-50%); border-radius: 10px; background: #101214; white-space: nowrap; }
+.mk-takes button { display: flex; gap: 6px; padding: 8px 12px; border: 0; border-radius: 7px; background: none; color: #fff; font: inherit; text-transform: inherit; cursor: pointer; }
+.mk-takes b { font-weight: 400; opacity: .6; }
+.mk-takes button:hover { background: rgba(255, 255, 255, .14); }
+.mk-takes button[aria-pressed="true"] { background: #fff; color: #101214; }
+.mk-takes button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+@media (max-width: 900px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
