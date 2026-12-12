@@ -6,6 +6,8 @@
 .mk-cycle__over .mk-ctr .mk-cycle__num { flex: none; margin: 0; font-size: var(--num); }
 .mk-diff { flex: none; margin-left: 10px; font-size: calc(var(--num) * .42); line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
+/* ---- Take 1, Line ---- */
+body:not([data-take="1"]) :is(.mk-out, .mk-in) { display: none; }
 /* The line: .mk-out runs from the number to the card's right edge, .mk-in across the gap into the next card */
 .mk-out { flex: 1; height: 2px; margin-left: 14px; background: #fff; clip-path: inset(0 100% 0 0); }
 .mk-in { position: absolute; z-index: 1; left: calc(var(--gap) * -1); bottom: calc(var(--pad) + var(--num) / 2 - 6px); width: calc(var(--gap) + var(--pad) - 4px); height: 12px; opacity: 0; clip-path: inset(0 100% 0 0); color: #fff;
@@ -29,4 +31,44 @@
   .mk-in::after { width: 5px; height: 5px; border-width: 1px 1px 0 0; }
 }
 
-[data-motion-off] .mk-ctr *, [data-motion-off] .is-still .mk-in { transition: none; }
+/* ---- Take 2, Height = CTR: the photos are the bars (from zero, so a 2.2% photo is 2.2 / 1.6 times as tall as a 1.6% one) ---- */
+[data-take="2"] .mk-row { align-items: flex-end; }
+[data-take="2"] .mk-cycle { transform-origin: 50% calc(100% - var(--card-w) * 8 / 9); } /* neighbours shrink around the row's centre */
+[data-take="2"] .mk-cycle__media { aspect-ratio: auto; height: calc(var(--card-w) * 16 / 9 * var(--r)); opacity: 0; clip-path: inset(calc(100% - 100% * var(--from)) -40px -40px); transition: opacity .2s ease, clip-path .5s cubic-bezier(.22, .31, 0, 1) .2s; }
+[data-take="2"] .is-in .mk-cycle__media, [data-take="2"] .mk-cycle:first-child .mk-cycle__media { opacity: 1; clip-path: inset(-40px); } /* rises from the height of the photo before it */
+
+/* ---- Take 3, One strip: three frames of one story, joined, with Stories-style bars filling in order ---- */
+.mk-seg { display: none; }
+[data-take="3"] .mk-cycle__media { border-radius: 0; outline: 0 !important; box-shadow: none; }
+[data-take="3"] .mk-cycle:first-child .mk-cycle__media { border-radius: 16px 0 0 16px; }
+[data-take="3"] .mk-cycle:last-child .mk-cycle__media { border-radius: 0 16px 16px 0; }
+[data-take="3"] .mk-seg { display: block; position: absolute; z-index: 2; top: 12px; left: 4px; right: 4px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; opacity: var(--text, 1); }
+[data-take="3"] .mk-cycle:first-child .mk-seg { left: 16px; }
+[data-take="3"] .mk-cycle:last-child .mk-seg { right: 16px; }
+[data-take="3"] .mk-seg::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s linear; }
+[data-take="3"] .is-in .mk-seg::after { transform: none; }
+[data-take="3"] .mk-cycle__top { padding-top: 28px; }
+[data-take="3"] .mk-cycle__media::after { content: ""; position: absolute; inset: 0; background: rgba(16, 18, 20, .72); transition: opacity .35s ease; pointer-events: none; } /* frames still to come stay dark */
+[data-take="3"] .is-in .mk-cycle__media::after { opacity: 0; }
+
+/* ---- Take 4, Stacked: each cycle is dealt from the one before and lands on top of it ---- */
+[data-take="4"] .mk-row { gap: 0; }
+[data-take="4"] .mk-cycle + .mk-cycle { margin-left: var(--gap); } /* negative: the overlap */
+[data-take="4"] .mk-cycle__media { outline: 0 !important; opacity: 0; transform: translateX(calc(-1 * (var(--card-w) + var(--gap)))); box-shadow: -10px 0 32px rgba(16, 18, 20, .38); transition: opacity .12s ease, transform .5s cubic-bezier(.22, .31, 0, 1); }
+[data-take="4"] .mk-cycle { --near: 1; } /* newer = nearer and larger: order in time, not the score */
+[data-take="4"] .mk-cycle:nth-last-child(2) { --near: .93; }
+[data-take="4"] .mk-cycle:nth-last-child(3) { --near: .86; }
+[data-take="4"] .is-in .mk-cycle__media, [data-take="4"] .mk-cycle:first-child .mk-cycle__media { opacity: 1; transform: scale(var(--near)); }
+[data-take="4"] .mk-cycle:first-child .mk-cycle__media { box-shadow: 0 8px 24px rgba(16, 18, 20, .12); }
+[data-take="4"] .mk-cycle:not(:last-child) .mk-cycle__top { padding-right: calc(var(--pad) - var(--gap)); } /* "Highest" clear of the card on top */
+
+/* Mockup controls, not part of the design */
+.mk-takes { position: fixed; z-index: 60; left: 50%; bottom: 10px; display: flex; gap: 2px; padding: 4px; transform: translateX(-50%); border-radius: 10px; background: #101214; white-space: nowrap; }
+.mk-takes button { display: flex; gap: 6px; padding: 8px 12px; border: 0; border-radius: 7px; background: none; color: #fff; font: inherit; text-transform: inherit; cursor: pointer; }
+.mk-takes b { font-weight: 400; opacity: .6; }
+.mk-takes button:hover { background: rgba(255, 255, 255, .14); }
+.mk-takes button[aria-pressed="true"] { background: #fff; color: #101214; }
+.mk-takes button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+@media (max-width: 900px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
+
+.is-reset *, .is-reset *::after, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none !important; }

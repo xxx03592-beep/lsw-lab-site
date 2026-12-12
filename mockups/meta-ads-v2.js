@@ -18,6 +18,11 @@ const DAMP = 0.55;                  // < 1 lets each card overshoot a little and
 const PEEK = 25;                    // px of the project above / below left in view
 const SET_GAP = 96;                 // space between one project's cards and the next one's
 const NEIGHBOUR = 0.88;             // scale of the projects above and below
+// v2: four takes on the same idea, switched with the bar at the bottom or keys 1-4 (?v=2 opens the second)
+const TAKES = ['Line', 'Height = CTR', 'One strip', 'Stacked'];
+let take = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get('v'), 10) || 1, 1), TAKES.length);
+document.body.dataset.take = take;
+const OVERLAP = 0.2; // Stacked: share of a card the next one covers
 const pad = (n) => String(n).padStart(2, '0');
 const num = (text) => parseFloat(String(text).replace(/[^0-9.]/g, '')) || 0;
 
@@ -81,14 +86,18 @@ const fillEl = stage.querySelector('.mk-bar i');
 const rows = data.map((p, pi) => {
   const row = document.createElement('div');
   row.className = 'mk-row';
+  const peak = Math.max(...p.cycles.map((c) => num(c.ctr)));
   p.cycles.forEach((c, ci) => {
     const fig = document.createElement('figure');
     fig.className = `mk-cycle${c.best ? ' is-best' : ''}`;
+    fig.style.setProperty('--r', num(c.ctr) / peak); // height, as a share of the project's best CTR
+    fig.style.setProperty('--from', ci ? Math.min(num(p.cycles[ci - 1].ctr) / num(c.ctr), 1) : 0); // where the rise starts
     // v2: change from the cycle before
     const diff = ci ? num(c.ctr) - num(p.cycles[ci - 1].ctr) : 0;
     const d = p.avg === null ? null : num(c.ctr) - p.avg;
     fig.innerHTML = `
       <div class="mk-cycle__media">
+        <i class="mk-seg"></i>
         <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}</span>${c.best ? '<b>Highest</b>' : ''}</div>
         <div class="mk-cycle__over">
           <p class="mono">Link CTR</p>
@@ -109,7 +118,7 @@ const rows = data.map((p, pi) => {
     row.append(fig);
   });
   stack.append(row);
-  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], counted: false };
+  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], counted: false, texts: p.cycles.map((c) => c.ctr) };
 });
 
 // Layout: the cards fill the space under the header, less the slivers and set gaps,
@@ -119,16 +128,18 @@ function layout() {
   const root = document.body.style;
   const vw = document.documentElement.clientWidth; // without the scrollbar, like the stage
   const phone = vw <= 760;
-  const gap = phone ? 8 : 24;
+  const over = take === 4 ? OVERLAP : 0;
+  let gap = take >= 3 ? 0 : phone ? 8 : 24;
   const top = header.offsetHeight;
   const avail = innerHeight - top;
   const gutter = phone ? 16 : 112; // room for the vertical sponsor line (kept on the right too, so the row stays centred)
   const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16 * 1.2;
-  const wByW = (vw - 2 * gutter - 2 * gap) / 3;
+  const wByW = (vw - 2 * gutter - 2 * gap) / (3 - 2 * over);
   // never so tall that a project touches the next one at rest (24px between sets at least)
   const wByGap = (avail - 2 * PEEK - 48) * 9 / 16;
   const w = Math.floor(Math.min(wByH, wByW, wByGap));
   const h = w * 16 / 9;
+  gap -= Math.round(w * over);
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
   L = { h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
@@ -136,6 +147,7 @@ function layout() {
   const mid = top + avail / 2;
   const rowW = 3 * w + 2 * gap;
   root.setProperty('--card-w', `${w}px`);
+  root.setProperty('--gap', `${gap}px`);
   root.setProperty('--top', `${top}px`);
   root.setProperty('--peek', `${PEEK}px`);
   root.setProperty('--row-top', `${mid - h / 2}px`);
@@ -175,24 +187,50 @@ function countRow(r) {
   if (r.counted) return;
   r.counted = true;
   if (reduce) { r.cards.forEach((c) => c.classList.add('is-in', 'is-on', 'is-out')); return; }
-  const texts = r.nums.map((el) => el.textContent);
+  const run = r.run = {}; // a replay replaces this, which stops the run before it
+  const later = (fn, ms) => setTimeout(() => { if (r.run === run) fn(); }, ms);
   r.cards.forEach((card, k) => {
     const start = k * (COUNT + ARROW);
-    if (k) setTimeout(() => { r.cards[k - 1].classList.add('is-out'); card.classList.add('is-in'); }, start - ARROW);
-    setTimeout(() => {
+    later(() => { r.cards[k - 1]?.classList.add('is-out'); card.classList.add('is-in'); }, Math.max(0, start - ARROW));
+    later(() => {
       card.classList.add('is-on');
-      const from = k ? num(texts[k - 1]) : 0;
-      const to = num(texts[k]);
+      const from = k ? num(r.texts[k - 1]) : 0;
+      const to = num(r.texts[k]);
       const t0 = performance.now();
       const step = (now) => {
+        if (r.run !== run) return;
         const p = Math.min(Math.max((now - t0) / COUNT, 0), 1);
-        r.nums[k].textContent = texts[k].replace(/[0-9.]+/, (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(1));
+        r.nums[k].textContent = r.texts[k].replace(/[0-9.]+/, (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(1));
         if (p < 1) requestAnimationFrame(step);
       };
       step(t0);
     }, start);
   });
 }
+
+// Back to the start, without animating the way back, then play the project on screen
+function replay() {
+  stage.classList.add('is-reset');
+  rows.forEach((r) => { r.run = null; r.counted = false; r.cards.forEach((c) => c.classList.remove('is-in', 'is-on', 'is-out')); });
+  layout();
+  void stage.offsetWidth;
+  stage.classList.remove('is-reset');
+  kick();
+}
+
+const bar = document.createElement('div');
+bar.className = 'mk-takes mono';
+bar.innerHTML = TAKES.map((t, i) => `<button type="button" data-n="${i + 1}"><b>${i + 1}</b><span>${t}</span></button>`).join('') + '<button type="button" data-n="0">Replay</button>';
+document.body.append(bar);
+function pick(n) {
+  if (n) take = n;
+  document.body.dataset.take = take;
+  bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === take));
+  history.replaceState(null, '', `${location.pathname}?v=${take}`);
+  replay();
+}
+bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(+b.dataset.n); });
+addEventListener('keydown', (e) => { if (+e.key >= 1 && +e.key <= TAKES.length) pick(+e.key); });
 
 let active = -1;
 function setActive(i) {
@@ -257,7 +295,7 @@ function frame() {
   if (settled) { running = false; countRow(rows[active]); return; }
   requestAnimationFrame(frame);
 }
-kick();
+pick(take);
 // any scroll (wheel, touch and keys all scroll) or resize wakes the loop again
 addEventListener('scroll', kick, { passive: true });
 addEventListener('resize', kick);
