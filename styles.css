@@ -1004,3 +1004,16 @@ html[data-motion-off] .lf-ba { animation: none; }
 
 /* Motion off (motion.js button) */
 [data-motion-off] .lf-dots button::before { transition: none !important; }
+
+/* Home page motions (script.js adds .lf-focus / .is-in, never with motion off): headings come into focus like a lens,
+   their red and blue fringes closing up. Nothing changes once they have played */
+@keyframes lf-focus { from { opacity: 0; filter: blur(8px); transform: translateY(.3em) scaleY(1.12); text-shadow: 0 -.1em rgba(255, 40, 90, .55), 0 .1em rgba(40, 90, 255, .55); } }
+.lf-focus { opacity: 0; }
+.lf-focus.is-in { opacity: 1; animation: lf-focus 1s cubic-bezier(.22, .31, 0, 1); }
+/* The first headline is there from the first paint: only its fringes close up */
+@keyframes lf-fringe { from { transform: scaleY(1.06); text-shadow: 0 0 40px rgba(201, 196, 210, .9), 0 -.09em rgba(255, 40, 90, .5), 0 .09em rgba(40, 90, 255, .5); } }
+html:not([data-motion-off]) .lf-hero__title { animation: lf-fringe 1.2s cubic-bezier(.22, .31, 0, 1); }
+/* FAQ answers unfold instead of snapping open (browsers without ::details-content keep the snap) */
+html:not([data-motion-off]) .lf-faq { interpolate-size: allow-keywords; }
+html:not([data-motion-off]) .lf-faq details::details-content { block-size: 0; overflow: clip; transition: block-size .45s cubic-bezier(.22, .31, 0, 1), content-visibility .45s allow-discrete; }
+html:not([data-motion-off]) .lf-faq details[open]::details-content { block-size: auto; }

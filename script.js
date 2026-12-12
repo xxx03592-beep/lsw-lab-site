@@ -35,6 +35,59 @@ document.querySelectorAll('.section .container > *, .stat, .card, .play-step').f
   io.observe(el);
 });
 
+// Small motions shared with the Lookbook and Meta Ads pages (after exp.fiddle.digital). The resting page is unchanged
+if (!window.LF_MOTION_OFF) {
+  // calls fn once, the first time each element is properly in view
+  const onceSeen = (els, fn) => {
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { seen.unobserve(e.target); fn(e.target); }
+    }), { threshold: 0.4 });
+    els.forEach((el) => seen.observe(el));
+  };
+
+  // Headings come into focus like a lens: blurred, with colour fringes that close up (styles.css .lf-focus)
+  const heads = document.querySelectorAll('.lf-h2, .final-cta .huge, .wordmark');
+  heads.forEach((el) => el.classList.add('lf-focus'));
+  onceSeen(heads, (el) => el.classList.add('is-in'));
+
+  // Small mono labels decode, as the project names do on the other two pages (spaces stay, so the line never changes width)
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
+  onceSeen(document.querySelectorAll('.lf-sec__head > .lf-label, .lf-why2 > .lf-label, .lf-step > .lf-label, .lf-plan__head > .lf-label, #receipts .eyebrow'), (el) => {
+    const text = el.textContent, start = performance.now();
+    const run = (now) => {
+      const p = Math.min((now - start) / 600, 1);
+      el.textContent = [...text].map((c, i) => (i < p * text.length || /\s/.test(c) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+      if (p < 1) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  });
+
+  // Columns trail the scroll, each on its own spring (left tightest), overshoot a little and line up again
+  const PULL = [16, 14, 12, 10.5]; // spring rate per column
+  const MAX = 22;                  // px a column may trail
+  const cols = ['.lf-grid--2', '.lf-steps', '.lf-why2'].flatMap((s) => [...document.querySelectorAll(s)]).flatMap((group) =>
+    [...group.children].filter((el) => !el.matches('.lf-label')).map((el, k) => ({ el, w: PULL[k], x: 0, v: 0, near: false })));
+  const nearby = new IntersectionObserver((entries) => entries.forEach((e) => { cols.find((c) => c.el === e.target).near = e.isIntersecting; }), { rootMargin: '25%' });
+  cols.forEach((c) => nearby.observe(c.el));
+  let lastY = scrollY, lastT = 0, raf = 0;
+  const trail = (now) => {
+    const dt = Math.min((now - lastT) / 1000, 1 / 30);
+    const dy = scrollY - lastY;
+    lastT = now; lastY = scrollY;
+    let moving = dy !== 0;
+    cols.forEach((c) => {
+      if (!c.near) { if (c.x) { c.x = c.v = 0; c.el.style.translate = ''; } return; }
+      c.x = Math.max(-MAX, Math.min(MAX, c.x + dy * 0.16));
+      c.v += (-c.w * c.w * c.x - 1.2 * c.w * c.v) * dt;
+      c.x += c.v * dt;
+      if (Math.abs(c.x) < 0.1 && Math.abs(c.v) < 4) c.x = c.v = 0; else moving = true;
+      c.el.style.translate = c.x ? `0 ${c.x.toFixed(2)}px` : '';
+    });
+    raf = moving ? requestAnimationFrame(trail) : 0;
+  };
+  addEventListener('scroll', () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(trail); } }, { passive: true });
+}
+
 // Receipts: "Active, to" always names the current month, in Seoul (the HTML keeps a fixed one for when JavaScript is off)
 document.getElementById('receipts-month').textContent = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Seoul' }).replace(' ', '\u00a0');
 

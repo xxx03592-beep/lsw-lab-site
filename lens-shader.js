@@ -1,5 +1,5 @@
 // Full-screen "glass lens" pass shared by the Lookbook gallery (meta.js) and the
-// Meta Ad Creatives columns (lookbook.js): clean middle, barrel pull and refraction
+// Meta Ads stage (results-stage.js): clean middle, barrel pull and refraction
 // toward the screen edge, colour fringes. The canvas is transparent: the page's CSS
 // gradient shows behind the cards, and the gallery cards take on that gradient's
 // colour near the left and right edges.
@@ -18,7 +18,7 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform float uEnergy;
 uniform float uCalm; // half the centre card's width, in screen-width units
-uniform float uBend; // -1 pulls the picture in (gallery), +1 pushes it out so it curves away from the viewer
+uniform float uBend; // -1 pulls the picture in (gallery), 0 leaves it flat, +1 pushes it out so it curves away from the viewer
 uniform float uRimMode; // 0: lens along the whole screen edge, 1: top and bottom edges only
 uniform float uBand;    // depth of the glass band from the edge, in screen-height units
 uniform vec3 uBgL, uBgC, uBgR; // page background: left band, base, right band (--bg-l / --bg-base / --bg-r)
@@ -93,6 +93,10 @@ void main() {
   float edgeX = min(vUv.x, 1.0 - vUv.x);
   float tint = (1.0 - smoothstep(0.02, 0.26, edgeX)) * 0.6 * (1.0 - uRimMode);
   vec3 col = mix(scene, pageBg(vUv.x) * a, tint);
+  // Top and bottom rims (uRimMode 1): the picture lets the page behind show through instead, which is the same colour bleed
+  float bleed = mask * 0.3 * uRimMode;
+  col *= 1.0 - bleed;
+  a *= 1.0 - bleed;
   col += (noise(gl_FragCoord.xy + uTime) - 0.5) * 0.012 * (0.4 + mask) * a;
   gl_FragColor = vec4(col, a);
 }`;

@@ -63,6 +63,13 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-lens { position: absolute; left: 0; right: 0; z-index: 10; height: calc((var(--peek) + 40px) / 2); pointer-events: none; backdrop-filter: blur(5px) saturate(1.15); -webkit-backdrop-filter: blur(5px) saturate(1.15); }
 .mk-lens--bottom { bottom: 0; mask-image: linear-gradient(to top, #000 20%, transparent); -webkit-mask-image: linear-gradient(to top, #000 20%, transparent); }
 
+/* WebGL lens (results-stage.js): the canvas draws the photos while the projects move, and the sliver below at rest.
+   The cards keep their place, words and shadow; their own photo shows once the project is at rest in front (.is-flat) */
+.mk-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.mk:not(.mk-gl) .mk-canvas, .mk-gl .mk-lens { display: none; }
+.mk-gl .mk-cycle:not(.is-flat) :is(.mk-cycle__media, .mk-cycle__over) { background: none; }
+.mk-gl .mk-cycle:not(.is-flat) .mk-cycle__media > :is(picture, video), .mk-gl .mk-cycle:not(.is-flat) .mk-cycle__media::after { visibility: hidden; }
+
 /* Left: the Meta ad sponsor line (profile circle, @handle, Sponsored), vertical along the cards */
 .mk-vtitle {
   position: absolute; left: clamp(16px, 3vw, 44px); top: 50%; z-index: 20;

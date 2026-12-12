@@ -107,6 +107,151 @@ const rows = data.map((p, pi) => {
   return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], texts: p.cycles.map((c) => c.ctr), played: [], x: 0 }; // x = the cycle in front on phones
 });
 
+// The Lookbook's glass lens (lens-shader.js) over the photos: while the projects move they are drawn in WebGL on a canvas under
+// the cards, bent, split into colour fringes and bled into the page near the top and bottom edges, more the faster they go.
+// At rest the lens draws back to the sliver of the next project and the project in front is the plain page element again
+// (.is-flat), so it stays sharp and its video plays without WebGL. The canvas copies each photo's place from its card.
+// Without three.js or WebGL, or with motion off, the CSS lens in meta-results.css is used.
+const PHOTO_FRAG = `
+uniform sampler2D uTex;
+uniform float uHas;    // 0 until the picture has loaded
+uniform vec2 uSize;
+uniform vec2 uRadius;  // left, right corners, px (0 = that side is joined to the next photo)
+uniform vec2 uFit;     // object-fit: cover
+uniform float uSlide;  // 0 in front, 1 a project below, -1 above
+uniform float uDark;
+uniform vec2 uShade;   // the dark fade behind the CTR: its height (share of the photo), its strength
+uniform float uAlpha;
+varying vec2 vUv;
+void main() {
+  vec2 p = (vUv - 0.5) * uSize;
+  vec2 b = uSize * 0.5;
+  float r = p.x < 0.0 ? uRadius.x : uRadius.y;
+  vec2 q = abs(p) - b + r;
+  float d = r < 0.5 ? abs(p.y) - b.y : length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  float edge = 1.0 - smoothstep(-1.0, 0.0, d);
+  // like the Lookbook's cards, the picture is zoomed up to 1.2x away from the middle and slides against the scroll
+  vec2 uv = (vUv - 0.5) * uFit / (1.0 + 0.2 * abs(uSlide)) + 0.5 - vec2(0.0, uSlide * 0.07 * uFit.y);
+  vec3 c = mix(vec3(0.725, 0.702, 0.753), texture2D(uTex, uv).rgb, uHas) * (1.0 - uDark);
+  c = mix(c, vec3(0.063, 0.071, 0.078), clamp(1.0 - vUv.y / uShade.x, 0.0, 1.0) * 0.82 * uShade.y);
+  gl_FragColor = vec4(c, edge * uAlpha);
+}`;
+let energy = 0; // 0..1, how strong the lens is right now
+const gl = initGL();
+function initGL() {
+  if (reduce || !window.THREE || typeof LENS_FRAG === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'mk-canvas';
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true }); } catch (err) { return null; }
+  const dpr = Math.min(devicePixelRatio, 2);
+  renderer.setPixelRatio(dpr);
+  stage.prepend(canvas);
+  document.body.classList.add('mk-gl');
+  // context lost (a phone short of memory): back to the plain cards
+  canvas.addEventListener('webglcontextlost', () => { document.body.classList.remove('mk-gl'); canvas.remove(); });
+  const target = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
+  const lens = new THREE.ShaderMaterial({
+    vertexShader: LENS_VERT, fragmentShader: LENS_FRAG, depthTest: false,
+    uniforms: {
+      tScene: { value: target.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uEnergy: { value: 0 },
+      uCalm: { value: 0.12 }, uBend: { value: 0 }, uRimMode: { value: 1 }, uBand: { value: 0 },
+      uBgL: { value: new THREE.Color() }, uBgC: { value: new THREE.Color() }, uBgR: { value: new THREE.Color() },
+    },
+  });
+  const post = new THREE.Scene();
+  post.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lens));
+  const scene = new THREE.Scene();
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const newTexture = (el) => {
+    const t = new THREE.Texture(el);
+    t.magFilter = THREE.LinearFilter;
+    return t;
+  };
+  const photos = rows.flatMap((r, ri) => r.cards.map((card, k) => {
+    const mesh = new THREE.Mesh(plane, new THREE.ShaderMaterial({
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: PHOTO_FRAG, transparent: true, depthTest: false,
+      uniforms: {
+        uTex: { value: null }, uHas: { value: 0 }, uSize: { value: new THREE.Vector2() }, uRadius: { value: new THREE.Vector2() },
+        uFit: { value: new THREE.Vector2(1, 1) }, uSlide: { value: 0 }, uDark: { value: 0 }, uShade: { value: new THREE.Vector2(1, 0) }, uAlpha: { value: 1 },
+      },
+    }));
+    mesh.renderOrder = card.classList.contains('is-best') ? 1 : 0;
+    scene.add(mesh);
+    const video = card.querySelector('video');
+    const img = video ? Object.assign(new Image(), { src: video.poster }) : card.querySelector('img');
+    const ph = { ri, k, card, mesh, box: card.firstElementChild, over: card.querySelector('.mk-cycle__over'), video, dark: 1, still: null, film: null };
+    const ready = () => { // also when srcset swaps in a larger copy
+      ph.still?.dispose();
+      ph.still = newTexture(img);
+      ph.still.needsUpdate = true;
+      renderer.initTexture(ph.still); // uploaded now, not in the middle of the first move
+      kick();
+    };
+    if (img) { img.addEventListener('load', ready); if (img.complete && img.naturalWidth) queueMicrotask(ready); }
+    if (video) { ph.film = newTexture(video); ph.film.minFilter = THREE.LinearFilter; ph.film.generateMipmaps = false; }
+    return ph;
+  }));
+  return { renderer, target, lens, post, scene, photos, dpr, camera: new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1), w: 0, h: 0 };
+}
+function sizeGL() {
+  if (!gl) return;
+  const w = gl.w = stage.clientWidth, h = gl.h = stage.clientHeight;
+  gl.renderer.setSize(w, h, false);
+  gl.target.setSize(Math.round(w * gl.dpr), Math.round(h * gl.dpr));
+  gl.lens.uniforms.uRes.value.set(w, h);
+  gl.lens.uniforms.uCalm.value = (L.w / 2 + 4) / w;
+  Object.assign(gl.camera, { right: w, top: h });
+  gl.camera.updateProjectionMatrix();
+}
+function drawGL(front, flat) {
+  const { renderer, lens, photos, h } = gl;
+  photos.forEach((ph) => {
+    const { card, mesh, video } = ph;
+    const c = last.get(card) || { hidden: true };
+    const plain = flat && ph.ri === front;
+    card.classList.toggle('is-flat', plain);
+    const dark = card.classList.contains('is-in') ? 0 : swipe ? 0.35 : 0.72; // photos still to come (meta-results.css ::after)
+    ph.dark = plain || c.hidden ? dark : ph.dark + (dark - ph.dark) * 0.3;
+    mesh.visible = !plain && !c.hidden;
+    if (!mesh.visible) return;
+    const b = ph.box.getBoundingClientRect();
+    const u = mesh.material.uniforms;
+    mesh.position.set(b.left + b.width / 2, h - b.top - b.height / 2, 0);
+    mesh.scale.set(b.width, b.height, 1);
+    u.uSize.value.set(b.width, b.height);
+    const cs = getComputedStyle(ph.box);
+    u.uRadius.value.set(parseFloat(cs.borderTopLeftRadius), parseFloat(cs.borderTopRightRadius));
+    const film = video && video.readyState >= 2 && video.currentTime > 0;
+    const tex = film ? ph.film : ph.still;
+    if (film) tex.needsUpdate = true;
+    u.uTex.value = tex;
+    u.uHas.value = tex ? 1 : 0;
+    if (tex) {
+      const a = film ? video.videoWidth / video.videoHeight : tex.image.naturalWidth / tex.image.naturalHeight;
+      const fit = a / (ph.box.offsetWidth / ph.box.offsetHeight);
+      u.uFit.value.set(Math.min(1, 1 / fit), Math.min(1, fit));
+    }
+    const slide = Math.max(-1, Math.min(1, ph.ri - pos[ph.k]));
+    u.uSlide.value = slide;
+    u.uDark.value = ph.dark * (1 - 0.75 * Math.abs(slide)); // lighter away from the middle, so the sliver's colours show through the lens
+    u.uShade.value.set(ph.over.offsetHeight / ph.box.offsetHeight, +c.text);
+    u.uAlpha.value = +c.op;
+  });
+  const rest = (PEEK + 10) / h; // at rest only the sliver below is under the lens
+  lens.uniforms.uBand.value = rest + (0.34 - rest) * energy;
+  lens.uniforms.uBend.value = -0.75 * energy;
+  lens.uniforms.uEnergy.value = Math.max(energy, 0.4);
+  lens.uniforms.uTime.value = performance.now() / 1000;
+  renderer.setRenderTarget(gl.target);
+  renderer.setClearColor(0x000000, 0);
+  renderer.clear();
+  renderer.render(gl.scene, gl.camera);
+  renderer.setRenderTarget(null);
+  renderer.render(gl.post, gl.camera);
+}
+
 // Layout: the strip fills the space under the header, less the slivers and set gaps,
 // unless the width runs out first (three photos plus side gutters)
 let L = { h: 0, rowGap: 0, maxLag: 0 };
@@ -158,6 +303,7 @@ function layout() {
   root.setProperty('--row-w', `${rowW}px`);
   rows.forEach((r) => { r.row.style.top = `${mid}px`; r.row.style.left = swipe ? '' : `${Math.floor((vw - rowW) / 2)}px`; placeRow(r); });
   spacer.style.height = `${N * innerHeight}px`;
+  sizeGL();
 }
 layout();
 addEventListener('resize', layout);
@@ -266,7 +412,15 @@ function frame() {
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
 
-  if (settled) { running = false; playRow(rows[active]); return; }
+  if (settled) playRow(rows[active]);
+  if (gl) {
+    // the lens comes up with the speed (about 0.2 screens a frame at most) and draws back once the cards have stopped
+    const raw = Math.pow(Math.min(Math.max(...vel.map(Math.abs)) / 0.18, 1), 0.75);
+    energy += (raw - energy) * (raw > energy ? 0.35 : 0.15);
+    if (settled && energy < 0.01) energy = 0;
+    drawGL(active, settled && !energy);
+  }
+  if (settled && !energy) { running = false; return; }
   requestAnimationFrame(frame);
 }
 kick();
