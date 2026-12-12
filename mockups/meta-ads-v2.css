@@ -52,10 +52,10 @@ body:not([data-take="1"]) :is(.mk-out, .mk-in) { display: none; }
 [data-take="3"] .mk-seg { display: block; position: absolute; z-index: 2; top: 12px; left: 4px; right: 4px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; opacity: var(--text, 1); }
 [data-take="3"] .mk-cycle:first-child .mk-seg { left: 16px; }
 [data-take="3"] .mk-cycle:last-child .mk-seg { right: 16px; }
-[data-take="3"] .mk-seg::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s linear; }
+[data-take="3"] .mk-seg::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .43s linear; }
 [data-take="3"] .is-in .mk-seg::after { transform: none; }
 [data-take="3"] .mk-cycle__top { padding-top: 28px; }
-[data-take="3"] .mk-cycle__media::after { content: ""; position: absolute; inset: 0; background: rgba(16, 18, 20, .72); transition: opacity .35s ease; pointer-events: none; } /* frames still to come stay dark */
+[data-take="3"] .mk-cycle__media::after { content: ""; position: absolute; inset: 0; background: rgba(16, 18, 20, .72); transition: opacity .15s ease-out; pointer-events: none; } /* frames still to come stay dark */
 [data-take="3"] .is-in .mk-cycle__media::after { opacity: 0; }
 
 /* ---- Take 4, Stacked: each cycle is dealt from the one before and lands on top of it ---- */

@@ -187,11 +187,11 @@ function scramble(el, text, ms) {
 
 // v2: the first time a project comes to rest its cycles play in order: the first CTR counts up from 0, an arrow runs
 // to the next card, and that CTR counts on from the value before it
-const COUNT = 450, ARROW = 280; // ms: one count, one arrow (matches meta-ads-v2.css)
 function countRow(r) {
   if (r.counted) return;
   r.counted = true;
   if (reduce) { r.cards.forEach((c) => c.classList.add('is-in', 'is-on', 'is-out')); return; }
+  const [COUNT, ARROW] = take === 3 ? [300, 130] : [450, 280]; // ms: one count, one arrow (matches meta-ads-v2.css); One strip runs faster
   const run = r.run = {}; // a replay replaces this, which stops the run before it
   const later = (fn, ms) => setTimeout(() => { if (r.run === run) fn(); }, ms);
   r.cards.forEach((card, k) => {
