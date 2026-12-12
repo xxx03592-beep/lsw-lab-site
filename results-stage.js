@@ -1,5 +1,5 @@
 // Meta Ads page: the Results section as a pinned stage, one client project per screen with its
-// three cycles side by side (designed in mockups/meta-ads-v1). The HTML in #results stays the source:
+// three cycles joined into one strip (designed in mockups/meta-ads-v1, then v2 take 3). The HTML in #results stays the source:
 // this script reads it (media, CTR, highest cycle, account average) and builds the stage from it,
 // while #results itself stays in the page, visually hidden, for search engines and screen readers.
 // One wheel tick, swipe or arrow key moves one project. Each card follows on its own spring (left first),
@@ -23,9 +23,9 @@ const num = (text) => parseFloat(String(text).replace(/[^0-9.]/g, '')) || 0;
 const data = projects.map((p) => {
   const avgText = p.querySelector('.lf-results__foot strong')?.textContent || '';
   return {
-    // the account average, unless it is still a [ ] placeholder (then no "vs avg" line: it would be made up)
-    avg: avgText.includes('[') ? null : num(avgText),
-    // brand = first item of the project's meta line ("YAR · [Category] · …"); "[Brand]" until it is filled in
+    // the account average, when the page has one (otherwise no "vs avg" line: it would be made up)
+    avg: avgText ? num(avgText) : null,
+    // brand = first item of the project's meta line ("YÄR", or "YÄR · Jewelry"); "[Brand]" until it is filled in
     brand: (p.querySelector('.lf-results__meta .lf-label')?.textContent.split('·')[0] || '').trim() || '[Brand]',
     logo: p.dataset.logo, // square profile picture, white background
     cycles: [...p.querySelectorAll('.lf-cycle')].map((c) => ({
@@ -80,15 +80,20 @@ const rows = data.map((p, pi) => {
   const row = document.createElement('div');
   row.className = 'mk-row';
   p.cycles.forEach((c, ci) => {
+    const diff = ci ? num(c.ctr) - num(p.cycles[ci - 1].ctr) : 0; // change from the cycle before
     const fig = document.createElement('figure');
     fig.className = `mk-cycle${c.best ? ' is-best' : ''}`;
     const d = p.avg === null ? null : num(c.ctr) - p.avg;
     fig.innerHTML = `
       <div class="mk-cycle__media">
+        <i class="mk-seg"></i>
         <div class="mk-cycle__top mono"><span>Cycle ${pad(ci + 1)}</span>${c.best ? '<b>Highest</b>' : ''}</div>
         <div class="mk-cycle__over">
           <p class="mono">Link CTR</p>
-          <p class="mk-cycle__num">${c.ctr}</p>
+          <div class="mk-ctr">
+            <p class="mk-cycle__num">${c.ctr}</p>
+            ${ci ? `<span class="mk-diff">${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}</span>` : ''}
+          </div>
           ${d === null ? '' : `<p class="mono mk-cycle__vs">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p vs avg</p>`}
         </div>
       </div>`;
@@ -101,33 +106,36 @@ const rows = data.map((p, pi) => {
     row.append(fig);
   });
   stack.append(row);
-  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], counted: false };
+  return { row, cards: [...row.children], nums: [...row.querySelectorAll('.mk-cycle__num')], texts: p.cycles.map((c) => c.ctr), played: false };
 });
 
-// Layout: the cards fill the space under the header, less the slivers and set gaps,
-// unless the width runs out first (three cards plus side gutters)
+// Layout: the strip fills the space under the header, less the slivers and set gaps,
+// unless the width runs out first (three photos plus side gutters)
 let L = { h: 0, rowGap: 0, maxLag: 0 };
 function layout() {
   const root = document.body.style;
   const vw = document.documentElement.clientWidth; // without the scrollbar, like the stage
   const phone = vw <= 760;
-  const gap = phone ? 8 : 24;
   const top = header.offsetHeight;
   const avail = innerHeight - top;
-  const gutter = phone ? 16 : 112; // room for the vertical sponsor line (kept on the right too, so the row stays centred)
+  const gutter = phone ? 16 : 112; // room for the vertical sponsor line (kept on the right too, so the strip stays centred)
   const wByH = (avail - 2 * (PEEK + SET_GAP)) * 9 / 16 * 1.2;
-  const wByW = (vw - 2 * gutter - 2 * gap) / 3;
+  const wByW = (vw - 2 * gutter) / 3;
   // never so tall that a project touches the next one at rest (24px between sets at least)
   const wByGap = (avail - 2 * PEEK - 48) * 9 / 16;
-  const w = Math.floor(Math.min(wByH, wByW, wByGap));
-  const h = w * 16 / 9;
+  const base = Math.floor(Math.min(wByH, wByW, wByGap));
+  // from that 9:16 size: 20% larger, each side as far as the screen allows (the photo crops a little when one
+  // side runs out first), then 5% back
+  const w = Math.floor(Math.min(base * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3) * 0.95);
+  const h = Math.floor(Math.min(base * 16 / 9 * 1.2, avail - 2 * PEEK - 48) * 0.95);
   // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
   L = { h, rowGap: avail / 2 + (NEIGHBOUR * h) / 2 - PEEK };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
   L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
   const mid = top + avail / 2;
-  const rowW = 3 * w + 2 * gap;
+  const rowW = 3 * w;
   root.setProperty('--card-w', `${w}px`);
+  root.setProperty('--card-h', `${h}px`);
   root.setProperty('--top', `${top}px`);
   root.setProperty('--peek', `${PEEK}px`);
   root.setProperty('--row-top', `${mid - h / 2}px`);
@@ -160,20 +168,28 @@ function scramble(el, text, ms) {
   requestAnimationFrame(step);
 }
 
-// CTR counts up the first time its project arrives, left card first; the text keeps its [ ] and %
-function countRow(r) {
-  if (r.counted || reduce) return;
-  r.counted = true;
-  r.nums.forEach((el, k) => {
-    const text = el.textContent;
-    const to = num(text);
-    const t0 = performance.now() + k * 140;
-    const step = (now) => {
-      const p = Math.min(Math.max((now - t0) / 800, 0), 1);
-      el.textContent = text.replace(/[0-9.]+/, (to * (1 - Math.pow(1 - p, 3))).toFixed(1));
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+// The first time a project comes to rest its cycles play in order: a photo lights up, its bar fills and its CTR
+// counts on from the one before it (the first from 0); then the next. The text keeps its [ ] and %
+const COUNT = 300, PAUSE = 130; // ms: one count, then the next photo lights up this long before its own count
+function playRow(r) {
+  if (r.played) return;
+  r.played = true;
+  if (reduce) { r.cards.forEach((c) => c.classList.add('is-in', 'is-on')); return; }
+  r.cards.forEach((card, k) => {
+    const start = k * (COUNT + PAUSE);
+    setTimeout(() => card.classList.add('is-in'), Math.max(0, start - PAUSE));
+    setTimeout(() => {
+      card.classList.add('is-on');
+      const from = k ? num(r.texts[k - 1]) : 0;
+      const to = num(r.texts[k]);
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(Math.max((now - t0) / COUNT, 0), 1);
+        r.nums[k].textContent = r.texts[k].replace(/[0-9.]+/, (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(1));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      step(t0);
+    }, start);
   });
 }
 
@@ -190,10 +206,9 @@ function setActive(i) {
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => {
     if (k === i) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
   }));
-  countRow(rows[i]);
 }
 
-const pos = [0, 1, 2].map(() => scrollY / innerHeight);
+const pos = [0, 1, 2].map(() => scrollY / innerHeight || 0);
 const vel = [0, 0, 0];
 const last = new WeakMap(); // what each card was last given, so unchanged styles are not written again
 let running = false;
@@ -212,6 +227,7 @@ function apply(c, tf, op, hidden, text, lens) {
 }
 
 function frame() {
+  if (!innerHeight) { running = false; return; } // a window with no size yet: its first resize starts the loop again
   const target = scrollY / innerHeight;
   pos.forEach((p, k) => {
     if (reduce) { pos[k] = target; vel[k] = 0; return; }
@@ -237,7 +253,7 @@ function frame() {
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
   footEl.classList.toggle('is-shown', settled); // project line only once every card has stopped
 
-  if (settled) { running = false; return; }
+  if (settled) { running = false; playRow(rows[active]); return; }
   requestAnimationFrame(frame);
 }
 kick();
