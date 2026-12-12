@@ -39,6 +39,8 @@ body:not([data-take="1"]) :is(.mk-out, .mk-in) { display: none; }
 
 /* ---- Take 3, One strip: three frames of one story, joined, with Stories-style bars filling in order ---- */
 .mk-seg { display: none; }
+[data-take="3"] .mk-cycle:first-child { transform-origin: 150% 50%; } /* outer frames shrink toward the strip's centre, so the neighbours stay joined too */
+[data-take="3"] .mk-cycle:last-child { transform-origin: -50% 50%; }
 @media (min-width: 761px) {
   [data-take="3"] .mk-foot { margin-top: 5px; } /* fits the 24px left above the next project */
   [data-take="3"] .mk-progress { bottom: 16px; } /* clear of the larger strip */
