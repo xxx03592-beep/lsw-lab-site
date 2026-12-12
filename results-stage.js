@@ -4,7 +4,8 @@
 // while #results itself stays in the page, visually hidden, for search engines and screen readers.
 // One wheel tick, swipe or arrow key moves one project. Each card follows on its own spring (left first),
 // so a moving row stretches a little, overshoots and settles. The next project shows a sliver below; the one above fades out.
-// Upright phones (body.mk-swipe): one cycle at a time, swiped sideways, with the next one showing at the right edge.
+// Upright phones (body.mk-swipe): one cycle at a time, swiped sideways, with the next one showing at the right edge;
+// no sliver of the next project below, the quote button is there instead.
 (() => {
 const section = document.getElementById('results');
 const projects = [...section.querySelectorAll('.lf-project')];
@@ -240,7 +241,7 @@ function drawGL(front, flat) {
     u.uShade.value.set(ph.over.offsetHeight / ph.box.offsetHeight, +c.text);
     u.uAlpha.value = +c.op;
   });
-  const rest = (PEEK + 10) / h; // at rest only the sliver below is under the lens
+  const rest = (L.peek + 10) / h; // at rest only the sliver below is under the lens
   lens.uniforms.uBand.value = rest + (0.34 - rest) * energy;
   lens.uniforms.uBend.value = -0.75 * energy;
   lens.uniforms.uEnergy.value = Math.max(energy, 0.4);
@@ -255,7 +256,7 @@ function drawGL(front, flat) {
 
 // Layout: the strip fills the space under the header, less the slivers and set gaps,
 // unless the width runs out first (three photos plus side gutters)
-let L = { h: 0, rowGap: 0, maxLag: 0 };
+let L = { h: 0, rowGap: 0, maxLag: 0, peek: PEEK };
 let swipe = false;                   // phone layout: one cycle at a time
 const EDGE = 16, CARD_GAP = 10;      // phone: side margin, space between two cycles
 // Phone: where the row sits with its cycle r.x in front (the last one ends at the right margin)
@@ -288,10 +289,11 @@ function layout() {
     w = Math.floor(Math.min(vw * 0.8, h * 0.62)); // short screens crop the photo a little
   }
   // the photo sits in the middle of the space under the header; on phones sponsor line, photo and progress are centred as one,
-  // between the logo and the sliver below, and stay clear of the quote button
-  const mid = Math.round(swipe ? Math.min((top - 20 + innerHeight - PEEK + LINE - 32) / 2, floor - 32 - h / 2) : top + avail / 2);
-  // the neighbour (scaled) has its near edge exactly PEEK px inside the screen
-  L = { w, h, rowGap: innerHeight - PEEK - mid + (NEIGHBOUR * h) / 2 };
+  // between the logo and the quote button
+  const mid = Math.round(swipe ? (top - 20 + floor + LINE - 32) / 2 : top + avail / 2);
+  // the neighbour (scaled) has its near edge exactly this many px inside the screen (phones: just outside it)
+  const peek = swipe ? 0 : PEEK;
+  L = { w, h, peek, rowGap: innerHeight - peek - mid + (NEIGHBOUR * h) / 2 };
   // cards of one column move together, so cap the stretch to the space between them, less 8px
   L.maxLag = Math.max(0, (L.rowGap - (h * (1 + NEIGHBOUR)) / 2 - 8) / h);
   // whole pixels, with an even height: a half pixel lets the card's background show as a line along the photo's edge
@@ -362,7 +364,6 @@ let active = -1;
 function setActive(i) {
   if (i === active) return;
   active = i;
-  document.body.classList.toggle('mk-last', i === N - 1); // phones show the quote button on the last project
   logoEls.forEach((el, k) => el.classList.toggle('is-shown', k === i));
   scramble(handleEl, `@${data[i].brand}`, 300);
   countEl.textContent = pad(i + 1);
