@@ -35,6 +35,11 @@ document.querySelectorAll('.section .container > *, .stat, .card, .play-step').f
   io.observe(el);
 });
 
+// Receipts: the figures appear one by one once most of the box is in view (styles.css .adrow.is-seen)
+document.querySelectorAll('.adrow').forEach((el) => {
+  new IntersectionObserver(([e], o) => e.isIntersecting && (el.classList.add('is-seen'), o.disconnect()), { threshold: 0.6 }).observe(el);
+});
+
 // Background tint follows scroll: blends between palette stops from top to bottom of the page
 // Page background (styles.css --page-bg) at the top, middle and bottom of the page:
 // base, then the left / right / top / bottom edge colours. The first stop is sampled from the reference.
