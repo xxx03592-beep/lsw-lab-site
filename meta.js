@@ -13,8 +13,10 @@ if (!embedded) {
   });
 }
 
-// Cards from site-data.js: one per project; its images open in the viewer
-const ADS = LOOKBOOK_SETS.map((set) => ({ cat: set.brand.toLowerCase(), label: set.brand, title: set.title, count: set.images.length, images: set.images, cover: set.cover }));
+// Cards from site-data.js: one per project; its images open in the viewer.
+// The row loops, so it starts at Identity (centre on load) with its site-data.js neighbours, F.F and Mood, either side
+const first = LOOKBOOK_SETS.findIndex((set) => set.title === 'Identity');
+const ADS = [...LOOKBOOK_SETS.slice(first), ...LOOKBOOK_SETS.slice(0, first)].map((set) => ({ cat: set.brand.toLowerCase(), label: set.brand, title: set.title, count: set.images.length, images: set.images, cover: set.cover }));
 
 const track = document.getElementById('mc-track');
 const titleEl = document.getElementById('mc-title');
