@@ -1,4 +1,4 @@
-/* Mockup v3: ten ways to mark the cycle with the highest CTR, on top of the live page's own files.
+/* Mockup v3: thirteen ways to mark the cycle with the highest CTR, on top of the live page's own files.
    Each mark plays once the row's last CTR has finished counting (.is-on on the last card + .4s) */
 .mk { --pencil: #ff3b26; }
 
@@ -76,14 +76,14 @@
 .mk-g__num b { font-weight: 400; }
 .mk-g__num span { font-size: 18px; letter-spacing: -.01em; }
 .is-best .mk-g__num { font-size: calc(var(--gn) * 1.35); }
-:is([data-pick="9"], [data-pick="10"]) .mk-cycle { transition: width .25s ease; }
-:is([data-pick="9"], [data-pick="10"]) .mk-cycle__media { transition: height .25s ease; }
-:is([data-pick="9"], [data-pick="10"]) .mk-g { transition: height .25s ease; }
-:is([data-pick="9"], [data-pick="10"]) .mk-cycle__over { display: none; }
-:is([data-pick="9"], [data-pick="10"]) .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle { width: var(--pw); transition: width .45s cubic-bezier(.2, .9, .25, 1); }
-:is([data-pick="9"], [data-pick="10"]) .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media { height: var(--ph); transition: height .45s cubic-bezier(.2, .9, .25, 1); }
-:is([data-pick="9"], [data-pick="10"]) .mk-row:has(.is-in):not(:has(.is-lens)) .mk-g { visibility: visible; height: var(--g); transition: height .45s cubic-bezier(.2, .9, .25, 1); }
-:is([data-pick="9"], [data-pick="10"]) .mk-foot { left: calc(var(--row-left) + var(--card-w) * .18); }
+[data-graph] .mk-cycle { transition: width .25s ease; }
+[data-graph] .mk-cycle__media { transition: height .25s ease; }
+[data-graph] .mk-g { transition: height .25s ease; }
+[data-graph] .mk-cycle__over { display: none; }
+[data-graph] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle { width: var(--pw); transition: width .45s cubic-bezier(.2, .9, .25, 1); }
+[data-graph] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media { height: var(--ph); transition: height .45s cubic-bezier(.2, .9, .25, 1); }
+[data-graph] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-g { visibility: visible; height: var(--g); transition: height .45s cubic-bezier(.2, .9, .25, 1); }
+[data-graph] .mk-foot { left: calc(var(--row-left) + var(--card-w) * .18); }
 
 /* 9 Line: one line runs from photo to photo, each point standing over its own photo */
 [data-pick="9"] .mk-g { --plot: calc(var(--g) - var(--head) - 14px); --at: calc(14px + var(--y) * var(--plot)); }
@@ -118,8 +118,8 @@
 @media (max-width: 760px) {
   .mk { --g: 92px; --ph: var(--card-h); --pw: var(--card-w); --gn: 18px; --head: 38px; }
   .mk-g__num span { font-size: 11px; }
-  :is([data-pick="9"], [data-pick="10"]) .mk-foot { left: var(--row-left); top: calc(var(--row-bottom) + var(--g) / 2); }
-  :is([data-pick="9"], [data-pick="10"]) .mk-vtitle { top: calc(var(--row-top) - var(--g) / 2); }
+  [data-graph] .mk-foot { left: var(--row-left); top: calc(var(--row-bottom) + var(--g) / 2); }
+  [data-graph] .mk-vtitle { top: calc(var(--row-top) - var(--g) / 2); }
   [data-pick="9"] .mk-g__num { bottom: calc(var(--at) + 10px); }
   [data-pick="9"] .mk-g__num span { margin-left: 3px; bottom: 2px; }
   [data-pick="9"] .mk-g i { bottom: calc(var(--at) - 4px); width: 8px; height: 8px; margin-left: -4px; }
@@ -129,7 +129,71 @@
   [data-pick="10"] .mk-g__num span { margin-left: 4px; }
 }
 @media (max-width: 760px) and (max-height: 740px) {
-  :is([data-pick="9"], [data-pick="10"]) .mk-progress { top: calc(var(--row-bottom) + var(--g) / 2); }
+  [data-graph] .mk-progress { top: calc(var(--row-bottom) + var(--g) / 2); }
+}
+
+/* 11 and 12 sit under the photos */
+:is([data-pick="11"], [data-pick="12"]) .mk-cycle { display: flex; flex-direction: column-reverse; }
+:is([data-pick="11"], [data-pick="12"]) .mk-g svg, :is([data-pick="11"], [data-pick="12"]) .mk-g i { display: none; }
+:is([data-pick="11"], [data-pick="12"]) .mk-g__num { opacity: 0; }
+:is([data-pick="11"], [data-pick="12"]) .is-on .mk-g__num { opacity: 1; transition: opacity .2s ease; }
+.mk-g__dots, .mk-g__per, .mk-g__sky { display: none; }
+
+/* 11 Clicks: the CTR as clicks in 1,000 views, one dot each; the winner's dots are solid */
+[data-pick="11"] .mk-g__label, [data-pick="11"] .mk-g__num span { display: none; }
+[data-pick="11"] .mk-g__num { left: 2px; top: 14px; font-size: var(--gn); }
+[data-pick="11"] .mk-g__per { display: block; position: absolute; right: 24px; top: 26px; margin: 0; color: var(--ink-55); }
+[data-pick="11"] .mk-g__dots { --dot: calc(var(--g) * .13); position: absolute; left: 2px; right: 24px; bottom: 6px; height: calc(var(--dot) * 3 + 16px); display: grid; grid-template-columns: repeat(8, var(--dot)); grid-auto-rows: var(--dot); row-gap: 8px; justify-content: space-between; }
+.mk-g__dots em { border-radius: 50%; background: rgba(16, 18, 20, .34); transform: scale(0); }
+.is-best .mk-g__dots em { background: var(--ink); }
+.mk-g__dots em.is-lost { background: none; border: 1.5px solid rgba(16, 18, 20, .5); }
+[data-pick="11"] .is-on .mk-g__dots em { animation: mk-dot .22s cubic-bezier(.3, 1.6, .5, 1) calc(var(--d) * 14ms) forwards; }
+@keyframes mk-dot { to { transform: none; } }
+
+/* 12 Growing: the higher the CTR, the bigger its number */
+[data-pick="12"] .mk-g__num { left: 0; bottom: 4px; font-size: calc(var(--g) * (.2 + .52 * var(--y))); line-height: .8; letter-spacing: -.05em; color: var(--ink-55); }
+[data-pick="12"] .is-best .mk-g__num { color: var(--ink); }
+[data-pick="12"] .mk-g__num span { margin-left: 10px; }
+[data-pick="12"] .mk-g__label { left: 2px; top: 14px; color: var(--ink-55); }
+[data-pick="12"] .mk-cycle:not(:first-child) .mk-g__label { display: none; }
+
+/* 13 Skyline: the strip's own top edge is the graph; photos keep their size and the numbers stand on the edge */
+.mk { --sky: calc(var(--card-h) * .26); --over: 76px; }
+[data-pick="13"] .mk-cycle__over, [data-pick="13"] .mk-seg, [data-pick="13"] .mk-g i { display: none; }
+[data-pick="13"] .mk-g svg { display: none; }
+[data-pick="13"] .mk-cycle__top { top: auto; bottom: 0; padding: 40px 16px 14px; background: linear-gradient(to top, rgba(16, 18, 20, .55), rgba(16, 18, 20, 0)); }
+[data-pick="13"] .mk-cycle__media { clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 0 100%); transition: clip-path .25s ease; }
+[data-pick="13"] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media { clip-path: polygon(0 calc(var(--over) + (1 - var(--yl)) * var(--sky)), 50% calc(var(--over) + (1 - var(--y)) * var(--sky)), 100% calc(var(--over) + (1 - var(--yr)) * var(--sky)), 100% 100%, 0 100%); transition: clip-path .5s cubic-bezier(.2, .9, .25, 1); }
+[data-pick="13"] .mk-cycle__media > :is(picture, video) { transition: transform .25s ease; }
+[data-pick="13"] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media > :is(picture, video) { transform: translateY(calc((var(--over) + (1 - max(var(--yl), var(--y), var(--yr))) * var(--sky)) * .75)); transition: transform .5s cubic-bezier(.2, .9, .25, 1); } /* slide down, so the edge cuts less off the top of the picture */
+[data-pick="13"] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-g { z-index: 1; visibility: visible; }
+[data-pick="13"] .mk-g .mk-g__sky { display: block; left: 0; top: var(--over); width: 100%; height: var(--sky); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; clip-path: inset(-10px 100% -10px 0); }
+.mk-g__sky path { vector-effect: non-scaling-stroke; }
+[data-pick="13"] .is-in .mk-g__sky { animation: mk-line .43s linear forwards; }
+[data-pick="13"] .mk-g__num { left: 50%; top: calc(var(--over) + (1 - var(--y)) * var(--sky) - 12px); transform: translate(-50%, -100%); opacity: 0; }
+[data-pick="13"] .mk-g__num span { position: absolute; left: 100%; bottom: 4px; margin-left: 8px; }
+[data-pick="13"] .is-on .mk-g__num { opacity: 1; transition: opacity .2s ease; }
+[data-pick="13"] .mk-g__label { left: 0; top: 0; color: var(--ink-55); }
+[data-pick="13"] .mk-cycle:not(:first-child) .mk-g__label { display: none; }
+@media (max-width: 760px) {
+  [data-pick="11"] .mk-g__num { top: 10px; }
+  [data-pick="11"] .mk-g__per { right: 8px; top: 15px; font-size: 9px; letter-spacing: 0; }
+  [data-pick="11"] .mk-g__per span { display: none; }
+  [data-pick="11"] .mk-g__dots { --dot: 9px; right: 10px; bottom: 8px; height: 37px; row-gap: 5px; }
+  [data-pick="12"] .mk-g__num { font-size: calc(var(--g) * (.17 + .34 * var(--y))); }
+  [data-pick="12"] .mk-g__num span { position: absolute; left: 2px; bottom: 100%; margin: 0 0 6px; letter-spacing: 0; line-height: 1; }
+  [data-pick="12"] .mk-g__label { top: 12px; }
+  [data-pick="13"] { --g: 64px; }
+  [data-pick="13"] .mk-cycle__top { padding: 24px 8px 8px; }
+  .mk { --sky: 70px; --over: 40px; }
+  [data-pick="13"] .mk-cycle__media { transition: clip-path .25s ease, height .25s ease; }
+  [data-pick="13"] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media { height: calc(var(--card-h) + var(--g)); transition: clip-path .5s cubic-bezier(.2, .9, .25, 1), height .45s cubic-bezier(.2, .9, .25, 1); }
+  [data-pick="13"] .mk-foot { top: calc(var(--row-bottom) + var(--g) / 2); }
+  [data-pick="13"] .mk-vtitle { top: calc(var(--row-top) - var(--g) / 2); }
+  [data-pick="13"] .mk-g__num span { margin-left: 3px; bottom: 2px; }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  [data-pick="13"] .mk-progress { top: calc(var(--row-bottom) + var(--g) / 2); }
 }
 
 [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
@@ -141,5 +205,7 @@
 .mk-takes button:hover { background: rgba(255, 255, 255, .14); }
 .mk-takes button[aria-pressed="true"] { background: #fff; color: #101214; }
 .mk-takes button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-@media (max-width: 1300px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
+.mk-takes { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 16px); }
+.mk-takes button:not([aria-pressed="true"]) span { display: none; } /* only the current take shows its name */
+.mk-takes b { opacity: 1; }
 @media (max-width: 420px) { .mk-takes button { padding: 8px 10px; } }
