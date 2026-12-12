@@ -1,4 +1,4 @@
-/* Mockup v3: eight ways to mark the cycle with the highest CTR, on top of the live page's own files.
+/* Mockup v3: ten ways to mark the cycle with the highest CTR, on top of the live page's own files.
    Each mark plays once the row's last CTR has finished counting (.is-on on the last card + .4s) */
 .mk { --pencil: #ff3b26; }
 
@@ -67,6 +67,71 @@
   [data-pick="8"] .is-best .mk-cycle__media { --edge: 4px; --lip: 8px; }
 }
 
+/* 9 and 10: the CTR as a graph beside the photos, never on them. Photos give up some size for it on desktop; on phones
+   the graph uses the empty space around the strip. While a project moves or peeks, its photos keep the full size */
+.mk { --g: clamp(120px, calc(var(--card-h) * .28), 190px); --ph: calc(var(--card-h) - var(--g)); --pw: calc(var(--card-w) * .88); --gn: 36px; --head: 66px; }
+.mk-g { position: relative; height: 0; visibility: hidden; color: var(--ink); }
+.mk-g svg, .mk-g i, .mk-g__num, .mk-g__label { position: absolute; margin: 0; }
+.mk-g__num { margin: 0; font-size: var(--gn); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-g__num b { font-weight: 400; }
+.mk-g__num span { font-size: 18px; letter-spacing: -.01em; }
+.is-best .mk-g__num { font-size: calc(var(--gn) * 1.35); }
+:is([data-pick="9"], [data-pick="10"]) .mk-cycle { transition: width .25s ease; }
+:is([data-pick="9"], [data-pick="10"]) .mk-cycle__media { transition: height .25s ease; }
+:is([data-pick="9"], [data-pick="10"]) .mk-g { transition: height .25s ease; }
+:is([data-pick="9"], [data-pick="10"]) .mk-cycle__over { display: none; }
+:is([data-pick="9"], [data-pick="10"]) .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle { width: var(--pw); transition: width .45s cubic-bezier(.2, .9, .25, 1); }
+:is([data-pick="9"], [data-pick="10"]) .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media { height: var(--ph); transition: height .45s cubic-bezier(.2, .9, .25, 1); }
+:is([data-pick="9"], [data-pick="10"]) .mk-row:has(.is-in):not(:has(.is-lens)) .mk-g { visibility: visible; height: var(--g); transition: height .45s cubic-bezier(.2, .9, .25, 1); }
+:is([data-pick="9"], [data-pick="10"]) .mk-foot { left: calc(var(--row-left) + var(--card-w) * .18); }
+
+/* 9 Line: one line runs from photo to photo, each point standing over its own photo */
+[data-pick="9"] .mk-g { --plot: calc(var(--g) - var(--head) - 14px); --at: calc(14px + var(--y) * var(--plot)); }
+[data-pick="9"] .mk-g svg { left: -50%; bottom: 14px; width: 100%; height: var(--plot); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3; clip-path: inset(-10px 100% -10px 0); }
+[data-pick="9"] .mk-g path { vector-effect: non-scaling-stroke; }
+[data-pick="9"] .is-in .mk-g svg { animation: mk-line .43s linear forwards; }
+@keyframes mk-line { to { clip-path: inset(-10px 0 -10px 0); } }
+[data-pick="9"] .mk-g i { left: 50%; bottom: calc(var(--at) - 5px); width: 10px; height: 10px; margin-left: -5px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: #fff; opacity: 0; }
+[data-pick="9"] .is-best .mk-g i { bottom: calc(var(--at) - 8px); width: 16px; height: 16px; margin-left: -8px; background: var(--ink); }
+[data-pick="9"] .mk-g__num { left: 50%; bottom: calc(var(--at) + 14px); transform: translateX(-50%); opacity: 0; }
+[data-pick="9"] .mk-g__num span { position: absolute; left: 100%; bottom: 4px; margin-left: 8px; }
+[data-pick="9"] .is-on .mk-g :is(i, .mk-g__num) { opacity: 1; transition: opacity .2s ease; }
+
+[data-pick="9"] .mk-g__label { left: 0; top: 0; color: var(--ink-55); }
+[data-pick="9"] .mk-cycle:not(:first-child) .mk-g__label { display: none; }
+
+/* 10 Podium: each photo stands on a bar as tall as its CTR (measured from 0), so the best one stands highest */
+[data-pick="10"] .mk-row { align-items: flex-end; }
+[data-pick="10"] .mk-cycle { display: flex; flex-direction: column-reverse; }
+[data-pick="10"] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-g { height: 0; }
+[data-pick="10"] .mk-row:has(.is-in):not(:has(.is-lens)) .is-on .mk-g { height: calc(var(--g) * var(--level)); transition: height .55s cubic-bezier(.25, 1.25, .45, 1); }
+[data-pick="10"] .mk-g { overflow: hidden; background: rgba(255, 255, 255, .45); }
+[data-pick="10"] .is-best .mk-g { background: var(--ink); color: #fff; }
+[data-pick="10"] .mk-cycle:first-child .mk-g { border-radius: 0 0 0 16px; }
+[data-pick="10"] .mk-cycle:last-child .mk-g { border-radius: 0 0 16px 0; }
+[data-pick="10"] .mk-row:has(.is-in):not(:has(.is-lens)) .mk-cycle__media { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+[data-pick="10"] .mk-row:has(.mk-cycle:last-child.is-on):not(:has(.is-lens)) .is-best .mk-cycle__media { border-top-left-radius: var(--round); border-top-right-radius: var(--round); }
+[data-pick="10"] .mk-g :is(i, svg) { display: none; }
+[data-pick="10"] .mk-g__label { left: 16px; top: 14px; opacity: .8; }
+[data-pick="10"] .mk-g__num { left: 16px; top: 32px; }
+[data-pick="10"] .mk-g__num span { margin-left: 8px; }
+@media (max-width: 760px) {
+  .mk { --g: 92px; --ph: var(--card-h); --pw: var(--card-w); --gn: 18px; --head: 38px; }
+  .mk-g__num span { font-size: 11px; }
+  :is([data-pick="9"], [data-pick="10"]) .mk-foot { left: var(--row-left); top: calc(var(--row-bottom) + var(--g) / 2); }
+  :is([data-pick="9"], [data-pick="10"]) .mk-vtitle { top: calc(var(--row-top) - var(--g) / 2); }
+  [data-pick="9"] .mk-g__num { bottom: calc(var(--at) + 10px); }
+  [data-pick="9"] .mk-g__num span { margin-left: 3px; bottom: 2px; }
+  [data-pick="9"] .mk-g i { bottom: calc(var(--at) - 4px); width: 8px; height: 8px; margin-left: -4px; }
+  [data-pick="9"] .is-best .mk-g i { bottom: calc(var(--at) - 6px); width: 12px; height: 12px; margin-left: -6px; }
+  [data-pick="10"] .mk-g__label { display: none; }
+  [data-pick="10"] .mk-g__num { left: 8px; top: 10px; }
+  [data-pick="10"] .mk-g__num span { margin-left: 4px; }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  :is([data-pick="9"], [data-pick="10"]) .mk-progress { top: calc(var(--row-bottom) + var(--g) / 2); }
+}
+
 [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::before { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
 
 /* Mockup switch */
@@ -77,3 +142,4 @@
 .mk-takes button[aria-pressed="true"] { background: #fff; color: #101214; }
 .mk-takes button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 @media (max-width: 1300px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
+@media (max-width: 420px) { .mk-takes button { padding: 8px 10px; } }
