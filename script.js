@@ -35,6 +35,9 @@ document.querySelectorAll('.section .container > *, .stat, .card, .play-step').f
   io.observe(el);
 });
 
+// Receipts: "Active, to" always names the current month, in Seoul (the HTML keeps a fixed one for when JavaScript is off)
+document.getElementById('receipts-month').textContent = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Seoul' }).replace(' ', '\u00a0');
+
 // Receipts: the figures appear one by one once most of the box is in view (styles.css .adrow.is-seen)
 document.querySelectorAll('.adrow').forEach((el) => {
   new IntersectionObserver(([e], o) => e.isIntersecting && (el.classList.add('is-seen'), o.disconnect()), { threshold: 0.6 }).observe(el);

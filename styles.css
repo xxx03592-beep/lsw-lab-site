@@ -641,12 +641,12 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .zoom-view[hidden] { display: none; }
 .zoom-view::before { content: ""; position: absolute; inset: 0; background: var(--page-bg); opacity: 0; transition: opacity .45s ease; }
 .zoom-view.is-open::before { opacity: 1; }
-.zoom-view img { position: absolute; max-width: none; object-fit: cover; transform-origin: 0 0; border-radius: 10px; -webkit-user-drag: none; will-change: transform; }
-.zoom-view.is-open img { border-radius: 0; }
-.zoom-view.is-moving img { transition: left .5s cubic-bezier(.2, .75, .2, 1), top .5s cubic-bezier(.2, .75, .2, 1), width .5s cubic-bezier(.2, .75, .2, 1), height .5s cubic-bezier(.2, .75, .2, 1), border-radius .5s ease, transform .5s cubic-bezier(.2, .75, .2, 1); }
+.zoom-view :is(img, video) { position: absolute; max-width: none; object-fit: cover; transform-origin: 0 0; border-radius: 10px; -webkit-user-drag: none; will-change: transform; }
+.zoom-view.is-open :is(img, video) { border-radius: 0; }
+.zoom-view.is-moving :is(img, video) { transition: left .5s cubic-bezier(.2, .75, .2, 1), top .5s cubic-bezier(.2, .75, .2, 1), width .5s cubic-bezier(.2, .75, .2, 1), height .5s cubic-bezier(.2, .75, .2, 1), border-radius .5s ease, transform .5s cubic-bezier(.2, .75, .2, 1); }
 .zoom-view.is-zoomed { cursor: grab; }
 .zoom-view.is-dragging { cursor: grabbing; }
-/* Motion off (motion.js button) */ [data-motion-off] .zoom-view::before, [data-motion-off] .zoom-view.is-moving img { transition: none; }
+/* Motion off (motion.js button) */ [data-motion-off] .zoom-view::before, [data-motion-off] .zoom-view.is-moving :is(img, video) { transition: none; }
 
 /* ===== Leeframes patch ===== */
 
@@ -678,12 +678,12 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 .lf-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #93DCE0; }
 .lf-results__head { margin-bottom: 48px; }
 .lf-results__meta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 20px; }
-.lf-project + .lf-project { margin-top: 96px; } /* space between the client projects */
+.lf-project + .lf-project { margin-top: 96px; } /* space between the brands */
 .lf-results__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .lf-cycle { background: rgba(255, 255, 255, .55); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .lf-cycle--top { background: #fff; box-shadow: 0 22px 44px rgba(16, 18, 20, .16); }
 .lf-cycle__top { display: flex; justify-content: space-between; gap: 12px; }
-/* Project chip (h2) and cycle label (h3) are headings for the outline but keep their small label look */
+/* Brand chip (h2) and cycle label (h3) are headings for the outline but keep their small label look */
 h2.lf-chip { margin: 0; font-weight: inherit; }
 .lf-cycle__h { margin: 0; font: inherit; letter-spacing: inherit; line-height: inherit; }
 /* Same 9:16 frame for every card so rows line up; contain keeps the whole photo (wider ones sit centred) */

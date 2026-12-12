@@ -1,4 +1,4 @@
-// Meta Ads page: the Results section as a pinned stage, one client project per screen with its
+// Meta Ads page: the Results section as a pinned stage, one project (brand) per screen with its
 // three cycles joined into one strip (designed in mockups/meta-ads-v1, then v2 take 3). The HTML in #results stays the source:
 // this script reads it (media, CTR, highest cycle, account average) and builds the stage from it,
 // while #results itself stays in the page, visually hidden, for search engines and screen readers.
@@ -26,8 +26,7 @@ const data = projects.map((p) => {
   return {
     // the account average, when the page has one (otherwise no "vs avg" line: it would be made up)
     avg: avgText ? num(avgText) : null,
-    // brand = first item of the project's meta line ("YÄR", or "YÄR · Jewelry"); "[Brand]" until it is filled in
-    brand: (p.querySelector('.lf-results__meta .lf-label')?.textContent.split('·')[0] || '').trim() || '[Brand]',
+    brand: p.querySelector('.lf-chip').textContent.trim(),
     logo: p.dataset.logo, // square profile picture, white background
     cycles: [...p.querySelectorAll('.lf-cycle')].map((c) => ({
       media: c.querySelector('picture, video'),
@@ -47,7 +46,6 @@ stage.setAttribute('aria-hidden', 'true'); // a visual copy of #results, which s
 stage.innerHTML = `
   <p class="mk-vtitle"><span class="mk-sp__avatar">${data.map((p) => (p.logo ? `<img src="${p.logo}" alt="" width="288" height="288">` : '<img alt="">')).join('')}</span><span class="mk-sp__text"><span class="mk-sp__handle"></span><span class="mk-sp__tag">Sponsored</span></span></p>
   <div class="mk-stack"></div>
-  <div class="mk-foot mono"><span class="mk-foot__proj"></span></div>
   <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total">${pad(N)}</span></div>
   <div class="mk-lens mk-lens--bottom"></div>
   <svg class="mk-defs" width="0" height="0" focusable="false">
@@ -70,8 +68,6 @@ const header = document.querySelector('.header');
 const stack = stage.querySelector('.mk-stack');
 const handleEl = stage.querySelector('.mk-sp__handle');
 const logoEls = stage.querySelectorAll('.mk-sp__avatar img');
-const projEl = stage.querySelector('.mk-foot__proj');
-const footEl = stage.querySelector('.mk-foot');
 const countEl = stage.querySelector('.mk-foot__count');
 const fillEl = stage.querySelector('.mk-bar i');
 
@@ -101,6 +97,8 @@ const rows = data.map((p, pi) => {
       const m = c.media.cloneNode(true);
       if (m.tagName === 'VIDEO') { m.removeAttribute('autoplay'); m.muted = true; m.preload = pi ? 'none' : 'metadata'; }
       else if (!pi) m.querySelector('img')?.removeAttribute('loading'); // first screen loads at once
+      const img = m.querySelector('img');
+      if (img) img.dataset.full = img.getAttribute('src').replace('.jpg', '.webp'); // full-size copy for the zoom view
       fig.firstElementChild.prepend(m);
     }
     row.append(fig);
@@ -138,7 +136,7 @@ function layout() {
   swipe = phone && innerHeight > vw;
   document.body.classList.toggle('mk-swipe', swipe);
   if (swipe) {
-    // 104px above and below the photo: sponsor line on top; project line and the quote button underneath
+    // 104px above and below the photo: sponsor line on top; progress and the quote button underneath
     h = Math.floor(Math.min(avail - 208, vw * 0.74 * 16 / 9));
     w = Math.floor(Math.min(vw * 0.74, h * 0.62)); // short screens crop the photo a little
   }
@@ -217,7 +215,6 @@ function setActive(i) {
   document.body.classList.toggle('mk-last', i === N - 1); // phones show the quote button on the last project
   logoEls.forEach((el, k) => el.classList.toggle('is-shown', k === i));
   scramble(handleEl, `@${data[i].brand}`, 300);
-  projEl.textContent = `Client project ${pad(i + 1)}`;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => {
@@ -268,7 +265,6 @@ function frame() {
     });
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
-  footEl.classList.toggle('is-shown', settled); // project line only once every card has stopped
 
   if (settled) { running = false; playRow(rows[active]); return; }
   requestAnimationFrame(frame);
@@ -283,22 +279,30 @@ let lockUntil = 0;
 const menuOpen = () => document.body.classList.contains('nav-open');
 const page = (dir) => {
   const now = performance.now();
-  if (now < lockUntil) return;
+  if (now < lockUntil || ZoomView.isOpen()) return;
   lockUntil = now + 700;
   go(Math.round(scrollY / innerHeight) + dir);
 };
 // Phone: bring the next (1) or previous (-1) cycle of this project to the front
 const turn = (dir) => {
   const r = rows[active];
-  if (!swipe || !r) return;
+  if (!swipe || !r || ZoomView.isOpen()) return;
   r.x = Math.max(0, Math.min(r.cards.length - 1, r.x + dir));
   r.row.classList.add('is-turning');
   placeRow(r);
   playRow(r);
 };
-stack.addEventListener('click', (e) => { // a tap on the cycle waiting at the edge
-  const k = rows[active]?.cards.indexOf(e.target.closest('.mk-cycle'));
-  if (swipe && k >= 0) turn(Math.sign(k - rows[active].x));
+// A click on a photo or video opens it in the zoom view the Lookbook uses (zoom-view.js: wheel/pinch zooms, drag moves,
+// a click or Esc sends it back); on phones a tap on the cycle waiting at the edge brings it to the front first
+stack.addEventListener('click', (e) => {
+  const r = rows[active];
+  const card = e.target.closest('.mk-cycle');
+  const k = r ? r.cards.indexOf(card) : -1;
+  if (k < 0) return;
+  if (swipe && k !== r.x) { turn(Math.sign(k - r.x)); return; }
+  const m = card.querySelector('img, video');
+  const at = () => { const b = m.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+  if (m) ZoomView.open(m, at(), { getRect: at });
 });
 
 addEventListener('wheel', (e) => {
@@ -316,7 +320,7 @@ addEventListener('wheel', (e) => {
 
 let touchX = 0, touchY = null, sideways = null; // sideways: decided by the first few px of the gesture
 addEventListener('touchstart', (e) => {
-  touchY = menuOpen() ? null : e.touches[0].clientY;
+  touchY = menuOpen() || ZoomView.isOpen() ? null : e.touches[0].clientY;
   touchX = e.touches[0].clientX;
   sideways = null;
 }, { passive: true });

@@ -81,3 +81,7 @@ body:not([data-take="1"]) :is(.mk-out, .mk-in) { display: none; }
 @media (max-width: 900px) { .mk-takes button { padding: 8px 14px; } .mk-takes span { display: none; } .mk-takes b { opacity: 1; } }
 
 .is-reset *, .is-reset *::after, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none !important; }
+
+/* Project line: gone from the real page (meta-results.css), kept in this mockup */
+.mk-foot { position: absolute; left: var(--row-left); width: var(--row-w); top: var(--row-bottom); z-index: 20; margin-top: 5px; color: var(--ink-55); opacity: 0; }
+.mk-foot.is-shown { opacity: 1; transition: opacity .25s ease; }

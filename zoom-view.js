@@ -1,5 +1,5 @@
-// Zoom view, shared by the Lookbook (meta.js) and Meta Ads (lookbook.js) viewers.
-// A photo grows from where it sits to fill the window height (whole picture, uncropped) over the
+// Zoom view, shared by the Lookbook (meta.js) and Meta Ads (results-stage.js).
+// A photo or video grows from where it sits to fill the window height (whole picture, uncropped) over the
 // page gradient. Wheel or pinch zooms around the pointer (1x to 6x); when zoomed, drag to move.
 // A click that doesn't drag, or Esc, sends it back to where it came from.
 window.ZoomView = (() => {
@@ -9,7 +9,8 @@ window.ZoomView = (() => {
   view.setAttribute('role', 'dialog');
   view.setAttribute('aria-modal', 'true');
   view.tabIndex = -1;
-  const img = Object.assign(document.createElement('img'), { alt: '', draggable: false });
+  const photo = Object.assign(document.createElement('img'), { alt: '', draggable: false });
+  let img = photo; // what is showing: the photo, or a copy of the video that was clicked
   view.append(img);
   document.body.append(view);
 
@@ -21,7 +22,7 @@ window.ZoomView = (() => {
 
   const place = (b) => Object.assign(img.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
   function fit() {
-    const a = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : base.w / (base.h || 1) || 0.75;
+    const a = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : img.getAttribute('width') / img.getAttribute('height') || base.w / (base.h || 1) || 0.75; // a video: its width and height attributes
     let h = innerHeight, w = h * a;
     if (w > innerWidth) { w = innerWidth; h = w / a; }
     return { x: (innerWidth - w) / 2, y: (innerHeight - h) / 2, w, h };
@@ -54,9 +55,18 @@ window.ZoomView = (() => {
     onClose = opts.onClose || null;
     isOpen = true;
     s = 1; tx = 0; ty = 0;
+    const video = source.tagName === 'VIDEO';
+    img = video ? source.cloneNode() : photo;
+    view.replaceChildren(img);
     img.style.transform = '';
-    img.src = source.dataset.full || source.currentSrc || source.src; // full-size copy when the page shows a smaller one
-    img.alt = source.alt || '';
+    if (video) {
+      img.muted = true;
+      img.currentTime = source.currentTime; // carries on from where it was
+      img.play().catch(() => {});
+    } else {
+      img.src = source.dataset.full || source.currentSrc || source.src; // full-size copy when the page shows a smaller one
+      img.alt = source.alt || '';
+    }
     view.hidden = false;
     view.classList.remove('is-open', 'is-zoomed');
     view.classList.add('is-moving');
@@ -64,7 +74,7 @@ window.ZoomView = (() => {
     void view.offsetWidth; // start the growth from the photo's own place
     view.classList.add('is-open');
     const go = () => { base = fit(); place(base); };
-    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+    if (video || (img.complete && img.naturalWidth)) go(); else img.addEventListener('load', go, { once: true });
     timer = setTimeout(() => view.classList.remove('is-moving'), reduce ? 0 : 500);
     view.focus({ preventScroll: true });
   }
@@ -78,7 +88,7 @@ window.ZoomView = (() => {
     view.classList.remove('is-open', 'is-zoomed');
     place(getRect ? getRect() : base);
     const done = onClose;
-    timer = setTimeout(() => { view.hidden = true; view.classList.remove('is-moving'); }, instant || reduce ? 0 : 500);
+    timer = setTimeout(() => { view.hidden = true; view.classList.remove('is-moving'); if (img !== photo) img.pause(); }, instant || reduce ? 0 : 500);
     if (done) done();
   }
 

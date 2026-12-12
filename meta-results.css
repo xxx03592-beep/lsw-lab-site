@@ -13,8 +13,8 @@ html:has(.mk) { scroll-behavior: auto; }
 
 /* One project = one strip of three joined photos, centred by JS in the space under the header */
 .mk-stack { position: absolute; inset: 0; }
-.mk-row { position: absolute; top: 50%; display: flex; transform: translateY(-50%); } /* left and top from JS */
-.mk-cycle { width: var(--card-w); margin: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
+.mk-row { position: absolute; top: 50%; display: flex; transform: translateY(-50%); pointer-events: none; } /* left and top from JS. The rows lie over each other: only their photos take clicks */
+.mk-cycle { pointer-events: auto; width: var(--card-w); margin: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
 .mk-cycle:first-child { transform-origin: 150% 50%; } /* outer photos shrink toward the strip's centre, so the neighbours stay joined too */
 .mk-cycle:last-child { transform-origin: -50% 50%; }
 .mk-cycle__media { --round: 16px; position: relative; height: var(--card-h); overflow: hidden; background: #b9b3c0; } /* light, like the page: a dark one shows as a thin line along the photo's edge */
@@ -30,6 +30,7 @@ html:has(.mk) { scroll-behavior: auto; }
 :is(.mk-row:has(.mk-cycle:last-child.is-on) .is-best, .mk-swipe .is-best.is-on):not(.is-lens) .mk-cycle__media { transform: scale(var(--step)); border-radius: var(--round); box-shadow: 0 10px 36px rgba(16, 18, 20, .5); transition: transform .5s cubic-bezier(.3, 1.9, .5, 1) .4s, border-radius .3s ease .4s, box-shadow .3s ease .4s; }
 [data-motion-off] .mk-cycle__media { transition: none !important; }
 .mk-cycle__media picture { display: block; height: 100%; }
+.mk-cycle:not(.is-lens) .mk-cycle__media { cursor: zoom-in; } /* a click opens the zoom view (zoom-view.js) */
 .mk-cycle__media img, .mk-cycle__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Stories-style bar over each photo, filling in order */
@@ -76,10 +77,6 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-sp__handle { font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.01em; }
 .mk-sp__tag { font-size: 15px; color: var(--ink-55); }
 
-/* Under the row: the project line, shown once the cards have stopped */
-.mk-foot { position: absolute; left: var(--row-left); width: var(--row-w); top: var(--row-bottom); z-index: 20; margin-top: 5px; color: var(--ink-55); opacity: 0; } /* the small margin fits the space above the next project */
-.mk-foot.is-shown { opacity: 1; transition: opacity .25s ease; } /* fades in once the cards stop, gone at once when they move */
-
 /* Progress, same corner and size as the Lookbook's (meta.css .mc-bottom / .mc-progress), 12px lower to clear the strip */
 .mk-progress { position: absolute; right: var(--gutter); bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink); }
 .mk-bar { position: relative; width: 120px; height: 1px; background: var(--line); }
@@ -89,7 +86,6 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk { --num: 20px; }
   .mk-cycle__top { padding: 28px 8px 24px; }
   .mk-diff { margin-left: 4px; font-size: 11px; }
-  .mk-foot { margin-top: 16px; }
   .mk-cycle__top b, .mk-cycle__over .mono, .mk-cycle__vs { display: none; }
   .mk-cycle__over { padding: 32px 8px 8px; }
   /* Phone: the sponsor line sits above the row (JS sets --row-top) */
@@ -100,10 +96,7 @@ html:has(.mk) { scroll-behavior: auto; }
   .mk-progress { right: auto; left: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); } /* where the Lookbook has it on phones */
 }
 @media (max-width: 760px) and (max-height: 740px) {
-  .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: var(--row-left); margin-top: 13px; padding: 0; } /* short screen: on the project line, since the strip reaches its usual place */
-}
-@media (max-width: 460px) and (max-height: 740px) {
-  .mk-progress { left: var(--row-left); right: auto; margin-top: 40px; } /* small phones: no room beside the project line, so under it */
+  .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: var(--row-left); margin-top: 13px; padding: 0; } /* short screen: right under the strip, which reaches its usual place */
 }
 
 /* Upright phones: one cycle at a time, the next one waiting at the right edge (results-stage.js sets --x) */
@@ -119,8 +112,8 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-swipe .mk-cycle__top b, .mk-swipe .mk-cycle__over .mono { display: block; }
 .mk-swipe .mk-diff { margin-left: 10px; font-size: 20px; }
 .mk-swipe .mk-vtitle { left: 16px; }
-.mk-swipe .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: 16px; margin-top: 16px; padding: 0; gap: 8px; } /* on the project line */
-.mk-swipe .mk-bar { width: clamp(16px, 100vw - 312px, 56px); }
+.mk-swipe .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: 16px; margin-top: 16px; padding: 0; gap: 8px; } /* right under the photo */
+.mk-swipe .mk-bar { width: 56px; }
 
 /* Quote button: phones only, on the last project, where the Lookbook has it (styles.css .quote-cta) */
 .ma-cta { display: none; }
@@ -131,4 +124,4 @@ html:has(.mk) { scroll-behavior: auto; }
 }
 
 /* Motion off (motion.js button) */
-[data-motion-off] .mk-row.mk-row, [data-motion-off] .ma-cta, [data-motion-off] .mk-foot.is-shown, [data-motion-off] .mk-bar i, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }
+[data-motion-off] .mk-row.mk-row, [data-motion-off] .ma-cta, [data-motion-off] .mk-bar i, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }
