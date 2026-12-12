@@ -52,7 +52,7 @@ if (!window.LF_MOTION_OFF) {
 
   // Small mono labels decode, as the project names do on the other two pages (spaces stay, so the line never changes width)
   const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
-  onceSeen(document.querySelectorAll('.lf-sec__head > .lf-label, .lf-why2 > .lf-label, .lf-step > .lf-label, .lf-plan__head > .lf-label, #receipts .eyebrow'), (el) => {
+  onceSeen(document.querySelectorAll('.lf-sec__head > .lf-label, .lf-why2 > .lf-label, .lf-step > .lf-label, #receipts .eyebrow'), (el) => {
     const text = el.textContent, start = performance.now();
     const run = (now) => {
       const p = Math.min((now - start) / 600, 1);
@@ -64,10 +64,10 @@ if (!window.LF_MOTION_OFF) {
 
   // Cards unroll from the top edge, steps and the two "why" columns from the left, one after another: once, and nothing
   // shifts from its place (styles.css .lf-unroll)
-  const unroll = document.querySelectorAll('.lf-grid--2 > *, .lf-step, .lf-why2__row, .lf-testi');
+  const unroll = document.querySelectorAll('.lf-grid--2 > *, .lf-cost, .lf-step, .lf-why2__row, .lf-testi');
   unroll.forEach((el) => {
     el.classList.add('lf-unroll');
-    if (!el.matches('.lf-why2__row')) el.style.setProperty('--k', el.matches('.lf-testi') ? 1 : [...el.parentNode.children].indexOf(el));
+    if (!el.matches('.lf-why2__row')) el.style.setProperty('--k', el.matches('.lf-testi') ? 1 : el.matches('.lf-cost') ? 0 : [...el.parentNode.children].indexOf(el));
   });
   onceSeen(unroll, (el) => el.classList.add('is-in'), 0.2);
 }
