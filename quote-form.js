@@ -27,15 +27,15 @@ function check() {
   return missing;
 }
 
-// Budget slider: 5 evenly spaced stops (position 0–4): $1k to $3k in $500 steps.
+// Budget slider: 5 evenly spaced stops (position 0–4): $1k to $5k+ in $1k steps.
 // The label is what the visitor sees, the value is what the form sends. The first touch (drag,
 // click, or a key) picks a value
 const BUDGET_STOPS = [
   { label: '$1k', value: '1000', spoken: '1,000 dollars' },
-  { label: '$1.5k', value: '1500', spoken: '1,500 dollars' },
   { label: '$2k', value: '2000', spoken: '2,000 dollars' },
-  { label: '$2.5k', value: '2500', spoken: '2,500 dollars' },
   { label: '$3k', value: '3000', spoken: '3,000 dollars' },
+  { label: '$4k', value: '4000', spoken: '4,000 dollars' },
+  { label: '$5k+', value: '5000+', spoken: '5,000 dollars or more' },
 ];
 const budget = document.getElementById('q-budget');
 const range = document.getElementById('q-budget-range');
