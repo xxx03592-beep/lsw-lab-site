@@ -259,6 +259,7 @@ function drawGL(front, flat) {
 let L = { h: 0, rowGap: 0, maxLag: 0, peek: PEEK };
 let swipe = false;                   // phone layout: one cycle at a time
 const EDGE = 16, CARD_GAP = 10;      // phone: side margin, space between two cycles
+const CTA_W = 104;                   // computers: width of the quote button beside the strip (meta-results.css .ma-cta)
 // Phone: where the row sits with its cycle r.x in front (the last one ends at the right margin)
 function placeRow(r, drag = 0) {
   const room = 3 * L.w + 2 * CARD_GAP - (document.documentElement.clientWidth - 2 * EDGE);
@@ -279,6 +280,8 @@ function layout() {
   // from that 9:16 size: 20% larger, each side as far as the screen allows (the photo crops a little when one
   // side runs out first), then 5% back
   let w = Math.floor(Math.min(base * 1.2, (vw - 2 * (phone ? 8 : 88)) / 3) * 0.95);
+  // computers: the quote button stands in the right margin, so the strip leaves room for it (16px edge, 20px to the strip)
+  if (!phone && quote) w = Math.min(w, Math.floor((vw - 2 * (CTA_W + 36)) / 3));
   let h = Math.floor(Math.min(base * 16 / 9 * 1.2, avail - 2 * PEEK - 48) * 0.95);
   swipe = phone && innerHeight > vw;
   document.body.classList.toggle('mk-swipe', swipe);
@@ -289,8 +292,8 @@ function layout() {
     w = Math.floor(Math.min(vw * 0.8, h * 0.62)); // short screens crop the photo a little
   }
   // the photo sits in the middle of the space under the header; on phones sponsor line, photo and progress are centred as one,
-  // between the logo and the quote button
-  const mid = Math.round(swipe ? (top - 20 + floor + LINE - 32) / 2 : top + avail / 2);
+  // between the logo and the quote button, but never up in the header's fade (it ends at 90px, styles.css .header::before)
+  const mid = Math.round(swipe ? Math.max((top - 20 + floor + LINE - 32) / 2, 92 + LINE + h / 2) : top + avail / 2);
   // the neighbour (scaled) has its near edge exactly this many px inside the screen (phones: just outside it)
   const peek = swipe ? 0 : PEEK;
   L = { w, h, peek, rowGap: innerHeight - peek - mid + (NEIGHBOUR * h) / 2 };
@@ -307,6 +310,8 @@ function layout() {
   root.setProperty('--row-bottom', `${mid + h / 2}px`);
   root.setProperty('--row-left', `${(vw - rowW) / 2}px`);
   root.setProperty('--row-w', `${rowW}px`);
+  // quote button and progress share a right edge: the page margin where there is room, closer to the edge where there is not
+  root.setProperty('--side', `${Math.max(16, Math.min(parseFloat(getComputedStyle(header.firstElementChild).paddingRight), (vw - rowW) / 2 - CTA_W - 20))}px`);
   rows.forEach((r) => { r.row.style.top = `${mid}px`; r.row.style.left = swipe ? '' : `${Math.floor((vw - rowW) / 2)}px`; placeRow(r); });
   spacer.style.height = `${N * innerHeight}px`;
   sizeGL();
