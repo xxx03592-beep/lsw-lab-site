@@ -668,7 +668,10 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* [3] FAQ before / after */
 
 /* ===== What it costs: one comparison table inside viewfinder corner marks ===== */
-#pricing { background: #fff; } /* the only white section: the page gradient stops here */
+/* The only white section. It fades in and out of the page gradient within its own top and bottom padding, with no line at either end */
+#pricing { --fade: clamp(80px, 8vw, 112px); border-top: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff var(--fade), #fff calc(100% - var(--fade)), rgba(255, 255, 255, 0)); }
+#pricing + .lf-sec { border-top: 0; }
 .lf-cost { --c: linear-gradient(var(--ink-55), var(--ink-55)); padding: 32px;
   background: var(--c) 0 0 / 18px 1px, var(--c) 0 0 / 1px 18px, var(--c) 100% 0 / 18px 1px, var(--c) 100% 0 / 1px 18px,
     var(--c) 0 100% / 18px 1px, var(--c) 0 100% / 1px 18px, var(--c) 100% 100% / 18px 1px, var(--c) 100% 100% / 1px 18px;
