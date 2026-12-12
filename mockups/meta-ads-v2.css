@@ -1,0 +1,32 @@
+/* Mockup v2, on top of meta-results.css: the three cycles read as one run.
+   Number, change, then a line that leaves the card, crosses the gap and points at the next number. */
+.mk { --num: clamp(36px, 3.4vw, 56px); --pad: 16px; }
+.mk-cycle { position: relative; }
+.mk-ctr { display: flex; align-items: center; margin-top: 4px; margin-right: calc(var(--pad) * -1); }
+.mk-cycle__over .mk-ctr .mk-cycle__num { flex: none; margin: 0; font-size: var(--num); }
+.mk-diff { flex: none; margin-left: 10px; font-size: calc(var(--num) * .42); line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+/* The line: .mk-out runs from the number to the card's right edge, .mk-in across the gap into the next card */
+.mk-out { flex: 1; height: 2px; margin-left: 14px; background: #fff; clip-path: inset(0 100% 0 0); }
+.mk-in { position: absolute; z-index: 1; left: calc(var(--gap) * -1); bottom: calc(var(--pad) + var(--num) / 2 - 6px); width: calc(var(--gap) + var(--pad) - 4px); height: 12px; opacity: 0; clip-path: inset(0 100% 0 0); color: #fff;
+  background: linear-gradient(to right, var(--ink) var(--gap), currentColor var(--gap)) center / 100% 2px no-repeat; }
+.mk-in::after { content: ""; position: absolute; right: 1px; top: 50%; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+.is-still .mk-in { opacity: var(--text, 1); transition: opacity .2s ease, clip-path .13s linear .15s; }
+
+/* Each part waits for its turn (classes set in order by meta-ads-v2.js) */
+.mk-cycle__num, .mk-diff { opacity: 0; transition: opacity .2s ease; }
+.mk-diff { transition-delay: .3s; } /* once the count has nearly landed */
+.is-on .mk-cycle__num, .is-on .mk-diff { opacity: 1; }
+.mk-out { transition: clip-path .15s linear; }
+.is-out .mk-out { clip-path: inset(0); }
+.is-in .mk-in { clip-path: inset(0); }
+
+@media (max-width: 760px) {
+  .mk { --num: 20px; --pad: 8px; }
+  .mk-diff { margin-left: 4px; font-size: 11px; }
+  .mk-out { height: 1px; margin-left: 5px; }
+  .mk-in { width: calc(var(--gap) + var(--pad) - 3px); background-size: 100% 1px; }
+  .mk-in::after { width: 5px; height: 5px; border-width: 1px 1px 0 0; }
+}
+
+[data-motion-off] .mk-ctr *, [data-motion-off] .is-still .mk-in { transition: none; }
