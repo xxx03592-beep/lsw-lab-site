@@ -95,6 +95,10 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-sp__handle { font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.01em; }
 .mk-sp__tag { font-size: 15px; color: var(--ink-55); }
 
+/* Under the first photo, halfway to the sliver of the next project: how many creatives each cycle brings */
+.mk-made { position: absolute; left: var(--row-left); top: calc((var(--row-bottom) + 100% - var(--peek)) / 2); z-index: 20; max-width: calc(var(--card-w) - 12px); margin: 0; transform: translateY(-50%); font-size: 14px; line-height: 1.2; color: var(--ink); transition: opacity .2s ease; } /* never under the second photo, which may step forward: two lines when the photos are narrow */
+.mk-made.is-away { opacity: 0; transition: none; } /* while the photos pass over its place */
+
 /* Progress, same corner and size as the Lookbook's (meta.css .mc-bottom / .mc-progress), 12px lower to clear the strip */
 .mk-progress { position: absolute; right: var(--gutter); bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink); }
 .mk-bar { position: relative; width: 120px; height: 1px; background: var(--line); }
@@ -132,6 +136,7 @@ html:has(.mk) { scroll-behavior: auto; }
 .mk-swipe .mk-vtitle { left: 16px; }
 .mk-swipe .mk-progress { top: var(--row-bottom); bottom: auto; left: auto; right: 16px; margin-top: 16px; padding: 0; gap: 8px; } /* right under the photo */
 .mk-swipe .mk-bar { width: 56px; }
+.mk-swipe .mk-made { top: calc(var(--row-bottom) + 12px); max-width: calc(100% - 150px); transform: none; font-size: 13px; } /* two lines, the first level with the progress */
 
 /* Motion off (motion.js button) */
-[data-motion-off] .mk-row.mk-row, [data-motion-off] .mk-bar i, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }
+[data-motion-off] .mk-row.mk-row, [data-motion-off] .mk-bar i, [data-motion-off] .mk-made, [data-motion-off] .mk-row *, [data-motion-off] .mk-row *::after { transition: none; }

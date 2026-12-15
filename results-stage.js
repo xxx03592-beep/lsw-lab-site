@@ -27,6 +27,7 @@ const data = projects.map((p) => {
     // the account average, when the page has one (otherwise no "vs avg" line: it would be made up)
     avg: avgText ? num(avgText) : null,
     brand: p.querySelector('.lf-chip').textContent.trim(),
+    made: p.querySelector('.lf-results__made')?.innerHTML || '', // how many creatives each cycle brings
     logo: p.dataset.logo, // square profile picture, white background
     cycles: [...p.querySelectorAll('.lf-cycle')].map((c) => ({
       media: c.querySelector('picture, video'),
@@ -46,6 +47,7 @@ stage.setAttribute('aria-hidden', 'true'); // a visual copy of #results, which s
 stage.innerHTML = `
   <p class="mk-vtitle"><span class="mk-sp__avatar">${data.map((p) => (p.logo ? `<img src="${p.logo}" alt="" width="288" height="288">` : '<img alt="">')).join('')}</span><span class="mk-sp__text"><span class="mk-sp__handle"></span><span class="mk-sp__tag">Sponsored</span></span></p>
   <div class="mk-stack"></div>
+  <p class="mk-made"></p>
   <div class="mk-progress mono"><span class="mk-foot__count">01</span><span class="mk-bar"><i></i></span><span class="mk-total">${pad(N)}</span></div>
   <div class="mk-lens mk-lens--bottom"></div>
   <svg class="mk-defs" width="0" height="0" focusable="false">
@@ -67,6 +69,7 @@ document.body.append(stage, spacer);
 const header = document.querySelector('.header');
 const stack = stage.querySelector('.mk-stack');
 const handleEl = stage.querySelector('.mk-sp__handle');
+const madeEl = stage.querySelector('.mk-made');
 const logoEls = stage.querySelectorAll('.mk-sp__avatar img');
 const countEl = stage.querySelector('.mk-foot__count');
 const fillEl = stage.querySelector('.mk-bar i');
@@ -381,6 +384,7 @@ function setActive(i) {
   active = i;
   logoEls.forEach((el, k) => el.classList.toggle('is-shown', k === i));
   scramble(handleEl, `@${data[i].brand}`, 300);
+  madeEl.innerHTML = data[i].made;
   countEl.textContent = pad(i + 1);
   fillEl.style.width = `${((i + 1) / N) * 100}%`;
   rows.forEach((r, k) => r.row.querySelectorAll('video').forEach((v) => {
@@ -432,6 +436,7 @@ function frame() {
   });
   setActive(Math.max(0, Math.min(N - 1, Math.round(target))));
 
+  madeEl.classList.toggle('is-away', !settled);
   if (settled) playRow(rows[active]);
   if (gl) {
     // the lens comes up with the speed (about 0.2 screens a frame at most) and draws back once the cards have stopped

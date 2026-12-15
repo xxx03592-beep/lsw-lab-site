@@ -12,7 +12,7 @@
   const touch = matchMedia('(hover: none)');
 
   // Every image appears once. Meta: round-robin across the folders so every product shows up.
-  // Lookbook: photos from inside each set (first, middle, then quarter points), not cover.jpg, because several
+  // Lookbook: photos from inside each set (first, middle, then quarter and eighth points), not cover.jpg, because several
   // covers are copies of one of their set's photos and would show up twice
   const metaPool = [];
   const folders = META_COLUMNS.map((c) => ({ label: c.label, items: c.items.filter((i) => typeof i === 'string') }));
@@ -23,14 +23,13 @@
   // Collage images (several photos in a grid in one file) read as clutter at tile size: never used here.
   // Checked by eye across every Meta and lookbook image; add a path when a new collage is added to site-data.js
   const GRID_IMAGES = new Set([
-    'images/lookbook/6a-6a-on-beach/01.jpg', 'images/lookbook/6a-us-local-shoot/01.jpg',
-    'images/lookbook/akoihaus-housewear/01.jpg', 'images/lookbook/akoihaus-housewear/06.jpg',
+    'images/lookbook/6a-us-local-shoot/01.jpg',
     'images/lookbook/cleartype-rebranding/01.jpg', 'images/lookbook/produktepr-rebranding-1/01.jpg',
-    'images/lookbook/produktepr-rebranding-2/01.jpg', 'images/lookbook/yar-multiple/01.jpg',
+    'images/lookbook/produktepr-rebranding-2/01.jpg',
   ]);
   const lookPool = [];
   const seen = new Set();
-  [0, 0.5, 0.25, 0.75].forEach((at) => LOOKBOOK_SETS.forEach((s) => {
+  [0, 0.5, 0.25, 0.75, 0.125, 0.625, 0.375, 0.875].forEach((at) => LOOKBOOK_SETS.forEach((s) => {
     // from this point in the set, the first photo that is neither a collage nor already taken
     for (let i = Math.floor(s.images.length * at); i < s.images.length; i++) {
       const src = s.images[i];
