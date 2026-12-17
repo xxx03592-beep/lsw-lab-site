@@ -530,6 +530,7 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 }
 .lf-h3 { margin: 0; font-weight: 400; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
 .lf-text { margin: 0; max-width: var(--text-max); font-size: 15px; line-height: 1.6; color: var(--ink-70); }
+#pricing .lf-text a { color: #101214; text-decoration: underline; text-underline-offset: 3px; }
 
 .lf-grid { display: grid; gap: 16px; }
 .lf-grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
