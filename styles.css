@@ -530,7 +530,6 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 }
 .lf-h3 { margin: 0; font-weight: 400; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
 .lf-text { margin: 0; max-width: var(--text-max); font-size: 15px; line-height: 1.6; color: var(--ink-70); }
-#pricing .lf-text a { color: #101214; text-decoration: underline; text-underline-offset: 3px; }
 
 .lf-grid { display: grid; gap: 16px; }
 .lf-grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
@@ -664,6 +663,12 @@ p, li, dd, blockquote, figcaption { max-width: 65ch; }
 /* The only white section. Plain edges: no fade and no line at either end */
 #pricing { border-top: 0; background: #fff; }
 #pricing + .lf-sec { border-top: 0; }
+.lf-cost__note .mono-link { display: inline-block; margin-top: 6px; }
+/* The pricing note sits across from the title, on the same left edge as the table's Lookbook column */
+@media (min-width: 761px) {
+  #pricing .lf-sec__head { display: grid; grid-template-columns: calc(62% + 12px) 1fr; column-gap: 0; align-items: end; }
+  #pricing .lf-label { grid-column: 1 / -1; }
+}
 .lf-cost { --c: linear-gradient(var(--ink-55), var(--ink-55)); padding: 32px;
   background: var(--c) 0 0 / 18px 1px, var(--c) 0 0 / 1px 18px, var(--c) 100% 0 / 18px 1px, var(--c) 100% 0 / 1px 18px,
     var(--c) 0 100% / 18px 1px, var(--c) 0 100% / 1px 18px, var(--c) 100% 100% / 18px 1px, var(--c) 100% 100% / 1px 18px;
